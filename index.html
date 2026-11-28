@@ -10681,7 +10681,7 @@ function visitUI(){var V=ST.v,h='<style>.vsg{display:grid;grid-template-columns:
  var cw=curWk(),wb='';for(var w=cw;w>=1;w--){var a=wkSun(w),b=new Date(a.getTime());b.setDate(b.getDate()+4);wb+='<div style="display:flex;gap:6px;margin:4px 0"><button class="pr" style="flex:3" onclick="visitWeek('+w+')">🖨 الأسبوع '+w+' ('+hwF(dnFmt(a))+' – '+hwF(dnFmt(b))+')</button><button class="pr" style="flex:1;background:#0F766E" onclick="pdfGo(function(){visitWeek('+w+')},&quot;الأسبوع '+w+'&quot;)">📄 PDF</button></div>';}
  h+='<div class="sm" style="margin-top:8px"><b>الأحسن: ملف مستقل لكل أسبوع</b> (غلاف، أيامه كلها: كراس ومذكرة وعمل اليوم، ثم شبكات تقويمه)، وملف واحد للملخصات.</div><div class="tb" style="margin:6px 0">'+wb+'</div><div class="tb"><button class="pr" onclick="visitSummary()">📑 ملف الملخصات للسنة كلها (غيابات، توزيع، بطاقات، واجبات، تقييم، مشاريع، تقرير…)</button></div><div class="sm" style="margin-top:8px">أو فترة مخصصة بالخيارات أدناه:</div>';
  h+='<div class="tb" style="margin:4px 0"><button onclick="visitRange(0)">📅 كل الأسابيع (من البداية إلى اليوم)</button><button onclick="visitRange(1)">هذا الأسبوع فقط</button></div><label class="sm">من يوم</label><input type="date" id="vs_from" value="'+E(V.from)+'" style="width:auto"> <label class="sm">إلى يوم</label><input type="date" id="vs_to" value="'+E(V.to)+'" style="width:auto">';
- h+='<div class="sm vsg" style="margin-top:8px">'+[['vs_cov','غلاف وفهرس',V.cov],['vs_att','سجل الغيابات',V.att],['vs_plan','التوزيع الأسبوعي (البرامج المقررة)',V.plan],['vs_day','صفحات الأيام (كراس + مذكرة + عمل اليوم)',V.day],['vs_wrk','صفحة أعمال التلاميذ',V.wrk],['vs_sh','صفحة «القسم الرقمي»: ما يميز عملنا (بأرقام التطبيق)',V.sh],['vs_memo','مذكرات الأستاذ لكل يوم، مأخوذة من ملفاتك المحمّلة',V.memo],['vs_gm','↳ مع مذكرات للدروس التي لا مذكرة لها في ملفاتك',1],['vs_dw','عمل اليوم: ورقة مقترحة (اختيار ← استخراج ← تحويل ← إملاء) عند غياب واجب مسجَّل',1],['vs_hw','📚 واجبات التثبيت لدروس الأسبوع (بعد مذكرة كل درس، مع مفتاح التصحيح)',1],['vs_rpt','🩺 تقرير الدعم والمعالجة (توزيع التلاميذ والمجموعات والأثر)',0],['vs_pj','أوراق المشاريع («أنجز مشروعي» والتدريبات الكتابية) ومن سلّمها',V.pj],['vs_wh','📝 الواجب التقويمي الأسبوعي (ورقتان لكل أسبوع: عربية + رياضيات)',V.wh==null?1:V.wh],['vs_fb','توجيهات الأستاذ للتلاميذ (التغذية الراجعة وغيرها)',V.fb],['vs_works','🎨 ملفات أعمالنا (واجهة + فهرس + معرض المشاريع + بطاقات الألعاب + لوحة رحلة الخط)',V.works],['vs_works_t','↳ مع جدول مستوى كل تلميذ في الخط (بالأسماء)',V.workst],['vs_room','🏫 القسم شكلًا (مخطط الجلوس بأسماء التلاميذ + جدول المسؤوليات + قائمة تحقق الأركان)',V.room]].map(function(c){return '<label class="vsl"><input type="checkbox" id="'+c[0]+'"'+(c[2]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
+ h+='<div class="sm vsg" style="margin-top:8px">'+[['vs_cov','غلاف وفهرس',V.cov],['vs_att','سجل الغيابات',V.att],['vs_plan','التوزيع الأسبوعي (البرامج المقررة)',V.plan],['vs_day','صفحات الأيام (كراس + مذكرة + عمل اليوم)',V.day],['vs_wrk','صفحة أعمال التلاميذ',V.wrk],['vs_sh','صفحة «القسم الرقمي»: ما يميز عملنا (بأرقام التطبيق)',V.sh],['vs_memo','مذكرات الأستاذ لكل يوم، مأخوذة من ملفاتك المحمّلة',V.memo],['vs_gm','↳ مع مذكرات للدروس التي لا مذكرة لها في ملفاتك',1],['vs_dw','عمل اليوم: ورقة مقترحة (اختيار ← استخراج ← تحويل ← إملاء) عند غياب واجب مسجَّل',1],['vs_hw','📚 واجبات التثبيت لدروس الأسبوع (بعد مذكرة كل درس، مع مفتاح التصحيح)',1],['vs_rpt','🩺 تقرير الدعم والمعالجة (توزيع التلاميذ والمجموعات والأثر)',0],['vs_pj','أوراق المشاريع («أنجز مشروعي» والتدريبات الكتابية) ومن سلّمها',V.pj],['vs_wh','📝 الواجب التقويمي الأسبوعي (ورقتان لكل أسبوع: عربية + رياضيات)',V.wh==null?1:V.wh],['vs_fb','توجيهات الأستاذ للتلاميذ (التغذية الراجعة وغيرها)',V.fb],['vs_works','🎨 ملفات أعمالنا (واجهة + فهرس + معرض المشاريع + بطاقات الألعاب + لوحة رحلة الخط)',V.works],['vs_works_t','↳ مع جدول مستوى كل تلميذ في الخط (بالأسماء)',V.workst],['vs_works_m','↳ مع مذكرات الألعاب الرياضياتية (مذكرة لكل لعبة — صفحات كثيرة)',V.worksm],['vs_room','🏫 القسم شكلًا (مخطط الجلوس بأسماء التلاميذ + جدول المسؤوليات + قائمة تحقق الأركان)',V.room]].map(function(c){return '<label class="vsl"><input type="checkbox" id="'+c[0]+'"'+(c[2]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
  h+='<div class="sm" style="margin-top:6px"><b>أقسام من ملف الأستاذ تُضاف:</b></div><div class="sm vsg">'+[['wd','لوحة القيادة الأسبوعية'],['les','سجل الدروس المنجزة'],['grid','شبكات التقويم التكويني (تُطبع لكل أسبوع بعد أيامه)'],['rem','بطاقات التلاميذ (كلها، وعددها كبير)'],['rsum','ملخص بطاقات التلاميذ (صفحة واحدة)'],['hw','متابعة الواجبات اليومية (نسبة أيام الواجب وإنجاز القسم)'],['diff','الصعوبات وسبل علاجها'],['evl','التقييم والمعالجة وتطور التلاميذ (كل المواد)'],['reg','سجلات الأستاذ (الزيارات والتوجيهات، المجالس، التشخيصي، الملف الإداري)'],['prj','سجل المشاريع'],['few','كثيرو الغياب'],['fup','متابعة الغياب والتواصل مع الأولياء (من سجل الأستاذ)'],['rcv','أيام استقبال الأولياء ومن حضر'],['idc','البطاقة الشخصية للتلاميذ (من الأولياء ومنك)'],['rep','التقرير الشهري'],['chk','قائمة المتابعة الأسبوعية']].map(function(c){return '<label class="vsl"><input type="checkbox" id="vs_s_'+c[0]+'"'+(V.sec[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
  h+='<label class="sm">كيفية التصحيح (تُكتب في صفحة أعمال التلاميذ)</label><input class="inp" id="vs_cor" value="'+E(V.cor)+'" placeholder="مثال: تصحيح جماعي ثم فردي"><button class="pr" style="width:100%;margin-top:10px" onclick="visitPrint()">🖨 جهّز الملف واطبعه</button><button class="pr" style="width:100%;margin-top:8px;background:#0F766E" onclick="pdfGo(function(){visitPrint()},&quot;ملف العمل التربوي&quot;)">📄 جهّز الملف وحمّله PDF (دون طباعة)</button><div class="sm" id="vs_st" style="margin-top:6px"></div></div>';
  return h;}
@@ -10719,21 +10719,21 @@ function vdiv(e,tag,title,sub,items,col){var F='font-family:CairoT,Cairo,sans-se
  return vfx(col,vfr(
   vab(120,'','<div style="display:inline-flex;width:230px;height:230px;border-radius:50%;background:'+col+';align-items:center;justify-content:center;font-size:120px;line-height:1">'+e+'</div>')+
   vab(380,'font-size:28px;font-weight:800',tag,'vl')+
-  vab(420,F+'font-size:70px;line-height:1.3;white-space:nowrap',title,'vc')+
+  vab(420,F+'font-size:'+(title.length>14?58:70)+'px;line-height:1.3;white-space:nowrap',title,'vc')+
   vab(548,'padding:0 70px;font-size:30px;font-weight:600;line-height:1.7',sub,'vs')+
   '<div style="position:absolute;top:690px;left:80px;right:80px;border-top:4px dashed #F3D58A;padding-top:22px">'+li+'</div>'+
   vab(940,'font-size:22px;font-weight:700','مدرسة ابن سينا · السنة الثالثة ـ ب ـ · 2026 / 2027','vl')));}
 function vdivWeek(w){var a=new Date('2026-09-20T12:00:00');a.setDate(a.getDate()+(w-1)*7);var b=new Date(a.getTime());b.setDate(b.getDate()+4);
  return vdiv('📅','أسبوع العمل','الأسبوع '+w,'من '+dmy(dnFmt(a))+' إلى '+dmy(dnFmt(b)),['كراس كل يوم ثم مذكرة الحصة','عمل التلاميذ في ذلك اليوم','شبكة التقويم والواجب في آخر الأسبوع'],'#1D4ED8');}
 function vend(){var F='font-family:CairoT,Cairo,sans-serif;font-weight:900;';
- return vfx(vfr(
+ return '<!--VEND-->'+vfx(vfr(
   vab(250,'font-size:70px;line-height:1','✦','vgs')+
   vab(360,F+'font-size:92px;line-height:1.3;white-space:nowrap','تَمَّ بِحَمْدِ اللَّهِ','vg')+
   vab(500,'font-size:34px;font-weight:700','نِهَايَةُ مِلَفِّ العَمَلِ التَّرْبَوِيِّ','vs')+
   '<div style="position:absolute;top:590px;left:200px;right:200px;border-top:4px dashed #F3D58A"></div>'+
   vab(630,'white-space:nowrap;direction:rtl','<span class="vb" style="font:400 54px/1.5 QurX,serif">وَقُل <em class="vr" style="font-style:normal">رَّبِّ</em> زِدْنِي عِلْمًا</span>')+
   vab(900,'font-size:24px;font-weight:700','الأستاذ سعيد · مدرسة ابن سينا — بوروبة','vs')+
-  vab(940,'font-size:22px;font-weight:700','السنة الدراسية 2026 / 2027','vl')));}
+  vab(940,'font-size:22px;font-weight:700','السنة الدراسية 2026 / 2027','vl')))+'<!--/VEND-->';}
 PCSS+='#dnPrintRoot .vfx .vg{color:#8A5A00!important}#dnPrintRoot .vfx .vgs{color:#C8961E!important}#dnPrintRoot .vfx .vs{color:#475569!important}#dnPrintRoot .vfx .vl{color:#94A3B8!important}#dnPrintRoot .vfx .vb{color:#5E4710!important}#dnPrintRoot .vfx .vr{color:#C23B22!important}#dnPrintRoot .vfx .vw{color:#fff!important}#dnPrintRoot .vfx .vk{color:#0F172A!important}#dnPrintRoot .vfx .vk2{color:#1E293B!important}#dnPrintRoot .vfx .vp{color:#7A4B00!important}#dnPrintRoot .vfx .vc{color:var(--vc)!important}';
 function vPage(title,body,land,cls){var dt=new Date().toLocaleDateString('ar-DZ');return '<div class="pg '+(land?'L':'P')+(cls?' '+cls:'')+'" style="min-height:'+(land?'184mm':'266mm')+';display:flex;flex-direction:column"><div class="oh">الجمهورية الجزائرية الديمقراطية الشعبية<small>وزارة التربية الوطنية</small></div><div class="ih"><span>المدرسة الابتدائية: ابن سينا — بوروبة</span><span>المستوى: السنة الثالثة ابتدائي (القسم: 3 ب)</span><span>السنة الدراسية: 2026/2027</span></div><div class="tt">'+title+'</div>'+body+'<div class="ft"><div>الأستاذ<i></i>سعيد</div><div>التاريخ<i></i>'+dt+'</div><div>مدير المدرسة<i></i>…………………</div></div></div>';}
 function vSk(sj,k){return (sj+'_'+k).replace(/[.$#\[\]\/]/g,'_');}
@@ -13274,9 +13274,9 @@ let INFILE=false;
 const fileHd=()=>INFILE?'<div class="wkhd"><span>الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التربية الوطنية</span><span>'+E(cvF().sch)+' — '+E(CLS())+' — السنة الدراسية '+E(cvF().yr)+'</span></div>':'';
 const oVB=window.visitBuild;
 if(typeof oVB==='function')window.visitBuild=function(o){
- const on=(()=>{const e=$('vs_works');return !!(e&&e.checked);})(),withT=(()=>{const e=$('vs_works_t');return !!(e&&e.checked);})();
+ const on=(()=>{const e=$('vs_works');return !!(e&&e.checked);})(),withT=(()=>{const e=$('vs_works_t');return !!(e&&e.checked);})(),withM=(()=>{const e=$('vs_works_m');return !!(e&&e.checked);})();
  return oVB.apply(this,arguments).then(r=>{if(!on||!r)return r;cssOnce();NM='first';ST.gm.pub=1;INFILE=true;
-  return Promise.all([loadPJ(),loadGames(),hwPages()]).then(([D,G,H])=>seq(getPJ(),p=>pjPages(p,D)).then(pa=>gamesPages(G,'cards').then(cards=>memoPages(G).then(memos=>{
+  return Promise.all([loadPJ(),loadGames(),hwPages()]).then(([D,G0,H])=>{const gd=g=>g.date||(g.time?dnFmt(new Date(g.time)):''),G=(o&&o.from&&o.to)?G0.filter(g=>{const d=gd(g);return !d||(d>=o.from&&d<=o.to);}):G0;return seq(getPJ(),p=>pjPages(p,D)).then(pa=>gamesPages(G,'cards').then(cards=>(withM?memoPages(G):Promise.resolve([])).then(memos=>{
    const pjOk=getPJ().filter((p,i)=>pa[i]&&pa[i].has),pjP=[].concat.apply([],pa.filter(a=>a.has)).concat(wallItems(miscItems(D),'أعمال متنوعة','🎨','أعمال أضافها الأستاذ')),hwP=withT?H:[H[0]];
    const secs=[];
    if(pjP.length)secs.push(['🌟','معرض المشاريع','«أنجز مشروعي» — '+(pjOk.map(p=>p.title).join('، ')||'أعمال التلاميذ'),'وضعيات إدماجية: يوظّف التلميذ مكتسباته في إنتاج حقيقي ويقيّم نفسه بنفسه، ويُعرض عمله تثمينًا له.',pjP.length]);
@@ -13292,7 +13292,7 @@ if(typeof oVB==='function')window.visitBuild=function(o){
    let at=-1;parts.forEach((x,i)=>{if(i>0&&/<div class="tt">سجل المشاريع<\/div>/.test(x))at=i;});
    if(at<0)parts.forEach((x,i)=>{if(i>0&&/<div class="tt">أعمال التلاميذ<\/div>/.test(x)&&at<0)at=i;});
    if(at>=0&&at+1<parts.length){parts[at]=parts[at]+block;html=parts.join(mk);}else html=html+block;
-   return Object.assign({},r,{html,n:r.n+all.length});}))))
+   return Object.assign({},r,{html,n:r.n+all.length});})))})
   .catch(()=>{INFILE=false;return r;});});};
 }catch(e){try{console.error('wk',e);}catch(x){}}})();
 
@@ -14447,6 +14447,11 @@ var __g=goTo;goTo=function(s){if(s==='learned')mk();__g(s);if(s==='learned')rend
 function teacherBtn(){var g=document.querySelector('#screen-teacher-home .grid-menu');if(g&&!g.querySelector('.lrnt')){g.insertAdjacentHTML('beforeend','<button class="menu-btn gradient-pink lrnt" onclick="goTo(\'learned\')"><span class="circle-icon"><svg class="svg-icon"><use href="#i-photo"/></svg></span>ما تعلّمتُه (لوحات الدروس)</button>');}}
 setInterval(function(){try{mk();teacherBtn();}catch(e){}},1500);
 }catch(e){try{console.log('learned',e);}catch(_){}}})();
+
+</script>
+<script id="v15195e">
+/* v151.95: صفحة الختام تبقى آخر ورقة مهما أضافت الوحدات الأخرى (مخطط الجلوس، قوائم التحقق، ملفات الأعمال) بعدها */
+(function(){try{var o=window.visitBuild;if(typeof o!=='function')return;window.visitBuild=function(){return o.apply(this,arguments).then(function(r){try{if(!r||!r.html)return r;var a=r.html.indexOf('<!--VEND-->'),b=r.html.indexOf('<!--/VEND-->');if(a<0||b<a)return r;var e=r.html.slice(a,b+12),h=r.html.slice(0,a)+r.html.slice(b+12);return Object.assign({},r,{html:h+e});}catch(x){return r;}});};}catch(e){try{console.error('endfix',e);}catch(x){}}})();
 
 </script>
 </body>
