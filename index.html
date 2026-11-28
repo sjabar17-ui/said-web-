@@ -630,7 +630,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.78</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.79</div>
   </div>
 </div>
 
@@ -772,7 +772,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
         <button class="menu-btn gradient-green" onclick="wdOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-chart"/></svg></span>لوحة القيادة الأسبوعية</button>
         <button class="menu-btn gradient-green" onclick="ceOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-chart"/></svg></span>بطاقات التقويم المستمر</button>
         <button class="menu-btn gradient-blue" onclick="admOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-chart"/></svg></span>أدمج مكتسباتي (إدماج · مراجعة · تقويم)</button>
-        <button class="menu-btn gradient-blue" onclick="wkhOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-chart"/></svg></span>الواجب التقويمي الأسبوعي (عربية + رياضيات)</button>
+        <button class="menu-btn gradient-blue" onclick="wkhOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-chart"/></svg></span>الواجب التقويمي الأسبوعي (كل المواد)</button>
         <button class="menu-btn blue" onclick="dnOpen()"><span class="circle-icon"><svg class="svg-icon"><use href="#i-openbook"/></svg></span>الكراس اليومي</button>
         <button class="menu-btn gradient-blue" onclick="wkOpen()" data-old="1" hidden style="display:none!important"><span class="circle-icon"><svg class="svg-icon"><use href="#i-notepad"/></svg></span>لوحة القيادة الأسبوعية</button>
         <button class="menu-btn gradient-green" onclick="lpOpen()" data-old="1" hidden style="display:none!important"><span class="circle-icon"><svg class="svg-icon"><use href="#i-openbook"/></svg></span>استيراد دروس</button>
@@ -3531,7 +3531,7 @@ var NAV_ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 
 function buildNav(role){var o=document.getElementById('bottomNav');if(o)o.remove();var items=NAVS[role];if(!items)return;var nav=document.createElement('nav');nav.id='bottomNav';nav.className=role==='student'?'nv-b':'nv-a';items.forEach(function(it){var b=document.createElement('button');b.className='nv-i';b.dataset.t=it[0];var st=it[3]?' style="background:'+it[3]+';color:'+it[4]+'"':'';b.innerHTML='<span class="nv-t"'+st+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[it[2]]+'</svg></span><span class="nv-l">'+it[1]+'</span>';b.onclick=function(){if(it[0]==='more')openMore(role);else goTo(it[0]);};nav.appendChild(b);});var oldf=document.getElementById('aiFab');if(oldf)oldf.remove();if(role!=='teacher'){var fab=document.createElement('button');fab.id='aiFab';fab.setAttribute('aria-label','الأستاذ سعيد الذكي');fab.innerHTML='<span class="orb"><svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient></defs><path fill="url(#spk)" d="M15 4c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/><path fill="#67E8F9" d="M25 3c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5z"/><circle cx="6" cy="26" r="1.6" fill="#C4B5FD"/></svg></span>';fab.title='اسألني';fab.onclick=function(){goTo('ai');aiFabListen('aiInput',aiSend);};document.body.appendChild(fab);var ot=document.getElementById('aiTip');if(ot)ot.remove();if(role==='student'){var tip=document.createElement('div');tip.id='aiTip';tip.textContent='اسألني عن درسك ✨';document.body.appendChild(tip);setTimeout(function(){tip.remove();},8500);try{aiNudge();}catch(e){}}}
 document.getElementById('app').appendChild(nav);navActive('');}
 function navActive(s){var n=document.getElementById('bottomNav');if(!n)return;[].forEach.call(n.children,function(b){b.classList.toggle('on',b.dataset.t===s);});}
-function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent='الإصدار 151.78';sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
+function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent='الإصدار 151.79';sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
 if(/[?&]invite=/.test(location.search))GATE_VIEW='r';
 var __goTo=goTo;goTo=function(s){__goTo(s);navActive(s);window.CUR_SCREEN=s;if(s==="student-home"||s==="parent-home"||s==="teacher-home"){renderToday(CURRENT_USER_TYPE);setTimeout(todayExtras,800);setTimeout(todayExtras,2200);}};
 
@@ -10746,12 +10746,12 @@ window.visitBuild=function(o){GSEEN={};window.__VR={f:o.from,t:o.to};
     pages.push(vPage('المرافقة والمتابعة — معالجة مجموعات التلاميذ',vTbl(['التاريخ','الميدان','الورقة / النشاط','تلاميذ المجموعة','طريقة الإنجاز'],rw)+'<div class="sm">أوراق مبسّطة وأوراق «أدمج مكتسباتي» موجّهة لمهارات محددة عند المتعثرين، وتُتبع بإعادة التقويم.</div>',false,'hwp'));}
   }catch(e){}
   var GRD=(a[9]||[]).slice();
-  if(o.wh&&window.WKH){try{var wA=new Date(f+'T12:00:00'),wB=new Date(t+'T12:00:00');WKH.weeks().forEach(function(w){var sa=WKH.weekSun(w),sb=new Date(sa.getTime());sb.setDate(sb.getDate()+4);if(sb<wA||sa>wB)return;var wp=[];['ar','m'].forEach(function(sj){if(!WKH.has(w,sj))return;WKC.push(sj);wp.push(vPage('الواجب التقويمي — الأسبوع '+w+' — '+(sj==='ar'?'اللغة العربية':'الرياضيات'),'<style>'+WKH.css+'.wkh .pgw{zoom:.76;height:auto;width:auto;overflow:visible;page-break-after:auto;break-after:auto;box-shadow:none;margin:0}</style><div class="wkh">'+WKH.html(w,sj,false,true)+'</div>'));});if(!wp.length)return;var ge=GRD.filter(function(g){return g.w===w;})[0];if(ge)ge={w:w,pages:ge.pages.concat(wp)},GRD=GRD.filter(function(g){return g.w!==w;}).concat([ge]);else GRD.push({w:w,pages:wp});});}catch(eW){}}
+  if(o.wh&&window.WKH){try{var wA=new Date(f+'T12:00:00'),wB=new Date(t+'T12:00:00');WKH.weeks().forEach(function(w){var sa=WKH.weekSun(w),sb=new Date(sa.getTime());sb.setDate(sb.getDate()+4);if(sb<wA||sa>wB)return;var wp=[];(WKH.subj||['ar','m']).forEach(function(sj){if(!WKH.has(w,sj))return;WKC.push(sj);wp.push(vPage('الواجب التقويمي — الأسبوع '+w+' — '+(WKH.nm?WKH.nm(sj):(sj==='ar'?'اللغة العربية':'الرياضيات')),'<style>'+WKH.css+'.wkh .pgw{zoom:.76;height:auto;width:auto;overflow:visible;page-break-after:auto;break-after:auto;box-shadow:none;margin:0}</style><div class="wkh">'+WKH.html(w,sj,false,true)+'</div>'));});if(!wp.length)return;var ge=GRD.filter(function(g){return g.w===w;})[0];if(ge)ge={w:w,pages:ge.pages.concat(wp)},GRD=GRD.filter(function(g){return g.w!==w;}).concat([ge]);else GRD.push({w:w,pages:wp});});}catch(eW){}}
   try{Object.keys(KB).forEach(function(w){w=+w;var kh='<h4>مفتاح التصحيح (للأستاذ) — الأسبوع '+w+'</h4>'+KB[w].map(function(q){return '<div class="sm" style="border:1px dashed #000;padding:4px 8px;margin:5px 0"><b>'+E(q.d)+' — '+E(q.t)+':</b> '+q.k.map(E).join(' ؛ ')+'</div>';}).join('');var kp=vPage('مفتاح التصحيح (للأستاذ) — الأسبوع '+w,kh);var ge=GRD.filter(function(g){return g.w===w;})[0];if(ge)GRD=GRD.filter(function(g){return g.w!==w;}).concat([{w:w,pages:ge.pages.concat([kp])}]);else GRD.push({w:w,pages:[kp]});});}catch(eK){}
   var lastIdx={},endIdx=pages.length,at={};L.forEach(function(x){if(x.__e!=null)lastIdx[wkOf(x.iso)]=x.__e;});GRD.forEach(function(g){var i=lastIdx[g.w];if(i==null){i=dayStart;Object.keys(lastIdx).forEach(function(k){if(+k<g.w&&lastIdx[k]>i)i=lastIdx[k];});}(at[i]=at[i]||[]).push.apply(at[i],g.pages);});Object.keys(at).map(Number).sort(function(p,q){return q-p;}).forEach(function(i){pages.splice.apply(pages,[i,0].concat(at[i]));});
   if(o.rpt&&a[10]){pages.push(vPage('تقرير الدعم والمعالجة',String(a[10]).replace(/<h2>[^<]*<\/h2>/,'')));}
   if(o.wrk){var inR=hwAll.filter(function(z){return z.h.date&&z.h.date>=f&&z.h.date<=t;}),by={};inR.forEach(function(z){var b=by[z.sj]=by[z.sj]||{n:0,s:0,g:0};b.n++;if(SBM)S.forEach(function(s){var r=(SBM[s[0]]||{})[vSk(z.sj,z.k)];if(r){b.s++;if(r.grade!=null||r.gradedAt)b.g++;}});});
-    var rows=Object.keys(by).map(function(sj){var b=by[sj];return [vsj(sj),b.n,SBM?b.s+' من '+(b.n*S.length):'',SBM?b.g:''];});var cb={};CONS.forEach(function(q){cb[q.sn]=(cb[q.sn]||0)+1;});Object.keys(cb).forEach(function(k){rows.push([k+' (واجب تثبيت يومي)',cb[k],'','']);});var wb={};WKC.forEach(function(q){wb[q]=(wb[q]||0)+1;});Object.keys(wb).forEach(function(k){rows.push([(k==='ar'?'اللغة العربية':'الرياضيات')+' (واجب تقويمي أسبوعي)',wb[k],'','']);});
+    var rows=Object.keys(by).map(function(sj){var b=by[sj];return [vsj(sj),b.n,SBM?b.s+' من '+(b.n*S.length):'',SBM?b.g:''];});var cb={};CONS.forEach(function(q){cb[q.sn]=(cb[q.sn]||0)+1;});Object.keys(cb).forEach(function(k){rows.push([k+' (واجب تثبيت يومي)',cb[k],'','']);});var wb={};WKC.forEach(function(q){wb[q]=(wb[q]||0)+1;});Object.keys(wb).forEach(function(k){rows.push([(window.WKH&&WKH.nm?WKH.nm(k):(k==='ar'?'اللغة العربية':'الرياضيات'))+' (واجب تقويمي أسبوعي)',wb[k],'','']);});
     pages.push(vPage('أعمال التلاميذ','<h4>دفاتر التلاميذ</h4><div style="line-height:2.4;font-size:13px">هل هي مراقبة؟ &nbsp; ☐ نعم &nbsp; ☐ لا</div><h4>الفروض المنزلية (من '+E(dmy(f))+' إلى '+E(dmy(t))+')</h4>'+(rows.length?vTbl(['المادة','عدد الواجبات','المنجز','المصحّح'],rows):'<div class="card">لا واجبات مسجّلة في هذه الفترة.</div>')+'<div style="line-height:2.4;font-size:13px;margin-top:8px">هل هي كافية ومناسبة؟ &nbsp; ☐ نعم &nbsp; ☐ لا<br>هل هي مصحّحة؟ &nbsp; ☐ نعم &nbsp; ☐ لا<br>كيفية التصحيح: '+(o.cor?E(o.cor):'……………………………………………………')+'</div>'));}
   if(o.pj){(window.__PJ||[]).forEach(function(pr){var rows3=[];S.forEach(function(st){var L2=[],nn=st[0];if(SBM)Object.keys(SBM[nn]||{}).forEach(function(k){var x=SBM[nn][k];if(x&&x.proj===pr.id)L2.push(x);});L2.sort(function(a,b){return (a.time||0)-(b.time||0);});var la=L2[L2.length-1];rows3.push([nn+'. '+st[1],la?'✓ ('+L2.length+' صور)':'',la&&la.self?la.self.y+' من '+la.self.t:'',la&&la.pg?la.pg.m+' / 10':'',la&&la.partners?la.partners:'']);});
     var done=rows3.filter(function(r){return r[1];}).length,ls=function(a){return '<ul style="margin:2px 18px;padding:0">'+(a||[]).map(function(x){return '<li>'+E(x)+'</li>';}).join('')+'</ul>';};
@@ -13887,6 +13887,7 @@ var gr=function(h){return '<div class="gr" style="height:'+h+'mm"></div>';};
 var cols=function(o,a){return '<div class="cols"><div><b>العَمَلِيَّاتُ</b><br>'+an(o)+'</div><div><b>الحَلُّ</b></div><div><b>الجَوَابُ</b><br>'+an(a)+'</div></div>';};
 var SVGW='<svg width="100%" viewBox="0 0 330 100" style="direction:ltr;max-height:30mm">';
 var D={};
+var DD=function(w){return D[w]=D[w]||{};};
 var LT=function(x){return '<bdi dir="ltr">'+x+'</bdi>';};
 /* ====== العربية ====== */
 D[6]={ar:{L:'المفرد وجمع المذكر السالم',
@@ -13968,6 +13969,317 @@ D[11]={ar:{L:'عمر ياسف · الفعل المضارع · اسم المفع�
   [2,'أُكْمِلُ:',function(){return '<div class="b">'+row([LT('1 kg = '+ln('1000',14)+' g'),LT('2 kg = '+ln('2000',14)+' g'),LT('3000 g = '+ln('3',14)+' kg'),LT('5000 g = '+ln('5',14)+' kg')])+'</div>';}],
   [2,'أَنْظُرُ إِلَى الزَّوَايَا الثَّلَاثِ: أَضَعُ دَائِرَةً حَوْلَ الزَّاوِيَةِ القَائِمَةِ، ثُمَّ أُجِيبُ:',function(){return SVGW+'<path d="M80 85 L20 85 M80 85 L130 25" stroke="#334155" stroke-width="2" fill="none"/><path d="M135 85 L135 20 M135 85 L215 85" stroke="#334155" stroke-width="2" fill="none"/><path d="M250 85 L320 85 M250 85 L305 35" stroke="#334155" stroke-width="2" fill="none"/>'+(KEY?'<circle cx="150" cy="70" r="30" stroke="#DC2626" stroke-width="3" fill="none"/>':'')+'</svg><div class="b">أَيُّ أَدَاةٍ أَسْتَعْمِلُ لِلتَّحَقُّقِ مِنَ الزَّاوِيَةِ القَائِمَةِ؟ '+ln('الكُوس',30)+'</div>';}]],
  sit:[4,'اشْتَرَتْ أُمُّ سَارَةَ 2 kg مِنَ الدَّقِيقِ وَ 500 g مِنَ السُّكَّرِ.<br>● كَمْ g اشْتَرَتْ فِي المَجْمُوعِ؟<br>● هَلْ كُتْلَةُ الدَّقِيقِ أَكْبَرُ مِنْ كُتْلَةِ السُّكَّرِ؟',function(){return cols('2 kg = 2000 g<br>2000 + 500 = 2500','1) 2500 g<br>2) نَعَمْ');}]}};
+/* ====== PART:arm ====== */
+/* ===== الأسبوع 2 (27 سبتمبر – 1 أكتوبر) ===== */
+DD(2).ar={L:'الاسم · علامات الوقف · كل / جزء / نصف / ربع / بعض · مائدة الطعام',
+ text:'عَلَى مَائِدَةِ الطَّعَامِ قَسَّمَتْ سُعَادُ الكَعْكَةَ بَيْنَ إِخْوَتِهَا. أَعْطَتْ أَخَاهَا نِصْفَ الكَعْكَةِ، وَأَعْطَتْ أُخْتَهَا رُبْعَهَا، وَتَرَكَتْ لِنَفْسِهَا الرُّبْعَ البَاقِيَ. فَرِحَ الجَمِيعُ بِسُعَادَ، لِأَنَّهَا لَمْ تَكُنْ أَنَانِيَّةً.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('سُعَادُ تُقَسِّمُ الكَعْكَةَ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['اسْمُ إِنْسَانٍ','اسْمُ شَيْءٍ','فِعْلٌ','كَلِمَةٌ تَدُلُّ عَلَى جُزْءٍ'],['سُعَادُ','الكَعْكَةَ','أَعْطَتْ','نِصْفَ']);}],
+  [1,'أُصَنِّفُ الكَلِمَاتِ (اسْمٌ / فِعْلٌ):',function(){return '<div class="b">'+row(['كِتَابٌ ← '+ln('اسْمٌ',18),'قَرَأَ ← '+ln('فِعْلٌ',18),'حَدِيقَةٌ ← '+ln('اسْمٌ',18),'لَعِبَ ← '+ln('فِعْلٌ',18)])+'</div>';}],
+  [2,'أُكْمِلُ بِـ (كُلّ / نِصْف / رُبْع / بَعْض):',function(){return '<div class="b">قَسَمْتُ البُرْتُقَالَةَ إِلَى جُزْأَيْنِ مُتَسَاوِيَيْنِ، فَأَخَذْتُ '+ln('نِصْفَ',20)+' البُرْتُقَالَةِ.<br>قَسَمَتِ الأُمُّ الخُبْزَةَ إِلَى أَرْبَعَةِ أَجْزَاءٍ مُتَسَاوِيَةٍ، فَأَخَذْتُ جُزْءًا وَاحِدًا وَهُوَ '+ln('رُبْعُ',20)+' الخُبْزَةِ.<br>أَكَلَ الأَطْفَالُ '+ln('كُلَّ',20)+' الحَلْوَى فَلَمْ يَبْقَ شَيْءٌ.</div>';}],
+  [1,'أَضَعُ عَلَامَةَ الوَقْفِ المُنَاسِبَةَ ( . / ، / ؟ ):',function(){return '<div class="b">'+row(['هَلْ أَكَلْتَ '+bx('؟'),'جَلَسْنَا عَلَى المَائِدَةِ '+bx('.'),'أَكَلْتُ خُبْزًا '+bx('،')+' وَجُبْنًا'])+'</div>';}]],
+ sit:[3,'عَلَى مَائِدَةِ الطَّعَامِ مَعَ أُسْرَتِكَ تَتَقَاسَمُونَ الأَكْلَ.','أَكْتُبُ فِقْرَةً مِنْ 4 إِلَى 5 أَسْطُرٍ أَصِفُ فِيهَا كَيْفَ تَتَقَاسَمُ الطَّعَامَ مَعَ أَفْرَادِ أُسْرَتِكَ، مُوَظِّفًا: (نِصْف) — (بَعْض) — (كُلّ)، وَأَنْتَبِهُ لِعَلَامَاتِ الوَقْفِ.']};
+DD(2).m={L:'الأعداد من 0 إلى 99 · الجمع والطرح (1) · مقارنة أطوال',
+ ex:[[1.5,'أُكَوِّنُ العَدَدَ:',function(){return '<div class="b">'+row(['4 عَشَرَاتٍ + 7 آحَادٍ = '+bx('47'),'6 عَشَرَاتٍ + 9 آحَادٍ = '+bx('69'),'8 عَشَرَاتٍ + 5 آحَادٍ = '+bx('85')])+'</div>';}],
+  [1.5,'أُرَتِّبُ الأَعْدَادَ مِنَ الأَصْغَرِ إِلَى الأَكْبَرِ: 58 ، 85 ، 38 ، 83',function(){return '<div class="b">← '+ln('38',16)+' ، '+ln('58',16)+' ، '+ln('83',16)+' ، '+ln('85',16)+'</div>';}],
+  [1.5,'أُنْجِزُ العَمَلِيَّاتِ التَّالِيَةَ:',function(){return ops([[35,24,'+'],[42,37,'+'],[68,25,'-'],[97,54,'-']]);}],
+  [1.5,'أُقَارِنُ بِوَضْعِ ( &gt; أَوْ &lt; أَوْ = ):',function(){return '<div class="b">'+row([LT('12 cm '+bx('&lt;')+' 21 cm'),LT('30 cm '+bx('=')+' 30 cm'),LT('45 cm '+bx('&gt;')+' 38 cm'),LT('9 cm '+bx('&lt;')+' 19 cm')])+'</div>';}]],
+ sit:[4,'اشْتَرَى أَحْمَدُ 45 كُرَةً حَمْرَاءَ وَ 32 كُرَةً زَرْقَاءَ.<br>● كَمْ كُرَةً اشْتَرَى؟<br>● أَعْطَى 20 كُرَةً لِأَخِيهِ، كَمْ كُرَةً بَقِيَتْ لَهُ؟',function(){return cols('45 + 32 = 77<br>77 − 20 = 57','1) 77 كُرَةً<br>2) 57 كُرَةً');}]};
+/* ===== الأسبوع 3 (4–8 أكتوبر) ===== */
+DD(3).ar={L:'الفعل · المذكر والمؤنث · حروف العطف (وَ ، فَ ، ثُمَّ ، أَوْ) · الوعد هو الوعد',
+ text:'وَعَدَ سَمِيرٌ أُمَّهُ أَنْ يُرَتِّبَ غُرْفَتَهُ. جَمَعَ الكُتُبَ ثُمَّ وَضَعَهَا عَلَى المَكْتَبِ، وَمَسَحَ الغُبَارَ فَصَارَتِ الغُرْفَةُ نَظِيفَةً. فَرِحَتْ أُمُّهُ وَقَالَتْ: «أَنْتَ وَلَدٌ يَفِي بِوَعْدِهِ».',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('سَمِيرٌ يَفِي بِوَعْدِهِ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['فِعْلٌ مَاضٍ','حَرْفُ عَطْفٍ','اسْمٌ مُؤَنَّثٌ','اسْمٌ مُذَكَّرٌ'],['جَمَعَ','ثُمَّ','الغُرْفَةُ','سَمِيرٌ']);}],
+  [1,'أُحَوِّلُ إِلَى المُؤَنَّثِ:',function(){return '<div class="b">'+row(['مُعَلِّمٌ ← '+ln('مُعَلِّمَةٌ',24),'صَدِيقٌ ← '+ln('صَدِيقَةٌ',24),'ذَكِيٌّ ← '+ln('ذَكِيَّةٌ',24)])+'</div>';}],
+  [2,'أُكْمِلُ بِحَرْفِ العَطْفِ المُنَاسِبِ (وَ / فَ / ثُمَّ / أَوْ):',function(){return '<div class="b">غَسَلْتُ يَدَيَّ '+ln('ثُمَّ',16)+' أَكَلْتُ.<br>هَلْ تُرِيدُ شَايًا '+ln('أَوْ',16)+' حَلِيبًا؟<br>دَخَلَ المُعَلِّمُ '+ln('فَ',16)+' وَقَفَ التَّلَامِيذُ.<br>اشْتَرَيْتُ كِتَابًا '+ln('وَ',16)+' قَلَمًا.</div>';}],
+  [1,'أُصَنِّفُ (اسْمٌ / فِعْلٌ):',function(){return '<div class="b">'+row(['وَعَدَ ← '+ln('فِعْلٌ',18),'بَابٌ ← '+ln('اسْمٌ',18),'جَلَسَ ← '+ln('فِعْلٌ',18),'قَلَمٌ ← '+ln('اسْمٌ',18)])+'</div>';}]],
+ sit:[3,'وَعَدْتَ وَالِدَيْكَ بِشَيْءٍ، وَوَفَيْتَ بِوَعْدِكَ.','أَكْتُبُ فِقْرَةً مِنْ 4 إِلَى 5 أَسْطُرٍ أَحْكِي فِيهَا مَا وَعَدْتَ وَكَيْفَ وَفَيْتَ بِهِ، مُوَظِّفًا: (ثُمَّ) — (فَ) — (وَ)، وَأَنْتَبِهُ لِعَلَامَاتِ الوَقْفِ.']};
+DD(3).m={L:'التنقل على مرصوفة · الأعداد من 0 إلى 999 (1) · الجمع والطرح (2)',
+ ex:[[1.5,'أُكَوِّنُ العَدَدَ:',function(){return '<div class="b">'+row([LT('300 + 40 + 5 = '+bx('345')),LT('700 + 9 = '+bx('709')),LT('600 + 80 = '+bx('680'))])+'</div>';}],
+  [1.5,'أُرَتِّبُ الأَعْدَادَ مِنَ الأَصْغَرِ إِلَى الأَكْبَرِ: 435 ، 345 ، 534 ، 354',function(){return '<div class="b">← '+ln('345',16)+' ، '+ln('354',16)+' ، '+ln('435',16)+' ، '+ln('534',16)+'</div>';}],
+  [1.5,'أُنْجِزُ العَمَلِيَّاتِ التَّالِيَةَ:',function(){return ops([[123,245,'+'],[354,421,'+'],[678,235,'-'],[589,367,'-']]);}],
+  [1.5,'أَنْطَلِقُ مِنَ النُّقْطَةِ A: أَتَقَدَّمُ 3 خُطُوَاتٍ إِلَى اليَمِينِ ثُمَّ خُطْوَتَيْنِ إِلَى الأَعْلَى. أَكْتُبُ الحَرْفَ B عِنْدَ نُقْطَةِ الوُصُولِ.',function(){var g='',i,j;for(i=0;i<10;i++)for(j=0;j<4;j++)g+='<circle cx="'+(20+i*30)+'" cy="'+(15+j*30)+'" r="2.2" fill="#64748b"/>';return '<svg width="100%" viewBox="0 0 330 120" style="direction:ltr;max-height:34mm">'+g+'<circle cx="50" cy="75" r="5" fill="#334155"/><text x="40" y="95" font-size="14" font-weight="700" fill="#334155">A</text>'+(KEY?'<polyline points="50,75 140,75 140,15" fill="none" stroke="#DC2626" stroke-width="2.5"/><circle cx="140" cy="15" r="5" fill="#DC2626"/><text x="150" y="20" font-size="14" font-weight="700" fill="#DC2626">B</text>':'')+'</svg>';}]],
+ sit:[4,'فِي المَكْتَبَةِ 245 كِتَابًا وَ 132 مَجَلَّةً.<br>● كَمْ مَطْبُوعًا فِي المَكْتَبَةِ؟<br>● كَمْ يَزِيدُ عَدَدُ الكُتُبِ عَلَى عَدَدِ المَجَلَّاتِ؟',function(){return cols('245 + 132 = 377<br>245 − 132 = 113','1) 377 مَطْبُوعًا<br>2) 113');}]};
+/* ===== الأسبوع 4 (11–15 أكتوبر) ===== */
+DD(4).ar={L:'الحرف · التاء المربوطة · لَكِنْ · آداب الحديث',
+ text:'ذَهَبَتْ لَيْلَى إِلَى المَكْتَبَةِ مَعَ صَدِيقَتِهَا. اسْتَعَارَتْ قِصَّةً جَمِيلَةً، وَلَكِنَّ المَسْؤُولَةَ طَلَبَتْ مِنْهَا الهُدُوءَ. تَحَدَّثَتْ لَيْلَى بِصَوْتٍ هَادِئٍ وَقَالَتْ: «شُكْرًا لَكِ».',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('لَيْلَى فِي المَكْتَبَةِ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['فِعْلٌ مَاضٍ','حَرْفٌ','اسْمٌ بِتَاءٍ مَرْبُوطَةٍ','كَلِمَةٌ تُفِيدُ الاسْتِدْرَاكَ'],['اسْتَعَارَتْ','إِلَى','المَكْتَبَةِ','وَلَكِنَّ']);}],
+  [1,'أُصَنِّفُ (اسْمٌ / فِعْلٌ / حَرْفٌ):',function(){return '<div class="b">'+row(['فِي ← '+ln('حَرْفٌ',18),'كِتَابٌ ← '+ln('اسْمٌ',18),'كَتَبَ ← '+ln('فِعْلٌ',18),'عَلَى ← '+ln('حَرْفٌ',18)])+'</div>';}],
+  [1,'أُكْمِلُ بِالتَّاءِ المَرْبُوطَةِ (ة):',function(){return '<div class="b">'+row(['حَدِيقَ'+bx('ة'),'سَيَّارَ'+bx('ة'),'مَدْرَسَ'+bx('ة'),'وَرَقَ'+bx('ة')])+'</div>';}],
+  [2,'أُكْمِلُ بِـ (لَكِنْ) أَوْ (وَ):',function(){return '<div class="b">أُحِبُّ الحَلْوَى '+ln('لَكِنْ',16)+' لَا آكُلُهَا كَثِيرًا.<br>ذَهَبْتُ إِلَى السُّوقِ '+ln('وَ',16)+' اشْتَرَيْتُ خُبْزًا.<br>أَرَدْتُ اللَّعِبَ '+ln('لَكِنْ',16)+' نَزَلَ المَطَرُ.</div>';}]],
+ sit:[3,'تَتَحَدَّثُ مَعَ زَمِيلٍ لَكَ فِي القِسْمِ.','أَكْتُبُ فِقْرَةً مِنْ 4 إِلَى 5 أَسْطُرٍ أَذْكُرُ فِيهَا آدَابَ الحَدِيثِ الَّتِي أَلْتَزِمُ بِهَا، مُوَظِّفًا: (لَكِنْ) — كَلِمَةً فِيهَا تَاءٌ مَرْبُوطَةٌ، وَأَنْتَبِهُ لِعَلَامَاتِ الوَقْفِ.']};
+DD(4).m={L:'التجميع بالعشرات والمئات (1) · الجمع والطرح (3) · نقل شكل على مرصوفة',
+ ex:[[1.5,'أُكْمِلُ:',function(){return '<div class="b">'+row(['23 = '+bx('2')+' عَشَرَاتٍ + '+bx('3')+' آحَادٍ','10 عَشَرَاتٍ = '+bx('100'),'4 مِئَاتٍ = '+bx('40')+' عَشَرَةً'])+'</div>';}],
+  [1.5,'أُنْجِزُ العَمَلِيَّاتِ التَّالِيَةَ:',function(){return ops([[214,345,'+'],[326,142,'+'],[758,326,'-'],[495,273,'-']]);}],
+  [1.5,'أُكْمِلُ لِأَصِلَ إِلَى 100:',function(){return '<div class="b">'+row([LT('70 + '+bx('30')+' = 100'),LT('40 + '+bx('60')+' = 100'),LT('90 + '+bx('10')+' = 100')])+'</div>';}],
+  [1.5,'أَنْقُلُ الشَّكْلَ عَلَى المَرْصُوفَةِ اليُمْنَى:',function(){var g=function(ox){var p='',i;for(i=0;i<=5;i++)p+='M'+(ox+i*20)+' 10 L'+(ox+i*20)+' 90 ';for(i=0;i<=4;i++)p+='M'+ox+' '+(10+i*20)+' L'+(ox+100)+' '+(10+i*20)+' ';return '<path d="'+p+'" stroke="#94a3b8" stroke-width="1" fill="none"/>';},sh=function(ox,c){return '<polygon points="'+ox+',10 '+(ox+60)+',10 '+(ox+60)+',50 '+(ox+20)+',50 '+(ox+20)+',90 '+ox+',90" fill="'+c+'" fill-opacity=".25" stroke="'+c+'" stroke-width="2.5"/>';};return '<svg width="100%" viewBox="0 0 330 100" style="direction:ltr;max-height:34mm">'+g(20)+sh(20,'#2563EB')+g(200)+(KEY?sh(200,'#DC2626'):'')+'</svg>';}]],
+ sit:[4,'فِي مَدْرَسَةٍ 325 تِلْمِيذًا، مِنْهُمْ 142 بِنْتًا.<br>● كَمْ عَدَدُ البَنِينَ؟<br>● إِذَا انْضَمَّ إِلَيْهِمْ 24 تِلْمِيذًا جَدِيدًا، فَكَمْ يُصْبِحُ العَدَدُ؟',function(){return cols('325 − 142 = 183<br>325 + 24 = 349','1) 183 وَلَدًا<br>2) 349 تِلْمِيذًا');}]};
+/* ===== الأسبوع 5 (18–22 أكتوبر) ===== */
+DD(5).ar={L:'جمع المذكر السالم · سَـ / سَوْفَ · عِنْدَمَا / بَعْدَمَا · العيد',
+ text:'فِي يَوْمِ العِيدِ لَبِسَ الأَطْفَالُ ثِيَابًا جَدِيدَةً. وَعِنْدَمَا وَصَلَ الزَّائِرُونَ فَرِحَ الجَمِيعُ. بَعْدَمَا شَرِبَ الضُّيُوفُ القَهْوَةَ تَحَدَّثَ المُسِنُّونَ عَنْ ذِكْرَيَاتِهِمْ. وَسَوْفَ يَزُورُ الجِيرَانُ بَيْتَنَا غَدًا.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('فَرْحَةُ العِيدِ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['جَمْعُ مُذَكَّرٍ سَالِمٌ','حَرْفُ اسْتِقْبَالٍ','أَدَاةٌ تَدُلُّ عَلَى زَمَنٍ','فِعْلٌ مُضَارِعٌ'],['الزَّائِرُونَ','سَوْفَ','عِنْدَمَا','يَزُورُ']);}],
+  [1,'أَكْتُبُ مُفْرَدَ الجَمْعِ:',function(){return '<div class="b">'+row(['المُسْلِمُونَ ← '+ln('المُسْلِمُ',24),'النَّاجِحُونَ ← '+ln('النَّاجِحُ',24),'اللَّاعِبُونَ ← '+ln('اللَّاعِبُ',24)])+'</div>';}],
+  [1,'أُحَوِّلُ المُفْرَدَ إِلَى جَمْعِ مُذَكَّرٍ سَالِمٍ:',function(){return '<div class="b">'+row(['سَائِقٌ ← '+ln('سَائِقُونَ',24),'فَلَّاحٌ ← '+ln('فَلَّاحُونَ',24),'مُعَلِّمٌ ← '+ln('مُعَلِّمُونَ',24)])+'</div>';}],
+  [2,'أُكْمِلُ بِـ (عِنْدَمَا / بَعْدَمَا):',function(){return '<div class="b">'+ln('عِنْدَمَا',22)+' وَصَلَ الضُّيُوفُ فَرِحْنَا.<br>أَكَلْنَا الحَلْوَى '+ln('بَعْدَمَا',22)+' انْتَهَتِ الصَّلَاةُ.</div>';}]],
+ sit:[3,'اسْتَقْبَلْتَ ضُيُوفًا فِي بَيْتِكَ يَوْمَ العِيدِ.','أَكْتُبُ فِقْرَةً مِنْ 4 إِلَى 5 أَسْطُرٍ أَصِفُ فِيهَا ذَلِكَ، مُوَظِّفًا: جَمْعَ مُذَكَّرٍ سَالِمًا — (سَوْفَ) — (بَعْدَمَا)، وَأَنْتَبِهُ لِعَلَامَاتِ الوَقْفِ.']};
+DD(5).m={L:'الأعداد من 0 إلى 999 (2) · تمثيلات بيانية ومخططات · مقارنة سعات',
+ ex:[[1.5,'أُقَارِنُ بِوَضْعِ ( &gt; أَوْ &lt; أَوْ = ):',function(){return '<div class="b">'+row([LT('457 '+bx('&lt;')+' 475'),LT('800 '+bx('&gt;')+' 799'),LT('302 '+bx('&lt;')+' 320'),LT('500 + 40 '+bx('=')+' 540')])+'</div>';}],
+  [1.5,'أَكْتُبُ العَدَدَ الَّذِي يَسْبِقُ وَالَّذِي يَلِي:',function(){return '<div class="b">'+row([ln('199',14)+' ، 200 ، '+ln('201',14),ln('499',14)+' ، 500 ، '+ln('501',14),ln('689',14)+' ، 690 ، '+ln('691',14)])+'</div>';}],
+  [1.5,'أَقْرَأُ المُخَطَّطَ ثُمَّ أُجِيبُ: كَمْ تِلْمِيذًا يُحِبُّ البُرْتُقَالَ؟ وَمَا الفَاكِهَةُ الَّتِي يُحِبُّهَا أَقَلُّ عَدَدٍ مِنَ التَّلَامِيذِ؟',function(){var t='',k;for(k=0;k<=8;k+=2)t+='<text x="30" y="'+(94-k*9)+'" font-size="9" text-anchor="end" fill="#475569">'+k+'</text><line x1="34" y1="'+(90-k*9)+'" x2="320" y2="'+(90-k*9)+'" stroke="#e2e8f0"/>';return '<svg width="100%" viewBox="0 0 330 112" style="direction:ltr;max-height:36mm">'+t+'<rect x="70" y="'+(90-45)+'" width="40" height="45" fill="#F97316"/><rect x="150" y="'+(90-27)+'" width="40" height="27" fill="#FACC15"/><rect x="230" y="'+(90-63)+'" width="40" height="63" fill="#FB923C"/><line x1="34" y1="90" x2="320" y2="90" stroke="#334155" stroke-width="1.5"/><text x="90" y="104" font-size="11" text-anchor="middle" fill="#334155">تُفَّاحٌ</text><text x="170" y="104" font-size="11" text-anchor="middle" fill="#334155">مَوْزٌ</text><text x="250" y="104" font-size="11" text-anchor="middle" fill="#334155">بُرْتُقَالٌ</text></svg><div class="b">'+ln('7',22)+' تَلَامِيذَ &nbsp; — &nbsp; '+ln('مَوْزٌ',30)+'</div>';}],
+  [1.5,'أُلَوِّنُ الأَكْبَرَ سَعَةً فِي كُلِّ سُؤَالٍ:',function(){return '<div class="b">'+row(['دَلْوٌ أَمْ كُوبٌ؟ '+an('دَلْوٌ'),'بُرْمِيلٌ أَمْ قَارُورَةٌ؟ '+an('بُرْمِيلٌ'),'حَوْضٌ أَمْ إِبْرِيقٌ؟ '+an('حَوْضٌ')])+'</div>';}]],
+ sit:[4,'فِي صُنْدُوقٍ 125 كُرَةً زَرْقَاءَ وَ 143 كُرَةً حَمْرَاءَ.<br>● كَمْ كُرَةً فِي الصُّنْدُوقِ؟<br>● أَيُّ اللَّوْنَيْنِ أَكْثَرُ عَدَدًا؟',function(){return cols('125 + 143 = 268','1) 268 كُرَةً<br>2) الحَمْرَاءُ');}]};
+/* ====== END:arm ====== */
+/* ====== PART:isl ====== */
+/* ====== التربية الإسلامية: واجبات الأسابيع 2–11 ====== */
+var iTF=function(a){return '<div class="b">'+a.map(function(x){return '<div style="margin:1.2mm 0">'+x[0]+' '+bx(x[1])+'</div>';}).join('')+'</div>';};
+var iSn=function(a){return '<div class="b">'+a.map(function(x){return '<span class="sn">'+x[0]+'</span>'+bx(x[1])+' ';}).join('')+'</div>';};
+/* أسبوع 2 */
+DD(2).i={L:'أركان الإسلام وأركان الإيمان',
+ text:'أَرْكَانُ الإِسْلَامِ خَمْسَةٌ: الشَّهَادَتَانِ، وَإِقَامُ الصَّلَاةِ، وَإِيتَاءُ الزَّكَاةِ، وَصَوْمُ رَمَضَانَ، وَحَجُّ البَيْتِ لِمَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا. وَأَرْكَانُ الإِيمَانِ سِتَّةٌ: الإِيمَانُ بِاللهِ، وَبِالمَلَائِكَةِ، وَبِالكُتُبِ السَّمَاوِيَّةِ، وَبِالرُّسُلِ، وَبِاليَوْمِ الآخِرِ، وَبِالقَضَاءِ وَالقَدَرِ.',
+ ex:[[1,'أَكْتُبُ عَدَدَ الأَرْكَانِ:',function(){return '<div class="b">'+row(['أَرْكَانُ الإِسْلَامِ: '+bx('5'),'أَرْكَانُ الإِيمَانِ: '+bx('6')])+'</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['إِقَامُ الصَّلَاةِ مِنْ أَرْكَانِ الإِسْلَامِ.','✔'],['الإِيمَانُ بِالمَلَائِكَةِ مِنْ أَرْكَانِ الإِسْلَامِ.','✘'],['الشَّهَادَتَانِ مِنْ أَرْكَانِ الإِيمَانِ.','✘']]);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">أَوَّلُ أَرْكَانِ الإِيمَانِ هُوَ الإِيمَانُ '+ln('بِاللهِ',26)+'.</div>';}],
+  [1,'أَذْكُرُ ثَلَاثَةً مِنْ أَرْكَانِ الإِسْلَامِ:',function(){return '<div class="b">'+row([ln('الشَّهَادَتَانِ',34),ln('إِقَامُ الصَّلَاةِ',34),ln('صَوْمُ رَمَضَانَ',34)])+'</div>';}],
+  [2,'أُصَنِّفُ فِي الجَدْوَلِ (إِيتَاءُ الزَّكَاةِ – الإِيمَانُ بِالرُّسُلِ – حَجُّ البَيْتِ – الإِيمَانُ بِاليَوْمِ الآخِرِ):',function(){return tbl(['مِنْ أَرْكَانِ الإِسْلَامِ','مِنْ أَرْكَانِ الإِيمَانِ'],['إِيتَاءُ الزَّكَاةِ — حَجُّ البَيْتِ','الإِيمَانُ بِالرُّسُلِ — الإِيمَانُ بِاليَوْمِ الآخِرِ']);}]],
+ sit:[3,'سَأَلَكَ أَخُوكَ الصَّغِيرُ: مَا الفَرْقُ بَيْنَ أَرْكَانِ الإِسْلَامِ وَأَرْكَانِ الإِيمَانِ؟','أَكْتُبُ جَوَابًا مِنْ جُمْلَتَيْنِ إِلَى ثَلَاثِ جُمَلٍ، أَذْكُرُ فِيهِ عَدَدَ كُلٍّ مِنْهُمَا وَمِثَالًا عَلَى كُلٍّ.']};
+/* أسبوع 3 */
+DD(3).i={L:'الإيمان بالله تعالى',
+ text:'جَلَسَتْ خَدِيجَةُ لَيْلًا أَمَامَ النَّافِذَةِ تَنْظُرُ إِلَى النُّجُومِ وَالقَمَرِ وَالسُّحُبِ، وَسَأَلَتْ أُمَّهَا: مَنْ خَلَقَ هَذَا الكَوْنَ؟ فَأَجَابَتْ أُمُّهَا: إِنَّهُ اللهُ تَعَالَى، خَالِقُ الأَرْضِ وَالسَّمَاءِ وَمَا فِيهِمَا، وَكُلُّ شَيْءٍ لَا يَتَحَرَّكُ إِلَّا بِإِذْنِهِ. فَقَالَتْ خَدِيجَةُ: سُبْحَانَ اللهِ.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('خَدِيجَةُ وَالنُّجُومُ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['مَا رَأَتْهُ خَدِيجَةُ','مَنْ خَلَقَهُ'],['النُّجُومُ وَالقَمَرُ وَالسُّحُبُ','اللهُ تَعَالَى']);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">الإِيمَانُ بِاللهِ هُوَ أَوَّلُ أَرْكَانِ '+ln('الإِيمَانِ',26)+'.</div>';}],
+  [1,'أَذْكُرُ ثَلَاثَةً مِنْ مَخْلُوقَاتِ اللهِ:',function(){return '<div class="b">'+row([ln('الشَّمْسُ',30),ln('الشَّجَرُ',30),ln('البَحْرُ',30)])+'</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['اللهُ تَعَالَى هُوَ خَالِقُ كُلِّ شَيْءٍ.','✔'],['نَشْكُرُ اللهَ عَلَى نِعَمِهِ.','✔'],['يَخْلُقُ أَحَدٌ غَيْرُ اللهِ السَّمَاءَ وَالأَرْضَ.','✘']]);}]],
+ sit:[3,'تَرَى فِي الحَدِيقَةِ شَجَرَةً مُزْهِرَةً وَطُيُورًا تُغَرِّدُ.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: مَنْ خَلَقَ مَا أَرَاهُ؟ وَكَيْفَ أَشْكُرُ اللهَ عَلَى نِعَمِهِ؟']};
+/* أسبوع 4 */
+DD(4).i={L:'فضل تعلم القرآن وتعليمه',
+ text:'قَالَتْ خَدِيجَةُ لِصَدِيقَتِهَا نُهَى: مُبَارَكٌ عَلَيْكِ حِفْظُكِ لِلْقُرْآنِ الكَرِيمِ. فَأَجَابَتْ نُهَى: سَأُدَاوِمُ عَلَى قِرَاءَتِهِ حَتَّى لَا أَنْسَاهُ، وَسَأُعَلِّمُهُ لِغَيْرِي. وَذَكَّرَتْهَا بِقَوْلِ رَسُولِ اللهِ ﷺ: «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ».',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('فَضْلُ تَعَلُّمِ القُرْآنِ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['اسْمُ الصَّدِيقَةِ الَّتِي حَفِظَتْ','عَمَلٌ تَقُومُ بِهِ لِتَحْفَظَ مَا حَفِظَتْ','عَمَلٌ آخَرُ'],['نُهَى','المُدَاوَمَةُ عَلَى القِرَاءَةِ','تَعْلِيمُهُ لِغَيْرِهَا']);}],
+  [1,'أُكْمِلُ الحَدِيثَ الشَّرِيفَ:',function(){return '<div class="b">«خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ '+ln('وَعَلَّمَهُ',30)+'».</div>';}],
+  [1,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['أُدَاوِمُ عَلَى القِرَاءَةِ حَتَّى لَا أَنْسَى مَا حَفِظْتُ.','✔'],['لَا أَحْتَاجُ إِلَى المُرَاجَعَةِ بَعْدَ الحِفْظِ.','✘']]);}],
+  [2,'أَذْكُرُ عَمَلَيْنِ أَكُونُ بِهِمَا مِنْ خَيْرِ النَّاسِ:',function(){return '<div class="b">1) '+ln('أُدَاوِمُ عَلَى القِرَاءَةِ وَالمُرَاجَعَةِ',120)+'<br>2) '+ln('أُعَلِّمُ القُرْآنَ لِأَخِي أَوْ لِزَمِيلِي',120)+'</div>';}]],
+ sit:[3,'زَمِيلُكَ فِي القِسْمِ أَتَمَّ حِفْظَ سُورَةٍ جَدِيدَةٍ.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: بِمَاذَا أُهَنِّئُهُ؟ وَمَاذَا أَفْعَلُ لِأَحْفَظَ مِثْلَهُ؟']};
+/* أسبوع 5 */
+DD(5).i={L:'سورة التكاثر',
+ text:'أَلْهَاكُمُ التَّكَاثُرُ ﴿١﴾ حَتَّىٰ زُرْتُمُ الْمَقَابِرَ ﴿٢﴾ كَلَّا سَوْفَ تَعْلَمُونَ ﴿٣﴾ ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ ﴿٤﴾ كَلَّا لَوْ تَعْلَمُونَ عِلْمَ الْيَقِينِ ﴿٥﴾ لَتَرَوُنَّ الْجَحِيمَ ﴿٦﴾ ثُمَّ لَتَرَوُنَّهَا عَيْنَ الْيَقِينِ ﴿٧﴾ ثُمَّ لَتُسْأَلُنَّ يَوْمَئِذٍ عَنِ النَّعِيمِ ﴿٨﴾',
+ ex:[[1,'أَكْتُبُ رَقْمَ سُورَةِ التَّكَاثُرِ وَعَدَدَ آيَاتِهَا:',function(){return '<div class="b">'+row(['رَقْمُهَا: '+bx('102'),'عَدَدُ آيَاتِهَا: '+bx('8')])+'</div>';}],
+  [2,'أُكْمِلُ الآيَاتِ مِنَ السُّورَةِ:',function(){return '<div class="b">أَلْهَاكُمُ '+ln('التَّكَاثُرُ',26)+' ، حَتَّىٰ زُرْتُمُ '+ln('الْمَقَابِرَ',26)+' ، كَلَّا لَوْ تَعْلَمُونَ '+ln('عِلْمَ الْيَقِينِ',34)+'.</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">ثُمَّ لَتُسْأَلُنَّ يَوْمَئِذٍ عَنِ '+ln('النَّعِيمِ',26)+'.</div>';}],
+  [1,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['سُورَةُ التَّكَاثُرِ سُورَةٌ مَكِّيَّةٌ.','✔'],['عَدَدُ آيَاتِهَا خَمْسُ آيَاتٍ.','✘']]);}],
+  [2,'أَصِلُ بِالرَّقْمِ وَالحَرْفِ (1 ، 2 مَعَ أ ، ب):',function(){return '<div class="b">(1) التَّكَاثُرُ '+bx('ب')+' &nbsp;&nbsp; (2) عِلْمُ اليَقِينِ '+bx('أ')+'<br>(أ) عِلْمٌ مُؤَكَّدٌ لَا شَكَّ فِيهِ &nbsp;&nbsp; (ب) مَا يَنْشَغِلُ النَّاسُ بِجَمْعِهِ وَكَثْرَتِهِ</div>';}]],
+ sit:[3,'يَنْشَغِلُ أَخُوكَ بِجَمْعِ الأَلْعَابِ حَتَّى يَنْسَى وَاجِبَاتِهِ وَشُكْرَ اللهِ.','أَكْتُبُ نَصِيحَةً مِنْ جُمْلَتَيْنِ إِلَى ثَلَاثٍ، وَأَذْكُرُ بِمَاذَا تُذَكِّرُنَا سُورَةُ التَّكَاثُرِ.']};
+/* أسبوع 6 */
+DD(6).i={L:'النداء للصلاة والإقامة · إدماج',
+ text:'تَشَاوَرَ النَّبِيُّ ﷺ مَعَ أَصْحَابِهِ لِيَجْتَمِعَ النَّاسُ لِلصَّلَاةِ فِي وَقْتِهَا. اقْتَرَحَ بَعْضُهُمُ البُوقَ، وَاقْتَرَحَ آخَرُونَ الجَرَسَ، فَلَمْ يُعْجِبْ ذَلِكَ النَّبِيَّ ﷺ. ثُمَّ رَأَى الصَّحَابِيُّ عَبْدُ اللهِ بْنُ زَيْدٍ فِي مَنَامِهِ أَلْفَاظًا تُجْمَعُ بِهَا الصَّلَاةُ، فَقَصَّهَا عَلَى النَّبِيِّ ﷺ، فَعَلَّمَهَا النَّبِيُّ ﷺ بِلَالًا. فَأَذَّنَ بِهَا بِلَالٌ رَضِيَ اللهُ عَنْهُ.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('كَيْفَ بَدَأَ الأَذَانُ؟',110)+'</div>';}],
+  [2,'أُرَتِّبُ الأَحْدَاثَ بِالأَرْقَامِ (1 ، 2 ، 3 ، 4):',function(){return iSn([['أَذَانُ بِلَالٍ','4'],['رُؤْيَا عَبْدِ اللهِ بْنِ زَيْدٍ','3'],['اقْتِرَاحُ البُوقِ وَالجَرَسِ','2'],['التَّشَاوُرُ','1']]);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">أَوَّلُ مَنْ أَذَّنَ لِلصَّلَاةِ هُوَ '+ln('بِلَالُ بْنُ رَبَاحٍ',44)+'.</div>';}],
+  [1,'أَكْتُبُ مَعْنَى:',function(){return '<div class="b">'+row(['حَيَّ ← '+ln('تَعَالَوْا',26),'الفَلَاحُ ← '+ln('النَّجَاحُ وَالفَوْزُ بِالحَسَنَاتِ',60)])+'</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['الأَذَانُ إِعْلَامٌ بِدُخُولِ وَقْتِ الصَّلَاةِ المَفْرُوضَةِ.','✔'],['الإِقَامَةُ إِعْلَامٌ بِالقِيَامِ لِأَدَاءِ الصَّلَاةِ.','✔'],['اقْتَرَحَ النَّبِيُّ ﷺ الجَرَسَ لِيُنَادِيَ بِهِ لِلصَّلَاةِ.','✘']]);}]],
+ sit:[3,'يَنْشَغِلُ أَخُوكَ بِاللَّعِبِ فَلَا يَنْتَبِهُ إِلَى الأَذَانِ وَيَتَأَخَّرُ عَنِ الصَّلَاةِ.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: مَا سَبَبُ تَأَخُّرِهِ؟ وَمَا الحَلُّ الَّذِي أَقْتَرِحُهُ عَلَيْهِ؟']};
+/* أسبوع 7 */
+DD(7).i={L:'ألفاظ الأذان والإقامة',
+ text:'مِنْ أَلْفَاظِ الأَذَانِ: اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ، أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ، حَيَّ عَلَى الصَّلَاةِ، حَيَّ عَلَى الْفَلَاحِ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللهُ. وَيُزَادُ فِي الإِقَامَةِ: «قَدْ قَامَتِ الصَّلَاةُ».',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('الأَذَانُ وَالإِقَامَةُ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['لَفْظٌ فِي الأَذَانِ','لَفْظٌ يُزَادُ فِي الإِقَامَةِ'],['حَيَّ عَلَى الصَّلَاةِ','قَدْ قَامَتِ الصَّلَاةُ']);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">الأَذَانُ هُوَ الإِعْلَامُ بِـ '+ln('دُخُولِ وَقْتِ الصَّلَاةِ المَفْرُوضَةِ',70)+'.</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">الإِقَامَةُ هِيَ الإِعْلَامُ بِـ '+ln('القِيَامِ لِأَدَاءِ الصَّلَاةِ',60)+'.</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['«حَيَّ عَلَى الصَّلَاةِ» مَعْنَاهَا: تَعَالَوْا إِلَى الصَّلَاةِ.','✔'],['«قَدْ قَامَتِ الصَّلَاةُ» تُقَالُ فِي الأَذَانِ فَقَطْ.','✘'],['أَوَّلُ مَنْ أَذَّنَ لِلصَّلَاةِ هُوَ بِلَالُ بْنُ رَبَاحٍ.','✔']]);}]],
+ sit:[3,'تَسْمَعُ المُؤَذِّنَ يُنَادِي مِنَ المَسْجِدِ القَرِيبِ مِنْ بَيْتِكَ.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: مَاذَا يُعْلِمُنَا الأَذَانُ؟ وَمَا الفَرْقُ بَيْنَهُ وَبَيْنَ الإِقَامَةِ؟']};
+/* أسبوع 8 */
+DD(8).i={L:'الإحسان للوالدين',
+ text:'أُصِيبَ أَحْمَدُ بِزُكَامٍ حَادٍّ أَلْزَمَهُ الفِرَاشَ، فَأَسْرَعَ أَبُوهُ بِأَخْذِهِ إِلَى الطَّبِيبِ وَاشْتَرَى لَهُ الدَّوَاءَ. وَبَقِيَتْ أُمُّهُ إِلَى جَانِبِهِ تَتَفَقَّدُهُ وَتُغَطِّيهِ طِيلَةَ اللَّيْلِ. فَشَكَرَ أَحْمَدُ اللهَ عَلَى الشِّفَاءِ وَشَكَرَ وَالِدَيْهِ وَقَبَّلَ يَدَيْهِمَا. قَالَ اللهُ تَعَالَى: ﴿وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ الْكِبَرَ أَحَدُهُمَا أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَا أُفٍّ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًا كَرِيمًا﴾ (الإسراء: 23).',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('الإِحْسَانُ لِلْوَالِدَيْنِ',110)+'</div>';}],
+  [2,'أَسْتَخْرِجُ مِنَ النَّصِّ:',function(){return tbl(['مَاذَا فَعَلَ الأَبُ؟','مَاذَا فَعَلَتِ الأُمُّ؟'],['أَخَذَهُ إِلَى الطَّبِيبِ وَاشْتَرَى لَهُ الدَّوَاءَ','بَقِيَتْ بِجَانِبِهِ تَتَفَقَّدُهُ وَتُغَطِّيهِ']);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">نَهَى اللهُ تَعَالَى عَنْ قَوْلِ «'+ln('أُفٍّ',20)+'» لِلْوَالِدَيْنِ.</div>';}],
+  [1,'أَكْتُبُ قَوْلًا كَرِيمًا أَقُولُهُ لِأُمِّي:',function(){return '<div class="b">'+ln('شُكْرًا يَا أُمِّي، أُحِبُّكِ',110)+'</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['أُطِيعُ وَالِدَيَّ وَأُحْسِنُ الكَلَامَ مَعَهُمَا.','✔'],['أَرْفَعُ صَوْتِي عَلَى وَالِدَيَّ إِذَا غَضِبْتُ.','✘'],['شَكَرَ أَحْمَدُ وَالِدَيْهِ لِأَنَّهُ أَدْرَكَ فَضْلَهُمَا.','✔']]);}]],
+ sit:[3,'مَرِضَتْ أُمُّكَ وَلَزِمَتِ الفِرَاشَ.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: كَيْفَ أُحْسِنُ إِلَيْهَا؟ وَمَاذَا أَقُولُ لَهَا؟']};
+/* أسبوع 9 */
+DD(9).i={L:'طفولة النبي ﷺ',
+ text:'وُلِدَ النَّبِيُّ ﷺ فِي مَكَّةَ المُكَرَّمَةِ يَوْمَ الِاثْنَيْنِ، الثَّانِيَ عَشَرَ مِنْ رَبِيعٍ الأَوَّلِ، عَامَ الفِيلِ. أَبُوهُ عَبْدُ اللهِ بْنُ عَبْدِ المُطَّلِبِ، وَأُمُّهُ آمِنَةُ بِنْتُ وَهْبٍ. وَيَصِلُ نَسَبُهُ إِلَى إِسْمَاعِيلَ بْنِ إِبْرَاهِيمَ عَلَيْهِمَا السَّلَامُ.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('مَوْلِدُ النَّبِيِّ ﷺ',110)+'</div>';}],
+  [2,'أُكْمِلُ بِطَاقَةَ التَّعْرِيفِ بِالنَّبِيِّ ﷺ:',function(){return tbl(['مَكَانُ المِيلَادِ','اليَوْمُ','اسْمُ الأَبِ','اسْمُ الأُمِّ'],['مَكَّةُ المُكَرَّمَةُ','الِاثْنَيْنِ','عَبْدُ اللهِ','آمِنَةُ بِنْتُ وَهْبٍ']);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">وُلِدَ النَّبِيُّ ﷺ فِي عَامِ '+ln('الفِيلِ',24)+'.</div>';}],
+  [1,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['وُلِدَ النَّبِيُّ ﷺ فِي المَدِينَةِ المُنَوَّرَةِ.','✘'],['يَصِلُ نَسَبُهُ ﷺ إِلَى إِسْمَاعِيلَ عَلَيْهِ السَّلَامُ.','✔']]);}],
+  [2,'أُرَتِّبُ الأَحْدَاثَ بِالأَرْقَامِ (1 ، 2 ، 3):',function(){return iSn([['الِانْتِقَالُ إِلَى حَلِيمَةَ السَّعْدِيَّةِ','3'],['الرَّضَاعَةُ','2'],['الوِلَادَةُ','1']]);}]],
+ sit:[3,'يَسْأَلُكَ صَدِيقٌ: مَنْ هُوَ نَبِيُّنَا مُحَمَّدٌ ﷺ؟','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ أُعَرِّفُ فِيهَا بِالنَّبِيِّ ﷺ، وَأَذْكُرُ لِمَاذَا نُحِبُّهُ.']};
+/* أسبوع 10 */
+DD(10).i={L:'الوضوء · إدماج',
+ text:'أَمَرَنَا اللهُ تَعَالَى بِالوُضُوءِ إِذَا قُمْنَا إِلَى الصَّلَاةِ: نَغْسِلُ وُجُوهَنَا وَأَيْدِيَنَا إِلَى المَرَافِقِ، وَنَمْسَحُ بِرُؤُوسِنَا، وَنَغْسِلُ أَرْجُلَنَا إِلَى الكَعْبَيْنِ. وَقَالَ النَّبِيُّ ﷺ: «لَا تُقْبَلُ صَلَاةُ مَنْ أَحْدَثَ حَتَّى يَتَوَضَّأَ». وَأَبْدَأُ بِالتَّسْمِيَةِ، وَأَقْتَصِدُ فِي المَاءِ.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('الوُضُوءُ',110)+'</div>';}],
+  [2,'أُرَتِّبُ مَا نَغْسِلُهُ وَنَمْسَحُهُ بِالأَرْقَامِ (1 ، 2 ، 3 ، 4):',function(){return iSn([['غَسْلُ الرِّجْلَيْنِ إِلَى الكَعْبَيْنِ','4'],['مَسْحُ الرَّأْسِ','3'],['غَسْلُ اليَدَيْنِ إِلَى المِرْفَقَيْنِ','2'],['غَسْلُ الوَجْهِ','1']]);}],
+  [1,'أُكْمِلُ الحَدِيثَ الشَّرِيفَ:',function(){return '<div class="b">«لَا تُقْبَلُ صَلَاةُ مَنْ '+ln('أَحْدَثَ',20)+' حَتَّى '+ln('يَتَوَضَّأَ',22)+'».</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">الوُضُوءُ شَرْطٌ لِقَبُولِ '+ln('الصَّلَاةِ',24)+'.</div>';}],
+  [2,'أَضَعُ (✔) أَوْ (✘):',function(){return iTF([['أَبْدَأُ الوُضُوءَ بِالتَّسْمِيَةِ.','✔'],['أَتْرُكُ المَاءَ يَسِيلُ كَثِيرًا أَثْنَاءَ الوُضُوءِ.','✘'],['أَتَوَضَّأُ قَبْلَ الصَّلَاةِ إِذَا أَحْدَثْتُ.','✔']]);}]],
+ sit:[3,'أَرَدْتَ أَنْ تُصَلِّيَ بَعْدَ أَنْ نِمْتَ نَوْمًا عَمِيقًا.','أَكْتُبُ جُمْلَتَيْنِ إِلَى ثَلَاثٍ: مَاذَا يَجِبُ أَنْ أَفْعَلَ قَبْلَ الصَّلَاةِ؟ وَأَذْكُرُ ثَلَاثَةَ أَعْضَاءٍ أَغْسِلُهَا أَوْ أَمْسَحُهَا.']};
+/* أسبوع 11 */
+DD(11).i={L:'التبذير · إدماج',
+ text:'قَالَ اللهُ تَعَالَى: ﴿وَلَا تُبَذِّرْ تَبْذِيرًا * إِنَّ الْمُبَذِّرِينَ كَانُوا إِخْوَانَ الشَّيَاطِينِ﴾ (سُورَةُ الْإِسْرَاءِ، الْآيَتَانِ 26 - 27). وَقَالَ تَعَالَى: ﴿وَكُلُوا وَاشْرَبُوا وَلَا تُسْرِفُوا إِنَّهُ لَا يُحِبُّ الْمُسْرِفِينَ﴾ (سُورَةُ الْأَعْرَافِ، الْآيَةُ 31). التَّبْذِيرُ: أَنْ أُنْفِقَ الْمَالَ أَوِ الْوَقْتَ أَوِ الْجُهْدَ أَكْثَرَ مِنَ الْحَاجَةِ.',
+ ex:[[1,'أَضَعُ عُنْوَانًا مُنَاسِبًا لِلنَّصِّ:',function(){return '<div class="b">'+ln('نِعَمُ اللهِ وَالتَّبْذِيرُ',110)+'</div>';}],
+  [2,'أَكْتُبُ «تَبْذِيرٌ» أَوْ «لَيْسَ تَبْذِيرًا»:',function(){return '<div class="b">(1) أَشْتَرِي مِنَ الخُبْزِ قَدْرَ حَاجَتِي. '+ln('لَيْسَ تَبْذِيرًا',30)+'<br>(2) أَتْرُكُ المَاءَ يَسِيلُ وَأَنَا أَغْسِلُ أَسْنَانِي. '+ln('تَبْذِيرٌ',30)+'<br>(3) أُطْفِئُ المِصْبَاحَ عِنْدَ الخُرُوجِ مِنَ الغُرْفَةِ. '+ln('لَيْسَ تَبْذِيرًا',30)+'</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">التَّبْذِيرُ هُوَ أَنْ أُنْفِقَ المَالَ أَوِ الوَقْتَ أَوِ الجُهْدَ '+ln('أَكْثَرَ',20)+' مِنَ الحَاجَةِ.</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">المُبَذِّرُ يُشْبِهُ '+ln('الشَّيْطَانَ',24)+' فِي إِنْكَارِهِ نِعَمَ اللهِ.</div>';}],
+  [2,'أُصَحِّحُ السُّلُوكَ:',function(){return '<div class="b">(1) يَأْخُذُ سَامِي مِنَ الطَّعَامِ أَكْثَرَ مِنْ حَاجَتِهِ وَيَتْرُكُ البَاقِيَ. ← '+ln('يَأْخُذُ قَدْرَ حَاجَتِهِ فَقَطْ',60)+'<br>(2) يُضَيِّعُ رَامِي وَقْتَهُ فِي اللَّعِبِ وَيُهْمِلُ دُرُوسَهُ. ← '+ln('يُنَظِّمُ وَقْتَهُ بَيْنَ اللَّعِبِ وَالدُّرُوسِ',60)+'</div>';}]],
+ sit:[3,'تَرَى زَمِيلَكَ يَرْمِي قِطْعَةَ خُبْزٍ فِي سَلَّةِ المُهْمَلَاتِ.','أَكْتُبُ نَصِيحَةً مِنْ جُمْلَتَيْنِ إِلَى ثَلَاثٍ تَدْعُو إِلَى حِفْظِ النِّعْمَةِ وَشُكْرِ اللهِ.']};
+/* ====== END:isl ====== */
+/* ====== PART:sci ====== */
+/* ====== العلوم: الواجب التقويمي الأسبوعي (الأسابيع 2–11) — مسودة للمراجعة ====== */
+var sc_tf=function(items){return '<div class="b">'+items.map(function(x,i){return '<div style="margin:1mm 0">'+(i+1)+') '+x[0]+' '+bx(x[1])+'</div>';}).join('')+'</div>';};
+var sc_w=function(q,a){return '<div class="b" style="margin-top:2mm">● '+q+'<br>'+(KEY&&a?'<b class="ans">'+a+'</b>':ln('',150)+'<br>'+ln('',150))+'</div>';};
+var SC_TF='أَضَعُ (✔) إِنْ كَانَتِ الجُمْلَةُ صَحِيحَةً وَ (✘) إِنْ كَانَتْ خَاطِئَةً:';
+
+/* الأسبوع 2: أغذيتي متنوعة */
+DD(2).s={L:'أغذيتي متنوعة (المجموعات الغذائية الست)',
+ text:'فِي مَطْعَمِ المَدْرَسَةِ قُدِّمَتْ لِلتَّلَامِيذِ وَجْبَةٌ فِيهَا: سَلَطَةٌ، وَخُبْزٌ، وَعَدَسٌ، وَبَيْضٌ، وَجُبْنٌ، وَبُرْتُقَالٌ، وَمَاءٌ.',
+ ex:[[2,'أَكْتُبُ المَجْمُوعَةَ الغِذَائِيَّةَ لِكُلِّ غِذَاءٍ:',function(){return tbl(['الخُبْزُ','التُّفَّاحُ','الدَّجَاجُ','الزَّيْتُ','الحَلِيبُ','المَاءُ'],['الحُبُوبُ','الفَوَاكِهُ وَالخُضَرُ','اللُّحُومُ','الدُّهُونُ','الحَلِيبُ وَمُشْتَقَّاتُهُ','المَاءُ وَالمَشْرُوبَاتُ']);}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">تُصَنَّفُ الأَغْذِيَةُ فِي '+ln('سِتِّ',18)+' مَجْمُوعَاتٍ أَسَاسِيَّةٍ.</div>';}],
+  [2,SC_TF,function(){return sc_tf([['الوَجْبَةُ المُتَنَوِّعَةُ فِيهَا غِذَاءٌ وَاحِدٌ عَلَى الأَقَلِّ مِنْ كُلِّ مَجْمُوعَةٍ.','✔'],['يَكْفِي أَنْ آكُلَ نَوْعًا وَاحِدًا مِنَ الأَغْذِيَةِ.','✘'],['الجُبْنُ وَاليَاوُورْتُ مِنْ مَجْمُوعَةِ الحَلِيبِ وَمُشْتَقَّاتِهِ.','✔']]);}],
+  [1,'أَقْرَأُ النَّصَّ: هَلْ وَجْبَةُ المَطْعَمِ مُتَنَوِّعَةٌ؟ (نَعَمْ / لَا)',function(){return '<div class="b">'+bx('نَعَمْ')+'</div>';}]],
+ sit:[4,'وَجْبَةُ الغَدَاءِ عِنْدَ كَرِيمٍ: أَرُزٌّ وَدَجَاجٌ وَمَاءٌ.',function(){return sc_w('أَذْكُرُ المَجْمُوعَاتِ المَوْجُودَةَ فِي وَجْبَتِهِ.','الحُبُوبُ (الأَرُزُّ) ، اللُّحُومُ (الدَّجَاجُ) ، المَاءُ وَالمَشْرُوبَاتُ.')+sc_w('أَذْكُرُ مَجْمُوعَةً نَاقِصَةً وَغِذَاءً يُكَمِّلُهَا.','مِثَالٌ: الفَوَاكِهُ وَالخُضَرُ ← بُرْتُقَالٌ ؛ الحَلِيبُ وَمُشْتَقَّاتُهُ ← جُبْنٌ.');}]};
+
+/* الأسبوع 3: سوء التغذية */
+DD(3).s={L:'سوء التغذية (السمنة · الكواشيوركور · تغذية متنوعة)',
+ ex:[[2,'أُكْمِلُ:',function(){return '<div class="b">تَنْتُجُ السُّمْنَةُ عَنِ الإِكْثَارِ مِنَ الأَغْذِيَةِ الغَنِيَّةِ بِـ '+ln('الدُّهُونِ',24)+' وَ '+ln('السُّكَّرِ',24)+'. وَيُصِيبُ مَرَضُ الكَوَاشِيُورْكُورِ الأَطْفَالَ الَّذِينَ تَنْقُصُهُمُ '+ln('اللُّحُومُ',24)+' وَالحَلِيبُ وَالبَيْضُ.</div>';}],
+  [1.5,SC_TF,function(){return sc_tf([['سُوءُ التَّغْذِيَةِ يُصِيبُ أَطْفَالَ الدُّوَلِ الفَقِيرَةِ فَقَطْ.','✘'],['الإِكْثَارُ مِنَ الأَغْذِيَةِ المُصَنَّعَةِ بِالدُّهُونِ وَالسُّكَّرِ يُؤَدِّي إِلَى السُّمْنَةِ.','✔'],['التَّغْذِيَةُ المُتَنَوِّعَةُ تُحَافِظُ عَلَى صِحَّتِي.','✔']]);}],
+  [1.5,'أُلَوِّنُ الاِخْتِيَارَ الأَصَحَّ لِصِحَّتِي:',function(){return '<div class="b">'+row(['تُفَّاحَةٌ أَمْ حَلْوَى؟ '+an('تُفَّاحَةٌ'),'مَاءٌ أَمْ مَشْرُوبٌ مُحَلًّى؟ '+an('مَاءٌ'),'خُضَرٌ أَمْ وَجْبَةٌ سَرِيعَةٌ؟ '+an('خُضَرٌ')])+'</div>';}],
+  [1,'أَذْكُرُ نَصِيحَةً لِتَفَادِي السُّمْنَةِ:',function(){return '<div class="b">'+ln('أُقَلِّلُ مِنَ الحَلْوَيَاتِ وَالمَقْلِيَّاتِ',130)+'</div>';}]],
+ sit:[4,'مَهْدِي طِفْلٌ فِي الخَامِسَةِ مِنْ عُمْرِهِ، يُفَضِّلُ المَقْلِيَّاتِ وَالحَلْوَيَاتِ وَلَا يُحِبُّ الكُسْكُسِيَّ الَّذِي تَطْبُخُهُ أُمُّهُ.',function(){return sc_w('مَا الَّذِي يُكْثِرُ مِنْهُ مَهْدِي؟ وَمَاذَا قَدْ يُصِيبُهُ؟','يُكْثِرُ مِنَ المَقْلِيَّاتِ وَالحَلْوَيَاتِ، وَقَدْ تُصِيبُهُ السُّمْنَةُ.')+sc_w('أَكْتُبُ لَهُ نَصِيحَةً لَطِيفَةً.','مِثَالٌ: الكُسْكُسِيُّ طَبَقٌ مُتَنَوِّعٌ يُعْطِي جِسْمَكَ مَا يَحْتَاجُهُ، فَكُلْ مِنْهُ وَقَلِّلْ مِنَ الحَلْوَيَاتِ.');}]};
+
+/* الأسبوع 4: النبض ودقات القلب */
+DD(4).s={L:'النبض ودقات القلب (جسّ النبض · عدّ الدقات)',
+ ex:[[2,'أُكْمِلُ:',function(){return '<div class="b">أَضَعُ رَاحَةَ يَدِي اليُمْنَى عَلَى الجِهَةِ اليُسْرَى مِنَ '+ln('الصَّدْرِ',22)+' لِأَعُدَّ دَقَّاتِ قَلْبِي.<br>أَجُسُّ النَّبْضَ بِالسَّبَّابَةِ وَ '+ln('الوُسْطَى',22)+' وَلَا أَسْتَعْمِلُ '+ln('الإِبْهَامَ',22)+'.</div>';}],
+  [1.5,'أَذْكُرُ مَوْضِعَيْنِ يُمْكِنُ جَسُّ النَّبْضِ فِيهِمَا:',function(){return '<div class="b">'+row([ln('المِعْصَمُ',40),ln('العُنُقُ',40)])+'</div>';}],
+  [1.5,SC_TF,function(){return sc_tf([['عَدَدُ النَّبْضِ يُسَاوِي عَدَدَ دَقَّاتِ القَلْبِ.','✔'],['أَجُسُّ النَّبْضَ بِالإِبْهَامِ.','✘'],['نَبْضُ القَلْبِ هُوَ عَدَدُ دَقَّاتِهِ فِي دَقِيقَةٍ وَاحِدَةٍ.','✔']]);}],
+  [1,'عَدَدْتُ 40 نَبْضَةً فِي 30 ثَانِيَةً. أَحْسُبُ نَبْضِي فِي الدَّقِيقَةِ:',function(){return '<div class="b">'+LT('40 × 2 = '+ln('80',16)+' ')+'</div>';}]],
+ sit:[4,'قَاسَتْ لَيْلَى نَبْضَهَا فَوَجَدَتْهُ 105 نَبْضَاتٍ فِي الدَّقِيقَةِ، ثُمَّ عَدَّتْ دَقَّاتِ قَلْبِهَا فَوَجَدَتْهَا 105 دَقَّةً فِي الدَّقِيقَةِ.',function(){return sc_w('أُقَارِنُ العَدَدَيْنِ.','العَدَدَانِ مُتَسَاوِيَانِ.')+sc_w('مَاذَا أَسْتَنْتِجُ؟','دَقَّاتُ القَلْبِ تُوَافِقُ النَّبْضَ، فَأَجُسُّ النَّبْضَ لِأَعْرِفَ عَدَدَ الدَّقَّاتِ.');}]};
+
+/* الأسبوع 5: تكيّف نشاط القلب مع الجهد العضلي */
+DD(5).s={L:'تكيّف نشاط القلب مع الجهد العضلي',
+ text:'نَبْضُ طِفْلٍ فِي حَالَاتٍ مُخْتَلِفَةٍ (دَقَّةً فِي الدَّقِيقَةِ): النَّوْمُ 75 ، العَدْوُ 105 ، السِّبَاحَةُ 130.',
+ ex:[[2,'الجُلُوسُ 70 ، المَشْيُ 95 ، الجَرْيُ 110 (دَقَّةً فِي الدَّقِيقَةِ). أُرَتِّبُ الحَالَاتِ مِنَ الأَقَلِّ نَبْضًا إِلَى الأَكْثَرِ:',function(){return '<div class="b">'+row([ln('الجُلُوسُ',30),ln('المَشْيُ',30),ln('الجَرْيُ',30)])+'</div>';}],
+  [1.5,'أُكْمِلُ:',function(){return '<div class="b">عِنْدَمَا يَزْدَادُ الجُهْدُ العَضَلِيُّ '+ln('يَزْدَادُ',22)+' النَّبْضُ. وَعِنْدَمَا يَنْقُصُ الجُهْدُ يَعُودُ القَلْبُ إِلَى نَشَاطِهِ '+ln('العَادِيِّ',22)+'.</div>';}],
+  [1.5,SC_TF,function(){return sc_tf([['نَبْضِي بَعْدَ الجَرْيِ أَسْرَعُ مِنْ نَبْضِي وَأَنَا جَالِسٌ.','✔'],['نَبْضُ النَّوْمِ أَكْبَرُ مِنْ نَبْضِ العَدْوِ.','✘'],['بَعْدَ الاِسْتِرَاحَةِ يَعُودُ نَبْضِي إِلَى مَا يُقَارِبُ نَبْضَ الرَّاحَةِ.','✔']]);}],
+  [1,'أَقْرَأُ النَّصَّ: مَا نَبْضُ الطِّفْلِ أَثْنَاءَ السِّبَاحَةِ؟',function(){return '<div class="b">'+ln('130',16)+' دَقَّةً فِي الدَّقِيقَةِ</div>';}]],
+ sit:[4,'بَعْدَ حِصَّةِ التَّرْبِيَةِ البَدَنِيَّةِ أَحَسَّ سَامِي أَنَّ قَلْبَهُ يَنْبِضُ أَسْرَعَ.',function(){return sc_w('أُفَسِّرُ ذَلِكَ.','لِأَنَّ الجُهْدَ العَضَلِيَّ زَادَ فَزَادَ نَشَاطُ القَلْبِ وَتَسَارَعَتْ دَقَّاتُهُ.')+sc_w('مَاذَا يَحْدُثُ لِنَبْضِهِ بَعْدَ أَنْ يَسْتَرِيحَ قَلِيلًا؟','يَعُودُ نَبْضُهُ إِلَى مَا يُقَارِبُ نَبْضَ الرَّاحَةِ.');}]};
+
+/* الأسبوع 7: أنماط التنقل عند الحيوان */
+DD(7).s={L:'أنماط التنقل عند الحيوان (الأعضاء المكيّفة · هدف التنقل)',
+ ex:[[2,'أَكْتُبُ نَمَطَ تَنَقُّلِ كُلِّ حَيَوَانٍ:',function(){return tbl(['السَّمَكَةُ','الحَمَامَةُ','الحِصَانُ','الأَرْنَبُ'],['تَسْبَحُ','تَطِيرُ','يَمْشِي وَيَرْكُضُ','يَقْفِزُ']);}],
+  [1.5,'أَكْتُبُ العُضْوَ المُكَيَّفَ مَعَ نَمَطِ التَّنَقُّلِ:',function(){return '<div class="b">'+row(['السَّمَكَةُ ← '+ln('الزَّعَانِفُ',28),'الحَمَامَةُ ← '+ln('الأَجْنِحَةُ',28),'الأَرْنَبُ ← '+ln('الأَطْرَافُ الخَلْفِيَّةُ',34)])+'</div>';}],
+  [1.5,'أُكْمِلُ:',function(){return '<div class="b">الغَزَالَةُ تَجْرِي لِتَفِرَّ مِنَ '+ln('الخَطَرِ',22)+' ، وَالفَهْدُ يَعْدُو لِيَصْطَادَ '+ln('غِذَاءَهُ',22)+'.</div>';}],
+  [1,'أُرَتِّبُ مَرَاحِلَ قَفْزَةِ القِطِّ (1 ، 2 ، 3):',function(){return '<div class="b"><span class="sn">الاِرْتِكَازُ</span>'+bx('3')+' <span class="sn">التَّمَدُّدُ</span>'+bx('2')+' <span class="sn">الاِنْدِفَاعُ</span>'+bx('1')+'</div>';}]],
+ sit:[4,'الضِّفْدَعُ يَعِيشُ فِي المَاءِ وَعَلَى اليَابِسَةِ، وَبَيْنَ أَصَابِعِ أَطْرَافِهِ الخَلْفِيَّةِ جِلْدٌ.',function(){return sc_w('كَيْفَ يَنْتَقِلُ فِي المَاءِ وَعَلَى اليَابِسَةِ؟','يَسْبَحُ فِي المَاءِ وَيَقْفِزُ عَلَى اليَابِسَةِ.')+sc_w('مَا الَّذِي يُسَاعِدُهُ عَلَى السِّبَاحَةِ؟','الجِلْدُ الَّذِي بَيْنَ أَصَابِعِ أَطْرَافِهِ الخَلْفِيَّةِ.');}]};
+
+/* الأسبوع 8: سطح ارتكاز الحيوان على الأرض */
+DD(8).s={L:'سطح ارتكاز الحيوان على الأرض (أخمصي · أصبعي · ذو حوافر)',
+ ex:[[2,'أُصَنِّفُ الحَيَوَانَاتِ (أَخْمَصِيٌّ / أُصْبُعِيٌّ / ذُو حَوَافِرَ):',function(){return tbl(['الدُّبُّ','القِطُّ','الجَمَلُ','الكَلْبُ','البَقَرَةُ','الأَرْنَبُ'],['أَخْمَصِيٌّ','أُصْبُعِيٌّ','ذُو حَوَافِرَ','أُصْبُعِيٌّ','ذَاتُ حَوَافِرَ','أَخْمَصِيٌّ']);}],
+  [1.5,'أُكْمِلُ:',function(){return '<div class="b">تَرْتَكِزُ الحَيَوَانَاتُ الأَخْمَصِيَّةُ عَلَى '+ln('رَاحَاتِ',20)+' أَقْدَامِهَا، وَالأُصْبُعِيَّةُ عَلَى '+ln('أَصَابِعِ',20)+' أَقْدَامِهَا، وَذَوَاتُ الحَوَافِرِ عَلَى '+ln('حَوَافِرِ',20)+' أَقْدَامِهَا.</div>';}],
+  [1.5,SC_TF,function(){return sc_tf([['الحِصَانُ مِنْ ذَوَاتِ الحَوَافِرِ.','✔'],['القِطُّ يَرْتَكِزُ عَلَى حَوَافِرِهِ.','✘'],['أَثَرُ قَدَمِ الجَمَلِ يُشْبِهُ أَثَرَ قَدَمِ القِطِّ.','✘']]);}],
+  [1,'أُكْمِلُ: الأَرْنَبُ يَرْتَكِزُ عَلَى رَاحَاتِ أَقْدَامِهِ، فَهُوَ حَيَوَانٌ',function(){return '<div class="b">'+ln('أَخْمَصِيٌّ',40)+'</div>';}]],
+ sit:[4,'يَخْرُجُ الأَرْنَبُ مِنْ جُحْرِهِ وَيَتَنَقَّلُ بَيْنَ الأَعْشَابِ فَيَأْكُلُ الطَّرِيَّةَ مِنْهَا. ثُمَّ يَنْتَبِهُ إِلَى ثَعْلَبٍ يَتَرَبَّصُ بِهِ فَيَنْدَفِعُ هَارِبًا.',function(){return sc_w('لِمَاذَا تَنَقَّلَ الأَرْنَبُ؟','بَحْثًا عَنِ الغِذَاءِ، ثُمَّ هَرَبًا مِنَ الثَّعْلَبِ.')+sc_w('بِمَاذَا يَقْفِزُ؟','بِأَطْرَافِهِ الخَلْفِيَّةِ الطَّوِيلَةِ القَوِيَّةِ.');}]};
+
+/* الأسبوع 9: الأنظمة الغذائية عند الحيوان */
+DD(9).s={L:'الأنظمة الغذائية عند الحيوان (عاشب · لاحم · آكل كل شيء)',
+ ex:[[2,'أَكْتُبُ النِّظَامَ الغِذَائِيَّ لِكُلِّ حَيَوَانٍ (عَاشِبٌ / لَاحِمٌ / آكِلُ كُلِّ شَيْءٍ):',function(){return tbl(['القِطُّ','البَقَرَةُ','الأَرْنَبُ','الثَّعْلَبُ','الذِّئْبُ','الجَمَلُ'],['لَاحِمٌ','عَاشِبَةٌ','عَاشِبٌ','آكِلُ كُلِّ شَيْءٍ','لَاحِمٌ','عَاشِبٌ']);}],
+  [1.5,'أُكْمِلُ:',function(){return '<div class="b">الحَيَوَانُ العَاشِبُ يَرْعَى، وَاللَّاحِمُ '+ln('يَفْتَرِسُ',24)+'.<br>الحَيَوَانُ الَّذِي يَأْكُلُ نَبَاتَاتٍ وَحَيَوَانَاتٍ يُسَمَّى '+ln('آكِلَ كُلِّ شَيْءٍ',50)+'.</div>';}],
+  [1.5,SC_TF,function(){return sc_tf([['الغَزَالَةُ عَاشِبَةٌ، لِذَلِكَ لَا تُحِبُّ الشُّكُولَاطَةَ.','✔'],['القِطُّ يَأْكُلُ اللَّحْمَ وَالسَّمَكَ.','✔'],['الأَرْنَبُ مِنَ الحَيَوَانَاتِ اللَّاحِمَةِ.','✘']]);}],
+  [1,'أَذْكُرُ حَاسَّتَيْنِ يَسْتَعْمِلُهُمَا الثَّعْلَبُ لِيَجِدَ فَرِيسَتَهُ:',function(){return '<div class="b">'+row([ln('الرُّؤْيَةُ',34),ln('السَّمْعُ',34)])+'</div>';}]],
+ sit:[4,'يَأْكُلُ الدُّبُّ نَبَاتَاتٍ وَحَيَوَانَاتٍ.',function(){return sc_w('مَا نِظَامُهُ الغِذَائِيُّ؟','آكِلُ كُلِّ شَيْءٍ.')+sc_w('لِمَاذَا؟','لِأَنَّهُ يَأْكُلُ غِذَاءً نَبَاتِيًّا وَغِذَاءً حَيَوَانِيًّا.');}]};
+
+/* الأسبوع 10: نظام الأسنان عند الحيوان */
+DD(10).s={L:'نظام الأسنان عند الحيوان (قواطع · أنياب · أضراس)',
+ ex:[[2,'أَكْتُبُ نِظَامَ الغِذَاءِ لِكُلِّ نِظَامِ أَسْنَانٍ (لَاحِمٌ / عَاشِبٌ):',function(){return tbl(['أَنْيَابٌ مُتَطَوِّرَةٌ وَأَضْرَاسٌ مِنْشَارِيَّةٌ','قَوَاطِعُ مُتَطَوِّرَةٌ وَبِلَا أَنْيَابٍ'],['حَيَوَانٌ لَاحِمٌ','حَيَوَانٌ عَاشِبٌ']);}],
+  [1.5,'أُكْمِلُ:',function(){return '<div class="b">تَتَطَوَّرُ '+ln('الأَنْيَابُ',24)+' عِنْدَ الحَيَوَانَاتِ اللَّاحِمَةِ، وَتَتَطَوَّرُ '+ln('القَوَاطِعُ',24)+' عِنْدَ الحَيَوَانَاتِ العَاشِبَةِ.</div>';}],
+  [1.5,'أَذْكُرُ أَنْوَاعَ الأَسْنَانِ الثَّلَاثَةَ:',function(){return '<div class="b">'+row([ln('القَوَاطِعُ',30),ln('الأَنْيَابُ',30),ln('الأَضْرَاسُ',30)])+'</div>';}],
+  [1,SC_TF,function(){return sc_tf([['القِطُّ لَهُ أَنْيَابٌ كَبِيرَةٌ حَادَّةٌ.','✔'],['الحِصَانُ لَهُ أَنْيَابٌ كَبِيرَةٌ.','✘']]);}]],
+ sit:[4,'وَجَدَ بِلَالٌ حَيَوَانًا لَهُ قَوَاطِعُ كَبِيرَةٌ وَلَيْسَ لَهُ أَنْيَابٌ.',function(){return sc_w('مَا نِظَامُهُ الغِذَائِيُّ؟','عَاشِبٌ.')+sc_w('أَقْتَرِحُ لَهُ غِذَاءً مُنَاسِبًا وَأُعَلِّلُ.','مِثَالٌ: أَعْشَابٌ وَخُضَرٌ، لِأَنَّ أَسْنَانَهُ مُكَيَّفَةٌ مَعَ الغِذَاءِ النَّبَاتِيِّ.');}]};
+
+/* الأسبوع 11: أنماط التنفس عند الحيوان */
+DD(11).s={L:'أنماط التنفس عند الحيوان (هوائي · مائي)',
+ ex:[[2,'أُكْمِلُ:',function(){return '<div class="b">السَّمَكَةُ تَأْخُذُ الهَوَاءَ '+ln('المُذَابَ',24)+' فِي المَاءِ، وَالفَأْرُ يَأْخُذُ الهَوَاءَ مِنَ '+ln('الجَوِّ',24)+'.</div>';}],
+  [1.5,'أَكْتُبُ نَمَطَ تَنَفُّسِ كُلِّ حَيَوَانٍ (هَوَائِيٌّ / مَائِيٌّ):',function(){return tbl(['الكَلْبُ','السَّمَكَةُ','الإِوَزَّةُ'],['هَوَائِيٌّ','مَائِيٌّ','هَوَائِيٌّ']);}],
+  [1.5,SC_TF,function(){return sc_tf([['تَمُوتُ السَّمَكَةُ خَارِجَ المَاءِ لِأَنَّهَا لَا تَأْخُذُ الهَوَاءَ مِنَ الجَوِّ.','✔'],['الدُّلْفِينُ يَصْعَدُ إِلَى السَّطْحِ لِأَنَّهُ يَتَنَفَّسُ هَوَاءَ الجَوِّ.','✔'],['المَاءُ المَغْلِيُّ فِيهِ هَوَاءٌ مُذَابٌ كَثِيرٌ.','✘']]);}],
+  [1,'أَضَعُ (✔) لِلتَّصَرُّفِ السَّلِيمِ وَ (✘) لِغَيْرِهِ:',function(){return sc_tf([['أُغَيِّرُ مَاءَ الحَوْضِ مِنْ حِينٍ لِآخَرَ.','✔'],['أَضَعُ المَاءَ فِي قَفَصِ العُصْفُورِ.','✘']]);}]],
+ sit:[4,'اشْتَرَى كَرِيمٌ سَمَكَتَيْنِ وَوَضَعَهُمَا فِي زُجَاجَةٍ فِيهَا مَاءٌ وَقَدَّمَ لَهُمَا الغِذَاءَ، لَكِنَّهُمَا مَاتَتَا بَعْدَ يَوْمَيْنِ.',function(){return sc_w('لِمَاذَا مَاتَتِ السَّمَكَتَانِ؟','لِأَنَّ الهَوَاءَ المُذَابَ فِي المَاءِ نَفِدَ.')+sc_w('مَاذَا كَانَ عَلَى كَرِيمٍ أَنْ يَفْعَلَ؟','يُجَدِّدُ المَاءَ مِنْ حِينٍ لِآخَرَ أَوْ يُزَوِّدُهُ بِجِهَازِ تَهْوِيَةٍ.');}]};
+/* ====== END:sci ====== */
+/* ====== PART:his ====== */
+/* ====== التاريخ: الواجب التقويمي الأسبوعي (الأسابيع 2–11، دون 6) ====== */
+var HT=function(q,ok){return '<div class="b" style="margin:1.5mm 0">'+q+' &nbsp; '+bx(ok==='ص'?'✓':'')+' صَحِيحٌ &nbsp; '+bx(ok==='خ'?'✓':'')+' خَطَأٌ</div>';};
+/* الأسبوع 2: الحدث */
+DD(2).h={L:'الحدث · الحدث الشخصي والاجتماعي والوطني والديني',
+ ex:[[2,'أَكْتُبُ نَوْعَ الحَدَثِ (شَخْصِيٌّ / وَطَنِيٌّ / دِينِيٌّ):',function(){return '<div class="b">'+row(['يَوْمُ مَوْلِدِي ← '+ln('شَخْصِيٌّ',24),'عِيدُ الِاسْتِقْلَالِ ← '+ln('وَطَنِيٌّ',24),'المَوْلِدُ النَّبَوِيُّ الشَّرِيفُ ← '+ln('دِينِيٌّ',24)])+'</div>';}],
+  [2,'أَضَعُ ( ✓ ) فِي المُرَبَّعِ أَمَامَ الأَحْدَاثِ الشَّخْصِيَّةِ:',function(){return '<div class="b">'+row(['يَوْمُ تَكْرِيمِي بِجَائِزَةِ التَّفَوُّقِ '+bx('✓'),'عِيدُ الِاسْتِقْلَالِ '+bx(''),'دُخُولِي المَدْرَسَةَ لِأَوَّلِ مَرَّةٍ '+bx('✓'),'بِدَايَةُ صَوْمِ رَمَضَانَ '+bx('')])+'</div>';}],
+  [1,'أَضَعُ ( ✓ ) فِي الخَانَةِ الصَّحِيحَةِ:',function(){return HT('الحَدَثُ الشَّخْصِيُّ يَخُصُّنِي وَيَبْقَى فِي ذَاكِرَتِي.','ص')+HT('لَا يَكُونُ الحَدَثُ الوَاحِدُ شَخْصِيًّا وَاجْتِمَاعِيًّا مَعًا.','خ');}],
+  [2,'أُكْمِلُ:',function(){return '<div class="b">حَفْلُ الخِتَانِ حَدَثٌ '+ln('شَخْصِيٌّ وَاجْتِمَاعِيٌّ',46)+' لِأَنَّ الأَقَارِبَ وَالأَصْدِقَاءَ يَحْضُرُونَهُ.</div>';}]],
+ sit:[3,'أَجْمَلُ حَدَثٍ وَقَعَ فِي حَيَاتِي هَذِهِ السَّنَةَ.','أَكْتُبُ جُمْلَتَيْنِ: أَذْكُرُ الحَدَثَ وَأُبَيِّنُ نَوْعَهُ (شَخْصِيٌّ أَوِ اجْتِمَاعِيٌّ أَوْ وَطَنِيٌّ أَوْ دِينِيٌّ)، ثُمَّ أَقُولُ لِمَاذَا لَا أَنْسَاهُ.']};
+/* الأسبوع 3: المكان */
+DD(3).h={L:'المكان · علاقة المكان بالحدث · مكان شخصي ومكان وطني',
+ ex:[[2,'أَكْتُبُ الحَدَثَ المُنَاسِبَ لِكُلِّ مَكَانٍ (يَوْمُ مَوْلِدِي / أَوَّلُ دُخُولٍ مَدْرَسِيٍّ / تَضْحِيَاتُ الشَّعْبِ الجَزَائِرِيِّ):',function(){return '<div class="b">'+row(['البَيْتُ ← '+ln('يَوْمُ مَوْلِدِي',34),'المَدْرَسَةُ ← '+ln('أَوَّلُ دُخُولٍ مَدْرَسِيٍّ',40),'مَقَامُ الشَّهِيدِ ← '+ln('تَضْحِيَاتُ الشَّعْبِ',38)])+'</div>';}],
+  [2,'أَكْتُبُ مَا يُمَارَسُ فِي كُلِّ مَكَانٍ (القِرَاءَةُ / الصَّلَاةُ / الرِّيَاضَةُ):',function(){return '<div class="b">'+row(['المَكْتَبَةُ ← '+ln('القِرَاءَةُ',24),'المَسْجِدُ ← '+ln('الصَّلَاةُ',24),'المَلْعَبُ ← '+ln('الرِّيَاضَةُ',24)])+'</div>';}],
+  [1,'أُلَوِّنُ الإِجَابَةَ الصَّحِيحَةَ: تَأْتِي أَهَمِّيَّةُ المَكَانِ مِنَ:',function(){return '<div class="b">'+row(['( '+bx('✓')+' ) الحَدَثِ الَّذِي وَقَعَ فِيهِ','( '+bx('')+' ) حَجْمِهِ'])+'</div>';}],
+  [2,'أَكْتُبُ (شَخْصِيٌّ / وَطَنِيٌّ) بِجَانِبِ كُلِّ مَكَانٍ:',function(){return '<div class="b">'+row(['بَيْتِي ← '+ln('شَخْصِيٌّ',22),'مَقَامُ الشَّهِيدِ ← '+ln('وَطَنِيٌّ',22),'المَلْعَبُ الَّذِي أُمَارِسُ فِيهِ الرِّيَاضَةَ ← '+ln('شَخْصِيٌّ',22)])+'</div>';}]],
+ sit:[3,'مَكَانٌ مُهِمٌّ فِي مَدِينَتِي أَوْ قَرْيَتِي.','أَكْتُبُ اسْمَ المَكَانِ، ثُمَّ جُمْلَتَيْنِ أُبَيِّنُ فِيهِمَا الحَدَثَ الَّذِي جَعَلَهُ مُهِمًّا.']};
+/* الأسبوع 4: الزمان */
+DD(4).h={L:'الزمان · الماضي والحاضر في حياتي وفي حياة الوطن',
+ ex:[[2,'أَكْتُبُ ( مَاضٍ / حَاضِرٌ ):',function(){return '<div class="b">'+row(['كُنْتُ رَضِيعًا. ← '+ln('مَاضٍ',18),'أَنَا الآنَ فِي السَّنَةِ الثَّالِثَةِ. ← '+ln('حَاضِرٌ',18),'كُنْتُ فِي السَّنَةِ الثَّانِيَةِ. ← '+ln('مَاضٍ',18)])+'</div>';}],
+  [2,'أَكْتُبُ زَمَنَ كُلِّ عَهْدٍ ( المَاضِي / الحَاضِرُ ):',function(){return '<div class="b">'+row(['العَهْدُ الِاسْتِعْمَارِيُّ ← '+ln('المَاضِي',22),'عَهْدُ الِاسْتِقْلَالِ ← '+ln('الحَاضِرُ',22)])+'</div>';}],
+  [1,'أَضَعُ ( ✓ ) فِي الخَانَةِ الصَّحِيحَةِ:',function(){return HT('الحَيُّ القَصْدِيرِيُّ صُورَةٌ مِنَ المَاضِي.','ص');}],
+  [2,'أُكْمِلُ:',function(){return '<div class="b">كُنْتُ فِي المَاضِي '+ln('طِفْلًا صَغِيرًا',34)+'، وَاليَوْمَ أَنَا تِلْمِيذٌ فِي السَّنَةِ '+ln('الثَّالِثَةِ',24)+'.</div>';}]],
+ sit:[3,'حَيَاتِي بَيْنَ المَاضِي وَالحَاضِرِ.','أَكْتُبُ جُمْلَتَيْنِ: الأُولَى عَنْ حَدَثٍ وَقَعَ فِي المَاضِي فِي حَيَاتِي، وَالثَّانِيَةُ عَنْ حَدَثٍ يَقَعُ فِي الحَاضِرِ.']};
+/* الأسبوع 5: الخط الزمني */
+DD(5).h={L:'الخط الزمني · ترتيب الأحداث من الأقدم إلى الأحدث',
+ ex:[[2,'أُرَقِّمُ الأَحْدَاثَ مِنَ الأَقْدَمِ ( 1 ) إِلَى الأَحْدَثِ ( 3 ):',function(){return '<div class="b">'+row(['دَخَلْتُ المَدْرَسَةَ '+bx('2'),'وُلِدْتُ '+bx('1'),'نَجَحْتُ فِي السَّنَةِ الأُولَى '+bx('3')])+'</div>';}],
+  [2,'أُرَتِّبُ أَفْرَادَ الأُسْرَةِ مِنَ الأَكْبَرِ إِلَى الأَصْغَرِ: الأَبُ ( 45 سَنَةً ) ، الجَدُّ ( 65 سَنَةً ) ، الِابْنُ ( 8 سَنَوَاتٍ ):',function(){return '<div class="b">'+row([ln('الجَدُّ',24)+' ←',ln('الأَبُ',24)+' ←',ln('الِابْنُ',24)])+'</div>';}],
+  [2,'أُكْمِلُ:',function(){return '<div class="b">يُرَتِّبُ الخَطُّ الزَّمَنِيُّ الأَحْدَاثَ مِنَ '+ln('الأَقْدَمِ',24)+' إِلَى '+ln('الأَحْدَثِ',24)+'.</div>';}],
+  [1,'أَضَعُ ( ✓ ) فِي الخَانَةِ الصَّحِيحَةِ:',function(){return HT('يُسَاعِدُنِي الخَطُّ الزَّمَنِيُّ عَلَى مَعْرِفَةِ مَا وَقَعَ قَبْلُ وَمَا وَقَعَ بَعْدُ.','ص');}]],
+ sit:[3,'أَخْتَارُ أَرْبَعَةَ أَحْدَاثٍ مُهِمَّةً فِي حَيَاتِي بَدْءًا مِنْ يَوْمِ مِيلَادِي.','أَرْسُمُ خَطًّا زَمَنِيًّا وَأُرَتِّبُ عَلَيْهِ الأَحْدَاثَ الأَرْبَعَةَ مِنَ الأَقْدَمِ إِلَى الأَحْدَثِ.']};
+/* الأسبوع 6: عطلة الخريف، لا حصة تاريخ */
+/* الأسبوع 7: أحداث مألوفة */
+DD(7).h={L:'أحداث مألوفة · عائلية ودينية ووطنية',
+ ex:[[2,'أَكْتُبُ كُلَّ حَدَثٍ فِي خَانَتِهِ ( عِيدُ الفِطْرِ ، حَفْلُ الخِتَانِ ، عِيدُ الِاسْتِقْلَالِ ):',function(){return tbl(['حَدَثٌ عَائِلِيٌّ','حَدَثٌ دِينِيٌّ','حَدَثٌ وَطَنِيٌّ'],['حَفْلُ الخِتَانِ','عِيدُ الفِطْرِ','عِيدُ الِاسْتِقْلَالِ']);}],
+  [2,'أَكْتُبُ نَوْعَ الحَدَثِ ( دِينِيٌّ / وَطَنِيٌّ / عَائِلِيٌّ ):',function(){return '<div class="b">'+row(['بِدَايَةُ صَوْمِ رَمَضَانَ ← '+ln('دِينِيٌّ',20),'ذِكْرَى أَوَّلِ نُوفَمْبَر ← '+ln('وَطَنِيٌّ',20),'انْتِظَارُ مَوْلُودٍ جَدِيدٍ ← '+ln('عَائِلِيٌّ',20)])+'</div>';}],
+  [2,'أُكْمِلُ:',function(){return '<div class="b">نَحْتَفِلُ بِعِيدِ الِاسْتِقْلَالِ كُلَّ سَنَةٍ لِنَتَذَكَّرَ '+ln('تَضْحِيَاتِ',24)+' الشَّعْبِ.</div>';}],
+  [1,'أَضَعُ ( ✓ ) فِي الخَانَةِ الصَّحِيحَةِ:',function(){return HT('الأَحْدَاثُ المَأْلُوفَةُ شَخْصِيَّةٌ فَقَطْ.','خ');}]],
+ sit:[3,'يَحْتَفِلُ الجَزَائِرِيُّونَ كُلَّ عَامٍ بِمُنَاسَبَاتٍ يَعْرِفُهَا الجَمِيعُ.','أَكْتُبُ جُمْلَتَيْنِ: أَذْكُرُ حَدَثًا مَأْلُوفًا دِينِيًّا وَحَدَثًا مَأْلُوفًا وَطَنِيًّا، وَأُبَيِّنُ كَيْفَ أَحْتَفِلُ بِأَحَدِهِمَا مَعَ أُسْرَتِي.']};
+/* الأسبوع 8: إدماج — شهور السنة والعطل */
+DD(8).h={L:'إدماج الميدان الأول · شهور السنة الميلادية · العطل المدرسية',
+ ex:[[2,'أُرَقِّمُ الشُّهُورَ حَسَبَ تَرْتِيبِهَا فِي السَّنَةِ:',function(){return '<div class="b">'+row(['مَارِس '+bx('3'),'جَانْفِي '+bx('1'),'أَفْرِيل '+bx('4'),'فِيفْرِي '+bx('2')])+'</div>';}],
+  [2,'أُكْمِلُ تَرْتِيبَ الشُّهُورِ:',function(){return '<div class="b">مَايْ ، جُوَان ، '+ln('جُوِيلِيَة',26)+' ، أُوت &nbsp; — &nbsp; سِبْتَمْبَر ، أُكْتُوبَر ، '+ln('نُوفَمْبَر',26)+' ، '+ln('دِيسَمْبَر',26)+'</div>';}],
+  [2,'أُرَقِّمُ العُطَلَ المَدْرَسِيَّةَ حَسَبَ تَرْتِيبِهَا فِي السَّنَةِ الدِّرَاسِيَّةِ ( 1 ، 2 ، 3 ):',function(){return '<div class="b">'+row(['عُطْلَةُ الرَّبِيعِ '+bx('3'),'عُطْلَةُ الخَرِيفِ '+bx('1'),'عُطْلَةُ الشِّتَاءِ '+bx('2')])+'</div>';}],
+  [1,'أُكْمِلُ:',function(){return '<div class="b">الشَّهْرُ الَّذِي يَأْتِي بَعْدَ نُوفَمْبَر هُوَ '+ln('دِيسَمْبَر',26)+'.</div>';}]],
+ sit:[3,'أَعْرِفُ شُهُورَ السَّنَةِ وَأُرَتِّبُهَا.','أَكْتُبُ ثَلَاثَ جُمَلٍ: شَهْرُ مِيلَادِي وَرَقْمُهُ ، الشَّهْرُ الَّذِي قَبْلَهُ ، الشَّهْرُ الَّذِي بَعْدَهُ.']};
+/* الأسبوع 9: إدماج — الخط الزمني للأسرة ومنطقتي */
+DD(9).h={L:'إدماج الميدان الأول · خط زمني للأسرة · مكان أو حدث في منطقتي',
+ ex:[[2,'أُرَقِّمُ مِنَ الأَكْبَرِ ( 1 ) إِلَى الأَصْغَرِ ( 3 ):',function(){return '<div class="b">'+row(['الأَبُ ( 45 سَنَةً ) '+bx('2'),'الِابْنُ ( 8 سَنَوَاتٍ ) '+bx('3'),'الجَدُّ ( 65 سَنَةً ) '+bx('1')])+'</div>';}],
+  [2,'أُرَتِّبُ مِنَ الأَكْبَرِ إِلَى الأَصْغَرِ: الأُمُّ ( 43 ) ، العَمُّ ( 37 ) ، الأَخُ ( 25 ) ، الأَبُ ( 45 ):',function(){return '<div class="b">'+row([ln('الأَبُ',18)+' ←',ln('الأُمُّ',18)+' ←',ln('العَمُّ',18)+' ←',ln('الأَخُ',18)])+'</div>';}],
+  [2,'أَضَعُ أُخْتًا عُمْرُهَا 20 سَنَةً فِي مَكَانِهَا: بَعْدَ الأَخِ ( 25 سَنَةً ) وَقَبْلَ:',function(){return '<div class="b">'+ln('الِابْنِ ( 8 سَنَوَاتٍ )',46)+'</div>';}],
+  [1,'أَضَعُ ( ✓ ) فِي الخَانَةِ الصَّحِيحَةِ:',function(){return HT('عِنْدَ التَّرْتِيبِ مِنَ الأَكْبَرِ إِلَى الأَصْغَرِ أَضَعُ الأَكْبَرَ سِنًّا أَوَّلًا.','ص');}]],
+ sit:[3,'مَكَانٌ أَوْ حَدَثٌ أَعْتَزُّ بِهِ فِي مِنْطَقَتِي.','أَكْتُبُ فِقْرَةً مِنْ سَطْرَيْنِ: مَا المَكَانُ ؟ وَمَا الحَدَثُ الَّذِي جَعَلَهُ مُهِمًّا ؟']};
+/* الأسبوع 10: إدماج — التواريخ والأوقات */
+DD(10).h={L:'إدماج الميدان الأول · ترتيب التواريخ والأوقات',
+ ex:[[2,'أُرَقِّمُ التَّوَارِيخَ مِنَ الأَقْدَمِ ( 1 ) إِلَى الأَحْدَثِ ( 3 ):',function(){return '<div class="b">'+row(['5 جُوِيلِيَة 1962 '+bx('3'),'1 نُوفَمْبَر 1954 '+bx('2'),'8 مَايْ 1945 '+bx('1')])+'</div>';}],
+  [2,'أَكْتُبُ الحَدَثَ المُنَاسِبَ لِكُلِّ تَارِيخٍ ( انْدِلَاعُ الثَّوْرَةِ / الِاسْتِقْلَالُ ):',function(){return '<div class="b">'+row(['1 نُوفَمْبَر 1954 ← '+ln('انْدِلَاعُ الثَّوْرَةِ',38),'5 جُوِيلِيَة 1962 ← '+ln('الِاسْتِقْلَالُ',32)])+'</div>';}],
+  [2,'أُرَقِّمُ الأَوْقَاتَ مِنَ الأَقْصَرِ ( 1 ) إِلَى الأَطْوَلِ ( 4 ):',function(){return '<div class="b">'+row(['السَّنَةُ '+bx('4'),'اليَوْمُ '+bx('1'),'الشَّهْرُ '+bx('3'),'الأُسْبُوعُ '+bx('2')])+'</div>';}],
+  [1,'أُكْمِلُ فَتَرَاتِ اليَوْمِ: الفَتْرَةُ الصَّبَاحِيَّةُ ، الزَّوَالُ ،',function(){return '<div class="b">'+ln('الفَتْرَةُ المَسَائِيَّةُ',40)+'</div>';}]],
+ sit:[3,'يَوْمِي فِي المَدْرَسَةِ.','أَكْتُبُ ثَلَاثَ جُمَلٍ عَمَّا أَفْعَلُهُ فِي الفَتْرَةِ الصَّبَاحِيَّةِ وَعِنْدَ الزَّوَالِ وَفِي الفَتْرَةِ المَسَائِيَّةِ.']};
+/* الأسبوع 11: إدماج كلي للميدان الأول */
+DD(11).h={L:'إدماج كلي للميدان الأول · الحدث · المكان · الزمان · الخط الزمني · أحداث مألوفة',
+ ex:[[2,'أَكْتُبُ نَوْعَ كُلِّ حَدَثٍ ( شَخْصِيٌّ / وَطَنِيٌّ / دِينِيٌّ ):',function(){return '<div class="b">'+row(['يَوْمُ مَوْلِدِي ← '+ln('شَخْصِيٌّ',22),'عِيدُ الِاسْتِقْلَالِ ← '+ln('وَطَنِيٌّ',22),'بِدَايَةُ صَوْمِ رَمَضَانَ ← '+ln('دِينِيٌّ',22)])+'</div>';}],
+  [2,'أُلَوِّنُ الإِجَابَةَ الصَّحِيحَةَ: مَقَامُ الشَّهِيدِ مَكَانٌ مُهِمٌّ لِأَنَّهُ يَرْمُزُ إِلَى:',function(){return '<div class="b">'+row(['( '+bx('✓')+' ) تَضْحِيَاتِ الشَّعْبِ الجَزَائِرِيِّ','( '+bx('')+' ) يَوْمِ مَوْلِدِي'])+'</div>';}],
+  [2,'أَكْتُبُ ( مَاضٍ / حَاضِرٌ ):',function(){return '<div class="b">'+row(['العَهْدُ الِاسْتِعْمَارِيُّ ← '+ln('مَاضٍ',18),'أَنَا الآنَ فِي السَّنَةِ الثَّالِثَةِ ← '+ln('حَاضِرٌ',18)])+'</div>';}],
+  [1,'أُرَقِّمُ الأَحْدَاثَ مِنَ الأَقْدَمِ ( 1 ) إِلَى الأَحْدَثِ ( 3 ):',function(){return '<div class="b">'+row(['نَجَحْتُ فِي السَّنَةِ الأُولَى '+bx('3'),'دَخَلْتُ المَدْرَسَةَ '+bx('2'),'وُلِدْتُ '+bx('1')])+'</div>';}]],
+ sit:[3,'أَحْدَاثٌ أَعْرِفُهَا: وَاحِدٌ شَخْصِيٌّ وَوَاحِدٌ دِينِيٌّ وَوَاحِدٌ وَطَنِيٌّ.','أَخْتَارُ ثَلَاثَةَ أَحْدَاثٍ، وَأَرْسُمُ خَطًّا زَمَنِيًّا أُرَتِّبُهَا عَلَيْهِ، ثُمَّ أَكْتُبُ جُمْلَةً عَنْ أَحَدِهَا.']};
+/* ====== END:his ====== */
+/* ====== الأسبوع 8: رياضيات ====== */
+DD(8).m={L:'التجميع بالعشرات والمئات (2) · الطرح دون احتفاظ · أجند معارفي (في المتجر الكبير) · الحصيلة',
+ ex:[[2,'أُكْمِلُ:',function(){return '<div class="b">'+row(['45 = '+bx('4')+' عَشَرَاتٍ + '+bx('5')+' آحَادٍ','7 مِئَاتٍ + 3 عَشَرَاتٍ = '+bx('730'),'250 = '+bx('25')+' عَشَرَةً'])+'</div>';}],
+  [2,'أُنْجِزُ العَمَلِيَّاتِ التَّالِيَةَ:',function(){return ops([[786,342,'-'],[958,213,'-'],[675,124,'-'],[849,507,'-']]);}],
+  [2,'أُكْمِلُ بِالعَدَدِ المُنَاسِبِ:',function(){return '<div class="b">'+row(['500 + '+ln('300',16)+' = 800',ln('650',16)+' − 200 = 450','900 − '+ln('300',16)+' = 600'])+'</div>';}]],
+ sit:[4,'فِي المَتْجَرِ الكَبِيرِ: حَقِيبَةٌ بِـ 650 دِينَارًا وَدَفْتَرٌ بِـ 120 دِينَارًا.<br>● كَمْ ثَمَنُ الحَقِيبَةِ وَالدَّفْتَرِ مَعًا؟<br>● كَمْ يَبْقَى مِنْ 900 دِينَارٍ بَعْدَ شِرَاءِ الحَقِيبَةِ؟',function(){return cols('650 + 120 = 770<br>900 − 650 = 250','1) 770 دِينَارًا<br>2) 250 دِينَارًا');}]};
 /* ====== التصيير ====== */
 var CSS='.wkh{direction:rtl;color:#111;font-family:inherit}.wkh *{box-sizing:border-box}.wkh .pgw{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;padding:7mm 11mm 8mm;page-break-after:always;break-after:page}'
 +'.wkh .hd{display:flex;justify-content:space-between;align-items:flex-start;font-size:12pt;font-weight:700;color:#1E3A8A}.wkh .hd div{line-height:2}.wkh .dots{display:inline-block;min-width:42mm;border-bottom:.35mm dotted #334155}'
@@ -13982,7 +14294,8 @@ var CSS='.wkh{direction:rtl;color:#111;font-family:inherit}.wkh *{box-sizing:bor
 +'.wkh .ok{position:absolute;bottom:6mm;left:0;right:0;text-align:center}.wkh .ok span{background:#FFD84D;border:.5mm solid #E0A800;border-radius:4mm;padding:1mm 9mm;font-weight:900;font-size:14pt}.wkh .cr{position:absolute;bottom:6mm;right:11mm;font-size:9.5pt;color:#64748b}.wkh .sc{position:absolute;bottom:5mm;left:11mm;border:.6mm solid var(--t);color:var(--t);border-radius:3mm;padding:1mm 5mm;font-weight:900;font-size:13pt}.wkh .kn{position:absolute;top:2mm;left:11mm;font-size:9pt;color:#DC2626;font-weight:700}'
 +'.wkh .cp .ok,.wkh .cp .sc,.wkh .cp .cr{position:static}.wkh .cp .ok{margin-top:3mm}.wkh .cp .sc,.wkh .cp .cr{display:inline-block;margin-top:2mm}.wkh .cp .cr{float:right}'
 +'@media screen{.wkh .pgw{margin:0 auto 8px;box-shadow:0 2px 10px #0004}}';
-var ST={ar:{t:'#BE185D',d:'#F9A8D4',n:'اللُّغَةِ العَرَبِيَّةِ',nm:'اللغة العربية'},m:{t:'#C2410C',d:'#FDBA74',n:'الرِّيَاضِيَّاتِ',nm:'الرياضيات'}};
+var ST={ar:{t:'#BE185D',d:'#F9A8D4',n:'اللُّغَةِ العَرَبِيَّةِ',nm:'اللغة العربية'},m:{t:'#C2410C',d:'#FDBA74',n:'الرِّيَاضِيَّاتِ',nm:'الرياضيات'},i:{t:'#047857',d:'#6EE7B7',n:'التَّرْبِيَةِ الإِسْلَامِيَّةِ',nm:'التربية الإسلامية'},s:{t:'#0369A1',d:'#7DD3FC',n:'التَّرْبِيَةِ العِلْمِيَّةِ وَالتِّكْنُولُوجِيَّةِ',nm:'التربية العلمية'},h:{t:'#6D28D9',d:'#C4B5FD',n:'التَّارِيخِ',nm:'التاريخ'}};
+var SUBJ=['ar','m','i','s','h'];
 function weekSun(w){var d=new Date('2026-09-20T12:00:00');d.setDate(d.getDate()+7*(w-1));return d;}
 function sheetHtml(w,s,key,compact){var S=D[w]&&D[w][s];if(!S)return '';KEY=!!key;var c=ST[s],h='';
  try{
@@ -13993,7 +14306,7 @@ function sheetHtml(w,s,key,compact){var S=D[w]&&D[w][s];if(!S)return '';KEY=!!ke
  S.ex.forEach(function(e,i){h+='<div class="ex"><span class="pill">التَّمْرِينُ '+OR[i]+' ('+e[0]+'ن)</span> <span class="it">'+e[1]+'</span>'+e[2]()+'</div>';});
  var q=S.sit;h+='<div class="ex"><span class="pill s">الوَضْعِيَّةُ الإِدْمَاجِيَّةُ ('+q[0]+'ن)</span>';
  if(typeof q[2]==='function')h+='<div class="sit">'+q[1]+'</div>'+q[2]();
- else h+='<div class="sit"><b class="k">السَّنَدُ:</b> '+q[1]+'<br><b class="k">التَّعْلِيمَةُ:</b> '+q[2]+'</div>'+gr(s==='ar'?(S.text?36:44):30);
+ else h+='<div class="sit"><b class="k">السَّنَدُ:</b> '+q[1]+'<br><b class="k">التَّعْلِيمَةُ:</b> '+q[2]+'</div>'+gr(s==='ar'?(S.text?36:44):(s==='m'?30:25));
  h+='</div>';
  h+='<div class="ok"><span>بِالتَّوْفِيقِ يَا أَبْطَال</span></div><div class="sc">العَلَامَةُ: &nbsp; / 10</div><div class="cr">الأُسْتَاذ سَعِيد — قِسْم ................</div></section>';
  }finally{KEY=false;}
@@ -14006,13 +14319,13 @@ function print(w,s,key){var pages=sheetHtml(w,s,key);if(!pages)return;
  var pg=document.createElement('style');pg.id='wdPg';pg.textContent='@page{size:A4 portrait;margin:0}';document.head.appendChild(pg);document.body.classList.add('dnp');
  var done=function(){document.body.classList.remove('dnp');var r=document.getElementById('dnPrintRoot');if(r)r.remove();var g=document.getElementById('wdPg');if(g)g.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},80);}
 function open(){var old=document.getElementById('wkh_ov');if(old)old.remove();var ov=document.createElement('div');ov.id='wkh_ov';ov.setAttribute('dir','rtl');ov.style.cssText='position:fixed;inset:0;z-index:99990;background:var(--bg,#F4F6FB);overflow:auto;padding:12px 12px 90px';
- var h='<div style="display:flex;align-items:center;gap:8px"><button class="ibtn ghost sm" id="wkh_x">← رجوع</button><b style="font-size:18px">📝 الواجب التقويمي الأسبوعي</b></div><div class="sm" style="margin:6px 0">ورقتان لكل أسبوع (عربية + رياضيات) من 10 نقاط، على نمط التقويمات. نصوص التلميذ مشكولة. تدخل ملف المفتشة تحت «الواجب التقويمي» (خيار في خيارات الطباعة).</div>';
+ var h='<div style="display:flex;align-items:center;gap:8px"><button class="ibtn ghost sm" id="wkh_x">← رجوع</button><b style="font-size:18px">📝 الواجب التقويمي الأسبوعي</b></div><div class="sm" style="margin:6px 0">ورقة لكل مادة في كل أسبوع (عربية، رياضيات، إسلامية، علمية، تاريخ) من 10 نقاط، على نمط التقويمات. نصوص التلميذ مشكولة. تدخل ملف المفتشة تحت «الواجب التقويمي» (خيار في خيارات الطباعة).</div>';
  weeks().slice().reverse().forEach(function(w){var a=weekSun(w);h+='<div class="card" style="margin:8px 0;padding:10px;border-radius:14px"><b>الأسبوع '+w+'</b> <span class="sm">(من '+a.toLocaleDateString('ar-DZ')+')</span>';
-  ['ar','m'].forEach(function(s){if(!has(w,s))return;h+='<div style="margin-top:6px"><b>'+ST[s].nm+':</b> <span class="sm">'+sheetLessons(w,s)+'</span><div style="display:flex;gap:6px;margin-top:4px"><button class="ibtn up" style="flex:1" data-w="'+w+'" data-s="'+s+'" data-k="0">🖨️ اطبع للتلاميذ</button><button class="ibtn ghost" style="flex:1" data-w="'+w+'" data-s="'+s+'" data-k="1">🔑 بالإجابات</button></div></div>';});
+  SUBJ.forEach(function(s){if(!has(w,s))return;h+='<div style="margin-top:6px"><b>'+ST[s].nm+':</b> <span class="sm">'+sheetLessons(w,s)+'</span><div style="display:flex;gap:6px;margin-top:4px"><button class="ibtn up" style="flex:1" data-w="'+w+'" data-s="'+s+'" data-k="0">🖨️ اطبع للتلاميذ</button><button class="ibtn ghost" style="flex:1" data-w="'+w+'" data-s="'+s+'" data-k="1">🔑 بالإجابات</button></div></div>';});
   h+='</div>';});
  ov.innerHTML=h;document.body.appendChild(ov);document.getElementById('wkh_x').onclick=function(){ov.remove();};
  ov.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-w]');if(!b)return;print(+b.getAttribute('data-w'),b.getAttribute('data-s'),b.getAttribute('data-k')==='1');});}
-window.WKH={weeks:weeks,has:has,html:sheetHtml,css:CSS,weekSun:weekSun,print:print,open:open,lessons:sheetLessons};
+window.WKH={subj:SUBJ,nm:function(s){return ST[s].nm;},weeks:weeks,has:has,html:sheetHtml,css:CSS,weekSun:weekSun,print:print,open:open,lessons:sheetLessons};
 window.wkhOpen=open;
 }catch(e){try{console.error('WKH',e);}catch(x){}}})();
 
