@@ -1,3 +1,4 @@
+// ref:sd26da0f2967ff © 2026 الأستاذ سعيد
 const CACHE='said-v37';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
