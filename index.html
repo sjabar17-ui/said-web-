@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.182<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.183<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15410,8 +15410,10 @@ function paint(bb){var b=bb||$('tr_body');if(!b)return;var t=R.t;D();
 function print(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1];var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';
  root.innerHTML='<div class="trp"><div class="trh"><div>المستوى: السنة الثالثة ابتدائي<br>الأستاذ(ة): سعيد</div><div class="trb">نتائج اختبارات وتقويمات<small>'+E(tl)+' (2026-2027)</small></div><div>مديرية التربية لولاية: ...............<br>مدرسة: ...............</div></div>'+tbl(t,1)+'</div>';
  document.body.appendChild(root);document.body.classList.add('dnp');
- var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);}
-function ceVal(t,n,k){if(k==='rmv')return mean([get(t,n,'mah'),get(t,n,'rea')]);if(k==='pmv')return mean([get(t,n,'pro'),get(t,n,'ort')]);return get(t,n,k);}
+ var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);pgz('portrait',7);setTimeout(function(){window.print();},60);}
+/* 151.183 — قاعدة @page غير مسمّاة تُضاف عند الطباعة فقط: بعض متصفحات الهاتف تتجاهل @page المسمّاة فتطبع بالاتجاه الخطأ */
+ function pgz(o,mg){var o0=document.getElementById('v183pg');if(o0)o0.remove();var st=document.createElement('style');st.id='v183pg';st.textContent='@page{size:A4 '+o+';margin:'+mg+'mm}';document.head.appendChild(st);var dn=function(){var x=document.getElementById('v183pg');if(x)x.remove();window.removeEventListener('afterprint',dn);};window.addEventListener('afterprint',dn);}
+ function ceVal(t,n,k){if(k==='rmv')return mean([get(t,n,'mah'),get(t,n,'rea')]);if(k==='pmv')return mean([get(t,n,'pro'),get(t,n,'ort')]);return get(t,n,k);}
 var CEA=[['ora','التعبير و التواصل الشفوي'],['mah','القراءة'],['rea','المحفوظات'],['rmv','معدل القراءة و المحفوظات','c'],['pro','الإنتاج الكتابي'],['ort','الإملاء'],['pmv','معدل الإنتاج الكتابي و الإملاء','c']],CEM=[['num','الأعداد و الحساب'],['geo','الفضاء و الهندسة'],['mes','المقادير و القياس'],['dat','تنظيم معطيات']];
 function ceAvA(t,n){return mean([get(t,n,'ora'),ceVal(t,n,'rmv'),ceVal(t,n,'pmv')]);}
 function ceAvM(t,n){return mean(CEM.map(function(c){return get(t,n,c[0]);}));}
@@ -15441,7 +15443,7 @@ function printCE(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1
  var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';
  root.innerHTML=css+'<div class="cep"><table>'+cg+th+'<tbody>'+rows+'</tbody></table></div>';
  document.body.appendChild(root);document.body.classList.add('dnp');
- var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);}
+ var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);pgz('portrait',7);setTimeout(function(){window.print();},60);}
 /* 151.179 — «📊 تحليل الفصل»: ملخص، مخططات، تلاميذ تحت المعدل، ترتيب الاختبارات مقابل التقويمات، اقتراحات الشهادات (يُحسب من جديد عند كل فتح) */
 var AN={abs:null,off:0};
 function n10(v){return v==null?null:v*10/(R.max||10);}
@@ -15506,7 +15508,7 @@ function admForm(t){var tl=TERMS.filter(function(x){return x[0]===t;})[0][1],N=a
  +'<div class="ad-r">الإجراءات التي ينبغي القيام بها لتحسين المردود :</div><div class="ad-x">'+(a?E(a):'<i></i><i></i><i></i>')+'</div>'
  +'<div class="ad-d">حرر بـ ................ يوم : ................</div><div class="ad-f"><div>توقيع الأستاذ(ة):</div><div>مدير(ة) المدرسة</div></div></div>';}
 function admPrint(t){var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';root.innerHTML=admForm(t);document.body.appendChild(root);document.body.classList.add('dnp');
- var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);}
+ var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);pgz('landscape',8);setTimeout(function(){window.print();},60);}
 /* 151.181 — «تقرير إنجاز الفصل» للإدارة: من بيانات التطبيق فقط، بلا أسماء تلاميذ، وتُحذف الأقسام التي لا بيانات لها */
 var RPT_ABOUT='يعتمد الأستاذ في قسمه تطبيق «قسم الأستاذ سعيد»، يجمع في مكان واحد: الكراس اليومي والمذكرات، ونتائج الاختبارات والتقويم المستمر وتحليلها، والتشخيص والدعم والمعالجة وقياس أثرها، وأنشطة ومراجعات يؤدّيها التلاميذ في التطبيق، وشهادات تشجيعية للمتفوقين.';
 function rptGet(t,k,d){var o=(D()._rpt||{})[t];return o&&typeof o[k]==='string'?o[k]:d;}
@@ -15531,7 +15533,7 @@ function rptGather(cb){var X={rem:null,cert:null,proj:null},left=3,P=pups();func
  try{fdb.ref('tfile/pjsub').once('value').then(function(sn){var v=sn.val()||{},w=0,pp=0;Object.keys(v).forEach(function(id){var o=v[id]||{},q=P.filter(function(n){return o[n];}).length;if(q){pp++;w+=q;}});X.proj={w:w,p:pp};fin();}).catch(fin);}catch(e){fin();}}
 function rptPrint(t,btn){var tx=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='⏳ أجمع البيانات…';}
  rptGather(function(X){if(btn){btn.disabled=false;btn.textContent=tx;}var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';root.innerHTML=rptForm(t,X);document.body.appendChild(root);document.body.classList.add('dnp');
-  var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);});}
+  var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);pgz('portrait',7);setTimeout(function(){window.print();},60);});}
 function anAbsTxt(n){if(AN.off||!AN.abs||!Object.keys(AN.abs).length)return '—';var m=AN.abs[n];return m?(m.a+(m.e?' (+'+m.e+' بعذر)':'')):'0';}
 function anLoadAbs(cb){if(!dbOK()){AN.abs={};AN.off=1;cb();return;}try{fdb.ref('attendance').once('value').then(function(sn){var all=sn.val()||{},m={};for(var d in all)for(var n in all[d]){var v=all[d][n];m[n]=m[n]||{a:0,e:0};if(v==='excused')m[n].e++;else if(v!=='present'&&v!=='late')m[n].a++;}AN.abs=m;cb();}).catch(function(){AN.abs={};AN.off=1;cb();});}catch(e){AN.abs={};AN.off=1;cb();}}
 function anBind(b){[].forEach.call(b.querySelectorAll('textarea.an-tb'),function(x){x.onchange=function(){var t=R.t,f=x.getAttribute('data-f'),O=D(),v=String(x.value).trim();O._rpt=O._rpt||{};O._rpt[t]=O._rpt[t]||{};if(!v||(f==='about'&&v===RPT_ABOUT))delete O._rpt[t][f];else O._rpt[t][f]=v.slice(0,f==='about'?600:700);save();};});var rb=b.querySelector('#rpt_pr');if(rb)rb.onclick=function(){rptPrint(R.t,rb);};var ta=b.querySelector('textarea.an-ta');if(ta)ta.onchange=function(){var t=R.t,O=D();O._adm=O._adm||{};O._adm[t]=O._adm[t]||{};var v=String(ta.value).trim();if(v)O._adm[t].act=v.slice(0,700);else delete O._adm[t].act;save();};var pb=b.querySelector('#adm_pr');if(pb)pb.onclick=function(){admPrint(R.t);};[].forEach.call(b.querySelectorAll('input.an-in'),function(i){i.onchange=function(){var t=R.t,n=i.getAttribute('data-n'),f=i.getAttribute('data-f'),O=D(),s=String(i.value).trim();O[t]=O[t]||{};O[t][n]=O[t][n]||{};if(!s)delete O[t][n][f];else O[t][n][f]=s.slice(0,f==='why'?200:160);save();};});}
@@ -15544,7 +15546,7 @@ function anOpen(){cssOnce();AN.abs=null;AN.off=0;var o=mfOverlay('تحليل ن�
 function anPrint(t){var tl=TERMS.filter(function(x){return x[0]===t;})[0][1];var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';
  root.innerHTML='<div class="trp anp"><div class="trh"><div>المستوى: السنة الثالثة ابتدائي<br>الأستاذ(ة): سعيد</div><div class="trb">تحليل نتائج الفصل<small>'+E(tl)+' (2026-2027)</small></div><div>للأستاذ وحده</div></div>'+anHtml(t,1)+'</div>';
  document.body.appendChild(root);document.body.classList.add('dnp');
- var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);}
+ var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);pgz('portrait',8);setTimeout(function(){window.print();},60);}
 function cm(P,f,t){return mean(P.map(function(n){return n10(f(t,n));}));}
 var syncd=0;function sync(){if(syncd||!dbOK())return;syncd=1;try{fdb.ref('tfile/tres').once('value').then(function(sn){var v=sn.val();if(v&&(v.u||0)>(lget('tr_u',0)||0)){R.d=v.d||{};R.max=v.max||10;R.u=v.u;lset('tr_d',R.d);lset('tr_max',R.max);lset('tr_u',v.u);if($('tr_body'))paint();}else if(!v&&Object.keys(D()).length)save();}).catch(function(){});}catch(e){}}
 window.trOpen=function(){cssOnce();var o=mfOverlay('نتائج اختبارات وتقويمات'),b=o.querySelector('.vbody');b.style.direction='rtl';b.innerHTML='<div class="card tr-card" style="background:#fff!important;color:#0F172A!important"><b style="color:#0F172A!important">📋 نتائج اختبارات وتقويمات</b><div style="font-size:12.5px;line-height:1.9;margin-top:4px;color:#0F172A!important">ورقة الفصل: تلاميذ × أنشطة (العربية، الرياضيات، باقي المواد). تكتب النقاط في الخانات والمعدلات تُحسب وحدها، ثم تطبعها.</div></div><div id="tr_body"></div>';R.d=null;paint();sync();};
