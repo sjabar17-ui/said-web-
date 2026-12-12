@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.177<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.178<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15407,15 +15407,15 @@ function print(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1];
  root.innerHTML='<div class="trp"><div class="trh"><div>المستوى: السنة الثالثة ابتدائي<br>الأستاذ(ة): سعيد</div><div class="trb">نتائج اختبارات وتقويمات<small>'+E(tl)+' (2026-2027)</small></div><div>مديرية التربية لولاية: ...............<br>مدرسة: ...............</div></div>'+tbl(t,1)+'</div>';
  document.body.appendChild(root);document.body.classList.add('dnp');
  var done=function(){document.body.classList.remove('dnp');var r=$('dnPrintRoot');if(r)r.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);setTimeout(function(){window.print();},60);}
-function ceVal(t,n,k){if(k==='rmv')return mean([get(t,n,'mah'),get(t,n,'rea')]);return get(t,n,k);}
-var CEA=[['ora','التعبير و التواصل الشفوي'],['mah','القراءة'],['rea','المحفوظات'],['rmv','معدل القراءة و المحفوظات','c'],['pro','الإنتاج الكتابي']],CEM=[['num','الأعداد و الحساب'],['geo','الفضاء و الهندسة'],['mes','المقادير و القياس'],['dat','تنظيم معطيات']];
-function ceAvA(t,n){return mean([get(t,n,'ora'),ceVal(t,n,'rmv'),get(t,n,'pro')]);}
+function ceVal(t,n,k){if(k==='rmv')return mean([get(t,n,'mah'),get(t,n,'rea')]);if(k==='pmv')return mean([get(t,n,'pro'),get(t,n,'ort')]);return get(t,n,k);}
+var CEA=[['ora','التعبير و التواصل الشفوي'],['mah','القراءة'],['rea','المحفوظات'],['rmv','معدل القراءة و المحفوظات','c'],['pro','الإنتاج الكتابي'],['ort','الإملاء'],['pmv','معدل الإنتاج الكتابي و الإملاء','c']],CEM=[['num','الأعداد و الحساب'],['geo','الفضاء و الهندسة'],['mes','المقادير و القياس'],['dat','تنظيم معطيات']];
+function ceAvA(t,n){return mean([get(t,n,'ora'),ceVal(t,n,'rmv'),ceVal(t,n,'pmv')]);}
 function ceAvM(t,n){return mean(CEM.map(function(c){return get(t,n,c[0]);}));}
 function ceOpen(){cssOnce();var o=mfOverlay('ورقة التقويم المستمر'),b=o.querySelector('.vbody');b.style.direction='rtl';
- function paintCE(){var t=R.t,P=pups(),h='<div class="tr-bar">'+TERMS.map(function(x){return '<button class="tr-tb'+(t===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="tr-tb" id="ce_pr" style="margin-right:auto">🖨️ طباعة الورقة</button></div><div style="font-size:12px;line-height:1.8;margin:0 0 6px">اكتب نقطة القراءة ونقطة المحفوظات كلًّا في خانته، فيخرج معدلهما وحده، والمعدل النهائي يُحسب وحده، ثم اضغط «طباعة الورقة».</div>';
-  h+='<div class="tr-w"><table class="tr-t" dir="rtl"><thead><tr><th rowspan="2" class="tn">الرقم</th><th rowspan="2" class="tm">اللقب والاسم</th><th colspan="6" style="background:#BFE3DC">اللغة العربية</th><th colspan="5" style="background:#C9D6E6">الرياضيات</th></tr><tr>'+CEA.map(function(c){return '<th class="v" style="background:#BFE3DC"><span>'+c[1]+'</span></th>';}).join('')+'<th class="v"><span>المعدل النهائي</span></th>'+CEM.map(function(c){return '<th class="v" style="background:#C9D6E6"><span>'+c[1]+'</span></th>';}).join('')+'<th class="v"><span>المعدل النهائي</span></th></tr></thead><tbody>';
+ function paintCE(){var t=R.t,P=pups(),h='<div class="tr-bar">'+TERMS.map(function(x){return '<button class="tr-tb'+(t===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="tr-tb" id="ce_pr" style="margin-right:auto">🖨️ طباعة الورقة</button></div><div style="font-size:12px;line-height:1.8;margin:0 0 6px">اكتب نقطة القراءة ونقطة المحفوظات كلًّا في خانته، فيخرج معدلهما وحده، وكذلك الإنتاج الكتابي والإملاء، والمعدل النهائي يُحسب وحده، ثم اضغط «طباعة الورقة».</div>';
+  h+='<div class="tr-w"><table class="tr-t" dir="rtl"><thead><tr><th rowspan="2" class="tn">الرقم</th><th rowspan="2" class="tm">اللقب والاسم</th><th colspan="8" style="background:#BFE3DC">اللغة العربية</th><th colspan="5" style="background:#C9D6E6">الرياضيات</th></tr><tr>'+CEA.map(function(c){return '<th class="v" style="background:#BFE3DC"><span>'+c[1]+'</span></th>';}).join('')+'<th class="v"><span>المعدل النهائي</span></th>'+CEM.map(function(c){return '<th class="v" style="background:#C9D6E6"><span>'+c[1]+'</span></th>';}).join('')+'<th class="v"><span>المعدل النهائي</span></th></tr></thead><tbody>';
   P.forEach(function(n,i){h+='<tr data-n="'+E(n)+'"><td class="tn">'+('0'+(i+1)).slice(-2)+'</td><td class="tm">'+E(nm(n))+'</td>';
-   CEA.forEach(function(c){if(c[2]==='c'){h+='<td class="av" data-g="r">'+fmt(ceVal(t,n,'rmv'))+'</td>';return;}var v=get(t,n,c[0]);h+='<td class="in"><input inputmode="decimal" data-n="'+E(n)+'" data-k="'+c[0]+'" value="'+(v==null?'':fmt(v))+'"></td>';});h+='<td class="av" data-g="a">'+fmt(ceAvA(t,n))+'</td>';
+   CEA.forEach(function(c){if(c[2]==='c'){h+='<td class="av" data-g="'+(c[0]==='pmv'?'p':'r')+'">'+fmt(ceVal(t,n,c[0]))+'</td>';return;}var v=get(t,n,c[0]);h+='<td class="in"><input inputmode="decimal" data-n="'+E(n)+'" data-k="'+c[0]+'" value="'+(v==null?'':fmt(v))+'"></td>';});h+='<td class="av" data-g="a">'+fmt(ceAvA(t,n))+'</td>';
    CEM.forEach(function(c){var v=get(t,n,c[0]);h+='<td class="in"><input inputmode="decimal" data-n="'+E(n)+'" data-k="'+c[0]+'" value="'+(v==null?'':fmt(v))+'"></td>';});h+='<td class="av" data-g="m">'+fmt(ceAvM(t,n))+'</td></tr>';});
   b.innerHTML=h+'</tbody></table></div>';
   [].forEach.call(b.querySelectorAll('.tr-tb[data-t]'),function(x){x.onclick=function(){R.t=x.getAttribute('data-t');paintCE();};});
@@ -15423,7 +15423,7 @@ function ceOpen(){cssOnce();var o=mfOverlay('ورقة التقويم المست�
   [].forEach.call(b.querySelectorAll('input'),function(i){i.onfocus=function(){try{i.select();}catch(e){}};i.onchange=function(){var n=i.getAttribute('data-n'),k=i.getAttribute('data-k'),s=String(i.value).replace(',','.').replace(/[^\d.]/g,''),O=D();O[t]=O[t]||{};O[t][n]=O[t][n]||{};
    if(s===''||isNaN(+s)){delete O[t][n][k];i.value='';}else{var v=Math.max(0,Math.min(R.max,+s));O[t][n][k]=v;i.value=fmt(v);}save();
    (window.__OVS||[]).forEach(function(ov){var bb=ov&&ov.querySelector&&ov.querySelector('#tr_body');if(bb)paint(bb);});
-   var row=i.closest('tr');row.querySelector('td[data-g="r"]').textContent=fmt(ceVal(t,n,'rmv'));row.querySelector('td[data-g="a"]').textContent=fmt(ceAvA(t,n));row.querySelector('td[data-g="m"]').textContent=fmt(ceAvM(t,n));};});}
+   var row=i.closest('tr');row.querySelector('td[data-g="r"]').textContent=fmt(ceVal(t,n,'rmv'));row.querySelector('td[data-g="p"]').textContent=fmt(ceVal(t,n,'pmv'));row.querySelector('td[data-g="a"]').textContent=fmt(ceAvA(t,n));row.querySelector('td[data-g="m"]').textContent=fmt(ceAvM(t,n));};});}
  R.d=null;D();paintCE();}
 function printCE(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1],P=pups();
  function row(n,i){var r='<tr><td class="ce-n">'+('0'+(i+1)).slice(-2)+'</td><td class="ce-nm">'+(n==null?'':E(nm(n)))+'</td>';
@@ -15431,9 +15431,9 @@ function printCE(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1
   CEM.forEach(function(c,j){r+='<td'+(j<3?' class="ce-b"':'')+'>'+(n==null?'':fmt(get(t,n,c[0])))+'</td>';});r+='<td>'+(n==null?'':fmt(ceAvM(t,n)))+'</td>';return r+'</tr>';}
  var rows='';for(var i=0;i<40;i++)rows+=row(i<P.length?P[i]:null,i);
  var css='<style>@page cep{size:A4 portrait;margin:7mm}.cep{page:cep;direction:rtl;color:#000;font-family:Cairo,Arial,sans-serif}.cep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cep table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.2px solid #000}.cep td,.cep th{border:1px solid #000;padding:0;text-align:center;background:#fff}.cep tbody tr{height:5.2mm}.cep tbody td{height:5.2mm;line-height:1;overflow:hidden;font-size:9pt}.cep .ce-n{font-weight:800}.cep .ce-nm{text-align:right;padding:0 1.5mm;font-size:9pt;white-space:nowrap}.cep td.ce-b,.cep th.ce-b{background:#dcebf5}.cep .ce-t{height:18mm;font-size:17pt;line-height:1.25;color:#e0607e;font-weight:800}.cep .ce-g{color:#2e9e6a;font-size:16pt;font-weight:800}.cep .ce-m{color:#3a8fd0;font-size:16pt;font-weight:800}.cep .ce-v{height:34mm;vertical-align:middle;font-size:9pt;font-weight:800}.cep .ce-v span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;line-height:1.05;white-space:nowrap}.cep .ce-ar span{color:#2e9e6a}.cep .ce-long span{font-size:7.5pt}.cep .ce-ma span{color:#3a8fd0}.cep .ce-q{font-size:12pt;vertical-align:top;padding-top:1mm;font-weight:800}</style>';
- var cg='<colgroup><col style="width:6%"><col style="width:21%">'+new Array(12).join('<col style="width:6.8%">')+'</colgroup>';
+ var cg='<colgroup><col style="width:6%"><col style="width:21%">'+new Array(14).join('<col style="width:5.6%">')+'</colgroup>';
  function vh(c,cls){return '<th class="ce-v'+cls+'"><span>'+c+'</span></th>';}
- var th='<thead><tr><th colspan="2" class="ce-t">التقويم المستمر<br>'+E(tl)+'</th><th colspan="6" class="ce-g">اللغة العربية</th><th colspan="5" class="ce-m">الرياضيات</th></tr><tr><th class="ce-v"><span>الرقم</span></th><th class="ce-q">اللَّقب و الاسم</th>'+CEA.map(function(c){return vh(c[1],c[2]?' ce-long':' ce-ar');}).join('')+vh('المعدل النهائي','')+CEM.map(function(c,j){return vh(c[1],j<3?' ce-ma ce-b':' ce-ma');}).join('')+vh('المعدل النهائي','')+'</tr></thead>';
+ var th='<thead><tr><th colspan="2" class="ce-t">التقويم المستمر<br>'+E(tl)+'</th><th colspan="8" class="ce-g">اللغة العربية</th><th colspan="5" class="ce-m">الرياضيات</th></tr><tr><th class="ce-v"><span>الرقم</span></th><th class="ce-q">اللَّقب و الاسم</th>'+CEA.map(function(c){return vh(c[1],c[2]?' ce-long':' ce-ar');}).join('')+vh('المعدل النهائي','')+CEM.map(function(c,j){return vh(c[1],j<3?' ce-ma ce-b':' ce-ma');}).join('')+vh('المعدل النهائي','')+'</tr></thead>';
  var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';
  root.innerHTML=css+'<div class="cep"><table>'+cg+th+'<tbody>'+rows+'</tbody></table></div>';
  document.body.appendChild(root);document.body.classList.add('dnp');
