@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.185<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.186<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15360,7 +15360,7 @@ function dbOK(){try{return typeof fdb!=='undefined'&&fdb&&typeof CURRENT_USER_TY
 function pups(){var o={};try{o=(typeof realList==='function')?realList():(window.STUDENT_LIST||{});}catch(e){o=window.STUDENT_LIST||{};}return Object.keys(o).filter(function(n){return String(n)!=='22'&&String(n)!=='99';}).sort(function(a,b){return (+a)-(+b);});}
 function nm(n){return (window.STUDENT_NAMES&&window.STUDENT_NAMES[n])||('تلميذ '+n);}
 function D(){if(!R.d){R.d=lget('tr_d',{});R.max=lget('tr_max',10)||10;}return R.d;}
-var svT=0;function save(){R.u=Date.now();lset('tr_d',D());lset('tr_max',R.max);lset('tr_u',R.u);clearTimeout(svT);svT=setTimeout(function(){if(!dbOK())return;try{fdb.ref('tfile/tres').set({d:D(),max:R.max,u:R.u}).catch(function(){});}catch(e){}},600);}
+var svT=0;function save(){R.u=Date.now();lset('tr_d',D());lset('tr_max',R.max);lset('tr_u',R.u);if(window.__anRef)setTimeout(window.__anRef,150);clearTimeout(svT);svT=setTimeout(function(){if(!dbOK())return;try{fdb.ref('tfile/tres').set({d:D(),max:R.max,u:R.u}).catch(function(){});}catch(e){}},600);}
 function get(t,n,k){var v=((D()[t]||{})[n]||{})[k];return (v===undefined||v===''||v===null)?null:+v;}
 function mean(a){a=a.filter(function(x){return x!=null;});return a.length?a.reduce(function(s,x){return s+x;},0)/a.length:null;}
 /* 151.185 — القسمة ثابتة: (قراءة+محفوظات)÷2 و(إملاء+خط+تعبير كتابي)÷3؛ الخانة الفارغة تُحسب صفرًا، وإن خلت كلها فالمعدل فارغ */
@@ -15546,6 +15546,8 @@ function anOpen(){cssOnce();AN.abs=null;AN.off=0;var o=mfOverlay('تحليل ن�
  function pn(){var t=R.t;b.innerHTML='<div class="an"><div class="tr-bar">'+TERMS.map(function(x){return '<button class="tr-tb'+(t===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="tr-tb" id="an_pr" style="margin-right:auto">🖨️ طباعة التحليل</button><button class="tr-tb" id="an_go">🏛️ نموذج الإدارة</button><button class="tr-tb" id="an_go2">📑 تقرير الإنجاز</button></div>'+anHtml(t,0)+'</div>';
   [].forEach.call(b.querySelectorAll('.tr-tb[data-t]'),function(x){x.onclick=function(){R.t=x.getAttribute('data-t');pn();};});
   b.querySelector('#an_pr').onclick=function(){anPrint(R.t);};b.querySelector('#an_go').onclick=function(){var e=b.querySelector('#an_adm');if(e)e.scrollIntoView();};b.querySelector('#an_go2').onclick=function(){var e=b.querySelector('#an_rpt');if(e)e.scrollIntoView();};anBind(b);if(AN.abs)anFillAbs(b);}
+ /* 151.186 — التحليل والشهادات يتجدّدان وحدهما عند تغيّر أي نقطة (إلا أثناء الكتابة داخل التحليل نفسه) */
+ window.__anRef=function(){if(!b.isConnected){window.__anRef=null;return;}var ae=document.activeElement;if(ae&&b.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;var st=b.scrollTop,pp=b.parentNode,sp=pp?pp.scrollTop:0;R.d=null;D();pn();b.scrollTop=st;if(pp)pp.scrollTop=sp;};
  pn();anLoadAbs(function(){anFillAbs(b);});}
 function anPrint(t){var tl=TERMS.filter(function(x){return x[0]===t;})[0][1];var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';
  root.innerHTML='<div class="trp anp"><div class="trh"><div>المستوى: السنة الثالثة ابتدائي<br>الأستاذ(ة): سعيد</div><div class="trb">تحليل نتائج الفصل<small>'+E(tl)+' (2026-2027)</small></div><div>للأستاذ وحده</div></div>'+anHtml(t,1)+'</div>';
