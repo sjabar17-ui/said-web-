@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.189<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.190<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15401,13 +15401,18 @@ function cssOnce(){if($('tr_css'))return;var s=document.createElement('style');s
 function refresh(n){var tb=document.querySelector('.tr-t');if(!tb)return;var t=R.t,P=pups();
  var row=tb.querySelector('tr[data-n="'+n+'"]');if(row)ALL.forEach(function(c){if(!isC(c))return;var td=row.querySelector('td.av[data-k="'+c.k+'"]');if(td)td.textContent=fmt(val(t,n,c));});
  ALL.forEach(function(c){var td=tb.querySelector('td.cav[data-k="'+c.k+'"]');if(td)td.textContent=fmt(classAvg(t,P,c));});refreshX(tb);}
+/* 151.190 — تصدير نقاط الفصل (من 10) ليُنقل إلى وثيقة «حجز النقاط» الرسمية؛ الملف يُحفظ في هاتفك فقط */
+function trExport(){var t=R.t,tl=TERMS.filter(function(x){return x[0]===t;})[0][1],P=pups(),rows=[];
+ function q(v){v=n10(v);return v==null?null:Math.round(v*100)/100;}
+ P.forEach(function(n){rows.push({n:n,name:nm(n),note:noteOf(t,n)||apprAuto(gavg(t,n)),m:{ora:q(get(t,n,'ora')),rmv:q(rm(t,n)),pmv:q(pm(t,n)),aex:q(get(t,n,'aex')),num:q(get(t,n,'num')),mes:q(get(t,n,'mes')),dat:q(get(t,n,'dat')),geo:q(get(t,n,'geo')),mex:q(get(t,n,'mex')),isl:q(get(t,n,'isl')),sci:q(get(t,n,'sci')),his:q(get(t,n,'his')),art:q(get(t,n,'art')),mus:q(get(t,n,'mus'))}});});
+ var txt=JSON.stringify({v:1,term:t,label:tl,scale:10,rows:rows},null,1),b=new Blob([txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نقاط-'+tl.replace(/\s+/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);}
 function paint(bb){var b=bb||$('tr_body');if(!b)return;var t=R.t;D();
- var h='<div class="tr-bar">'+TERMS.map(function(x){return '<button class="tr-tb'+(t===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="tr-tb" id="tr_pr" style="margin-right:auto">🖨️ طباعة</button><button class="tr-tb" id="tr_ce">📝 ورقة التقويم المستمر</button><button class="tr-tb" id="tr_an">📊 تحليل الفصل</button></div>';
+ var h='<div class="tr-bar">'+TERMS.map(function(x){return '<button class="tr-tb'+(t===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<button class="tr-tb" id="tr_pr" style="margin-right:auto">🖨️ طباعة</button><button class="tr-tb" id="tr_ce">📝 ورقة التقويم المستمر</button><button class="tr-tb" id="tr_an">📊 تحليل الفصل</button><button class="tr-tb" id="tr_ex">📤 تصدير النقاط للوثيقة الرسمية</button></div>';
  h+='<div class="tr-bar" style="font-size:13px;color:inherit">النقطة من: <select id="tr_mx" style="font:700 13px Cairo,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #94A3B8"><option value="10"'+(R.max===10?' selected':'')+'>10</option><option value="20"'+(R.max===20?' selected':'')+'>20</option></select><span style="font-size:11.5px;color:#64748B">اكتب النقطة في الخانة مباشرة. «معدل المادة» = متوسط (معدل الأنشطة، الاختبار) ويُحسب تلقائيًا.</span></div>';
  h+='<div class="tr-w">'+tbl(t,0)+'</div>';
  b.innerHTML=h;
  [].forEach.call(b.querySelectorAll('.tr-tb[data-t]'),function(x){x.onclick=function(){R.t=x.getAttribute('data-t');paint();};});
- b.querySelector('#tr_pr').onclick=print;b.querySelector('#tr_ce').onclick=ceOpen;b.querySelector('#tr_an').onclick=anOpen;
+ b.querySelector('#tr_pr').onclick=print;b.querySelector('#tr_ce').onclick=ceOpen;b.querySelector('#tr_an').onclick=anOpen;b.querySelector('#tr_ex').onclick=trExport;
  b.querySelector('#tr_mx').onchange=function(){R.max=+this.value;save();paint();};
  [].forEach.call(b.querySelectorAll('.tr-t input[data-k]'),function(i){i.onchange=function(){var n=i.getAttribute('data-n'),k=i.getAttribute('data-k'),s=String(i.value).replace(',','.').replace(/[^\d.]/g,''),O=D();O[t]=O[t]||{};O[t][n]=O[t][n]||{};
   if(s===''||isNaN(+s)){delete O[t][n][k];i.value='';}else{var v=Math.max(0,Math.min(R.max,+s));O[t][n][k]=v;i.value=fmt(v);}save();refresh(n);};
