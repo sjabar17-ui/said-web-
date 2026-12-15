@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.191<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.192<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15488,7 +15488,7 @@ function anLv(){var a=7,b=5;try{var o=JSON.parse(localStorage.getItem('an_lv')||
 function anLvTxt(v,L){return v>=L.hi?['متمكن','an-up']:v>=L.lo?['في طور التمكن','']:['متعثر','an-dn'];}
 function pfHtml(t,n,P){var sb=anSubs(),g=n10(g2(gavg(t,n))),gs=P.map(function(m){return n10(g2(gavg(t,m)));}),cl=mean(gs),rows=[],ok=[],L=anLv();
  sb.forEach(function(s){var v=n10(s[1](t,n));if(v==null)return;var c=cm(P,s[1],t);ok.push({l:s[0],v:v});rows.push('<tr><td class="an-nm">'+E(s[0])+'</td><td>'+fmt(r2(v))+'</td><td>'+(c==null?'—':fmt(r2(c)))+'</td><td class="'+anLvTxt(v,L)[1]+'">'+anLvTxt(v,L)[0]+'</td><td class="'+(c!=null&&v-c>=0.3?'an-up':c!=null&&v-c<=-0.3?'an-dn':'')+'">'+(c==null?'':(v-c>=0.3?'▲ فوق معدل القسم':v-c<=-0.3?'▼ دون معدل القسم':'قريب من معدل القسم'))+'</td></tr>');});
- var h='<div class="an-cards"><div><b>'+(g==null?'—':fmt(g))+'</b><span>معدله العام (من 10)</span></div><div><b>'+(cl==null?'—':fmt(r2(cl)))+'</b><span>معدل القسم العام</span></div></div>';
+ var h='<div class="an-cards"><div><b>'+(g==null?'—':fmt(g))+'</b><span>معدله العام (من 10)<br><small>مواد الأستاذ سعيد، دون التربية البدنية</small></span></div><div><b>'+(cl==null?'—':fmt(r2(cl)))+'</b><span>معدل القسم العام<br><small>بالطريقة نفسها</small></span></div></div>';
  if(!rows.length)return h+'<div class="an-p">لا نقاط له بعد في هذا الفصل.</div>';
  h+='<div class="an-tw"><table class="an-t"><thead><tr><th>المادة</th><th>نقطته</th><th>معدل القسم</th><th>المستوى</th><th>مقارنة بالقسم</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
  h+='<div class="an-p" style="font-size:12px">المستوى: <b>متمكن</b> من '+fmt(L.hi)+' فأكثر • <b>في طور التمكن</b> من '+fmt(L.lo)+' إلى أقل من '+fmt(L.hi)+' • <b>متعثر</b> أقل من '+fmt(L.lo)+'. «مقارنة بالقسم» تعتبر الفارق أقل من 0.3 نقطة قريبًا من المعدل.</div>';
