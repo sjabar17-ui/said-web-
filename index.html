@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.196<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.197<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -17493,7 +17493,8 @@ R.make({id:'ar26',title:'عندما، بعدما، لمّا (ص 26)',ic:'⏳',he
 <script id="v15214a">
 // 151.159 — شهادات التفوق: أيقونة في حساب الأستاذ (4 مواد + التفوق العام في الفصل الأول)، معاينة وطباعة A4 أفقي أو تنزيل الصورة
 (function(){try{
- var C=[['math','الرياضيات','#1F63C6'],['arabic','اللغة العربية','#6D3FA8'],['science','التربية العلمية والتكنولوجية','#0B8A86'],['history','التاريخ','#C25A12'],['semester','التفوق العام في الفصل الأول','#B8860B']];
+ var C=[['math','الرياضيات','#1F63C6'],['arabic','اللغة العربية','#6D3FA8'],['science','التربية العلمية والتكنولوجية','#0B8A86'],['history','التاريخ','#C25A12'],['semester','التفوق العام في الفصل الأول','#B8860B'],['participation','المشاركة','#7B1FA2'],['perseverance','المثابرة','#B71C1C'],['manners','الخلق الحسن','#C2185B'],['reading','القراءة','#7A2E12'],['discipline','الانضباط','#1E3A8A']];
+ var KT={participation:'شهادة مشاركة',perseverance:'شهادة مثابرة',manners:'شهادة خلق حسن',reading:'شهادة قراءة',discipline:'شهادة انضباط'};
  function src(k){return 'assets/certs/cert-'+k+'.webp?v=147';}
  var st=document.createElement('style');st.id='ctfCss';
  st.textContent='#ctfBox{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.88);overflow:auto;padding:14px;direction:rtl}'+
@@ -17524,7 +17525,7 @@ function pad2(n){return n<10?'0'+n:''+n;}
  function view(k){
   var c=C.filter(function(x){return x[0]===k;})[0];if(!c)return;
   var b=document.getElementById('ctfBox');
-  b.innerHTML='<div class="ctfh"><span>🏅 '+(k==='semester'?'شهادة '+c[1]:'شهادة تفوق — '+c[1])+'</span><button class="ibtn ghost sm" id="ctfBk">→ رجوع</button></div>'+
+  b.innerHTML='<div class="ctfh"><span>🏅 '+(KT[k]||(k==='semester'?'شهادة '+c[1]:'شهادة تفوق — '+c[1]))+'</span><button class="ibtn ghost sm" id="ctfBk">→ رجوع</button></div>'+
   '<div class="ctfv">'+dwrap(k)+'<div class="ctfd"><label><input type="checkbox" id="ctfDon" '+(don()?'checked':'')+'> اكتب التاريخ تلقائيًا</label><input type="date" id="ctfD" value="'+todayISO()+'"></div><div class="ctfb"><button id="ctfS">📤 أرسل إلى التلاميذ</button><button id="ctfP">🖨 اطبع (A4 أفقي)</button><a href="'+src(k)+'" download="شهادة-تفوق-'+k+'.webp">⬇️ نزّل الصورة</a></div>'+
   '<div class="ctfn">اطبع على ورق A4 بوضع «أفقي» وبدون هوامش (Margins: None) واختر «ملاءمة الصفحة». يكتب الأستاذ اسم التلميذ على السطر المنقّط ويوقّع هو والمدير. التاريخ يُكتب تلقائيًا (يمكنك تغييره أو إلغاؤه لتكتبه بخط اليد).</div></div>';
   document.getElementById('ctfDon').onchange=upd;document.getElementById('ctfD').onchange=upd;
@@ -17539,7 +17540,7 @@ function pad2(n){return n<10?'0'+n:''+n;}
  function list(){
   var b=document.getElementById('ctfBox');
   b.innerHTML='<div class="ctfh"><span>🏅 شهادات التفوق</span><button class="ibtn ghost sm" id="ctfX">→ رجوع</button></div><div class="ctfg">'+
-  C.map(function(c){return '<div class="ctfc" data-k="'+c[0]+'" style="border-color:'+c[2]+'"><img loading="lazy" src="'+src(c[0])+'" alt=""><b>'+(c[0]==='semester'?'التفوق العام — الفصل الأول':'تفوق في '+c[1])+'</b></div>';}).join('')+'</div>'+
+  C.map(function(c){return '<div class="ctfc" data-k="'+c[0]+'" style="border-color:'+c[2]+'"><img loading="lazy" src="'+src(c[0])+'" alt=""><b>'+(KT[c[0]]||(c[0]==='semester'?'التفوق العام — الفصل الأول':'تفوق في '+c[1]))+'</b></div>';}).join('')+'</div>'+
   '<div class="ctfn">اضغط على شهادة لمعاينتها وطباعتها. لا يظهر معدل التلميذ فيها؛ يكتب الأستاذ الاسم والتاريخ بخط اليد.</div>';
   document.getElementById('ctfX').onclick=close;
   [].forEach.call(b.querySelectorAll('.ctfc'),function(e){e.onclick=function(){view(e.getAttribute('data-k'));};});
@@ -17632,11 +17633,12 @@ addTile();
 // 151.159 — «شهاداتي»: يرسل الأستاذ شهادة التفوق لتلاميذ محدَّدين، فتظهر أيقونة «🏅 شهاداتي» عندهم وعند أوليائهم فقط
 (function(){try{
  var NAMES={math:'الرياضيات',arabic:'اللغة العربية',science:'التربية العلمية والتكنولوجية',history:'التاريخ',semester:'التفوق العام في الفصل الأول'};
- var ORDER=['semester','arabic','math','science','history'];
+ var KT2={participation:'شهادة مشاركة',perseverance:'شهادة مثابرة',manners:'شهادة خلق حسن',reading:'شهادة قراءة',discipline:'شهادة انضباط'};
+ var ORDER=['semester','arabic','math','science','history','participation','perseverance','manners','reading','discipline'];
  function $(i){return document.getElementById(i);}
  function E(t){return (typeof esc==='function')?esc(t):String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function src(k){return 'assets/certs/cert-'+k+'.webp?v=147';}
- function title(k){return k==='semester'?'شهادة '+NAMES[k]:'شهادة تفوق — '+NAMES[k];}
+ function title(k){return KT2[k]||(k==='semester'?'شهادة '+NAMES[k]:'شهادة تفوق — '+NAMES[k]);}
  var st=document.createElement('style');st.id='ctf2Css';
  st.textContent='#ctfSnd,#ctfMy{position:fixed;inset:0;z-index:99995;background:rgba(15,23,42,.92);overflow:auto;padding:14px;direction:rtl;color:#fff}'+
  '.ctf2h{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;margin-bottom:10px;gap:8px}'+
@@ -17721,7 +17723,7 @@ addTile();
    }
    var old=$('ctfNew');if(old)old.remove();
    if(fresh.length){var n=document.createElement('div');n.id='ctfNew';n.className='ctfNew';
-    n.innerHTML=(r.t==='parent'?'🎉 كرّم الأستاذ ابنك بشهادة تفوق!':'🎉 حصلتَ على شهادة تفوق!')+'<button type="button" onclick="ctfMine()">🏅 شاهد '+(r.t==='parent'?'الشهادة':'شهادتك')+'</button>';
+    n.innerHTML=(r.t==='parent'?'🎉 كرّم الأستاذ ابنك بشهادة جديدة!':'🎉 حصلتَ على شهادة جديدة!')+'<button type="button" onclick="ctfMine()">🏅 شاهد '+(r.t==='parent'?'الشهادة':'شهادتك')+'</button>';
     grid.parentNode.insertBefore(n,grid);}
   }catch(e){try{console.error('ctf2 inject',e);}catch(x){}}
  }
