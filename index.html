@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.195<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.196<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -17653,11 +17653,12 @@ addTile();
 
  /* ---------- رسم الشهادة مع اسم التلميذ على السطر المنقَّط ---------- */
  var cache={};
- function draw(k,name){return new Promise(function(res,rej){
-  var key=k+'|'+name;if(cache[key])return res(cache[key]);
+ function draw(k,name,t){return new Promise(function(res,rej){
+  var key=k+'|'+name+'|'+(t||'');if(cache[key])return res(cache[key]);
   var im=new Image();im.onload=function(){try{
    var c=document.createElement('canvas');c.width=2000;c.height=1414;var x=c.getContext('2d');x.drawImage(im,0,0,2000,1414);
    if(name){x.direction='rtl';x.textAlign='center';x.fillStyle='#14532D';x.font='800 54px Cairo,Tajawal,"Segoe UI",Tahoma,Arial,sans-serif';x.fillText(name,1000,806,1100);}
+   if(t){try{var dd=new Date(+t),ds=dd.getFullYear()+' / '+(dd.getMonth()+1<10?'0':'')+(dd.getMonth()+1)+' / '+(dd.getDate()<10?'0':'')+dd.getDate();x.fillStyle='#FCF7EB';x.fillRect(812,1190,236,84);x.direction='ltr';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#0F5132';x.font='800 37px Cairo,Tajawal,"Segoe UI",Tahoma,Arial,sans-serif';x.fillText(ds,930,1232,212);x.textBaseline='alphabetic';}catch(e){}}
    c.toBlob(function(b){var u=URL.createObjectURL(b);cache[key]={url:u,blob:b};res(cache[key]);},'image/png');
   }catch(e){rej(e);}};im.onerror=rej;im.src=src(k);});}
 
@@ -17699,7 +17700,7 @@ addTile();
    if(!ks.length){$('ctfMl').innerHTML='<div class="ctfNew">لا توجد شهادات بعد 🌱</div>';return;}
    $('ctfMl').innerHTML=ks.map(function(k){return '<div class="cw" data-k="'+k+'"><b>'+E(title(k))+'</b><div class="im">⏳</div></div>';}).join('');
    ks.forEach(function(k){setSeen(r.n,k);
-    draw(k,d[k].nm||'').then(function(x){var w=$('ctfMl').querySelector('.cw[data-k="'+k+'"]');if(!w)return;
+    draw(k,d[k].nm||'',d[k].t).then(function(x){var w=$('ctfMl').querySelector('.cw[data-k="'+k+'"]');if(!w)return;
      w.querySelector('.im').outerHTML='<img alt="'+E(title(k))+'" src="'+x.url+'"><div class="rowb"><a class="ctf2b" href="'+x.url+'" download="شهادة-'+k+'.png">⬇️ احفظ الصورة</a><button class="ctf2b g" data-s="'+k+'">↗ شارك</button></div>';
      var sb=w.querySelector('button[data-s]');sb.onclick=function(){try{var f=new File([x.blob],'شهادة-'+k+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:title(k)});else w.querySelector('a').click();}catch(e){w.querySelector('a').click();}};
     }).catch(function(){var w=$('ctfMl').querySelector('.cw[data-k="'+k+'"] .im');if(w)w.textContent='⚠️ تعذّر عرض الشهادة';});});
