@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.193<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.195<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -5007,17 +5007,22 @@ function lpkHas(x){var a=[];if(x.ctx)a.push('نص الدرس');if(x.note)a.push(
 function lpkAutoMatch(){var pairs=[];LPK.rows.forEach(function(r){r.mode='new';r.shell='';r.score=0;if(r.er.length)return;var t=String(r.L.title||'').trim(),tn=aNorm(t);lpkShells(r.L.subject).forEach(function(s){var sc=((aNorm(s.x.title||'')===tn)||(window.__tkey&&__tkey(s.x.title||'')===__tkey(t)))?1:sim(t,s.x.title||'');if(sc>=0.6)pairs.push({r:r,s:s,sc:sc,dd:(r.L.date&&s.x.date===r.L.date)?0:1});});});
  pairs.sort(function(a,b){return b.sc-a.sc||a.dd-b.dd||String(a.s.x.date||'').localeCompare(String(b.s.x.date||''));});var tr={},tk={};pairs.forEach(function(p){if(tr[p.r.i]||tk[p.s.id])return;tr[p.r.i]=1;tk[p.s.id]=1;p.r.mode='fill';p.r.shell=p.s.id;p.r.score=p.sc;});}
 window.lpkOpen=function(){var ov=mfOverlay('📥 استيراد دروس'),b=ov.querySelector('.vbody');b.style.direction='rtl';
- b.innerHTML='<div class="card"><p style="margin:0 0 8px;line-height:1.9;font-size:13px">اختر ملف <b>lesson-pack-….json</b> الذي صدّره تطبيق التحضير. يُملأ كل درس في <b>درس الكراس المقابل</b> (يُطابَق بالعنوان)، فيبقى عنوانه وتاريخه وهدفه من كراسك. ويُخفى الدرس عن التلاميذ حتى تراجعه وتضغط «إظهار». وما لا مقابل له يُنشأ درسًا جديدًا مخفيًا.</p><input type="file" id="lpk_f" accept=".json,application/json" style="display:none" onchange="lpkPick(this)"><button class="ibtn up" style="width:100%" onclick="document.getElementById(\'lpk_f\').click()">📂 اختر الملف</button><div id="lpk_s" style="font-size:13px;margin-top:8px;line-height:1.8"></div></div><div id="lpk_box"></div>';};
+ b.innerHTML='<div class="card"><p style="margin:0 0 8px;line-height:1.9;font-size:13px">اختر ملف <b>lesson-pack-….json</b> الذي صدّره تطبيق التحضير. يُملأ كل درس في <b>درس الكراس المقابل</b> (يُطابَق بالعنوان)، فيبقى عنوانه وتاريخه وهدفه من كراسك. ويُخفى الدرس عن التلاميذ حتى تراجعه وتضغط «إظهار». وما لا مقابل له يُنشأ درسًا جديدًا مخفيًا.</p><input type="file" id="lpk_f" accept=".json,application/json" style="display:none" onchange="lpkPick(this)"><button class="ibtn up" style="width:100%" onclick="document.getElementById(\'lpk_f\').click()">📂 اختر الملف</button><div id="lpk_s" style="font-size:13px;margin-top:8px;line-height:1.8"></div></div><div id="lpk_bi"></div><div id="lpk_box"></div>';lpkBuiltin();};
 window.lpkPick=function(inp){var f=inp.files&&inp.files[0],st=document.getElementById('lpk_s');if(!f)return;if(f.size>45*1048576){st.textContent='⚠️ الملف أكبر من 45 ميغابايت.';return;}st.textContent='⏳ جارٍ قراءة الملف...';
  var r=new FileReader();r.onerror=function(){st.textContent='⚠️ تعذّرت قراءة الملف.';};
  r.onload=function(){var p;try{p=JSON.parse(String(r.result).replace(/^\uFEFF/,''));}catch(e){st.textContent='⚠️ الملف ليس JSON صالحًا. لم يُغيَّر شيء.';return;}
+  lpkFromObj(p,f.name);};
+ r.readAsText(f);};
+window.lpkFromObj=function(p,name){var st=document.getElementById('lpk_s');
   if(!p||p.format!=='said-lesson-pack'||p.version!==1){st.textContent='⚠️ هذا ليس ملف «حزمة دروس» (format أو version غير مطابق). لم يُغيَّر شيء.';return;}
   if(!Array.isArray(p.lessons)||p.lessons.length<1||p.lessons.length>30){st.textContent='⚠️ عدد الدروس يجب أن يكون من 1 إلى 30.';return;}
-  LPK.src=f.name;st.textContent='⏳ أطابق دروس كراسك...';
+  LPK.src=name;st.textContent='⏳ أطابق دروس كراسك...';
   fdb.ref('tlib').once('value').then(function(sn){LPK.tl=JSON.parse(JSON.stringify(sn.val()||{}));},function(){LPK.tl={};}).then(function(){
    LPK.rows=p.lessons.map(function(L,i){var c=lpkCheck(L),d=(L&&okDay(L.date))?L.date:nextDay();return {i:i,L:L,er:c.er,wr:c.wr,act:c.act,moved:c.moved,date:d,sug:!(L&&okDay(L.date)),mode:'new',shell:'',score:0};});
    lpkAutoMatch();lpkRender();});};
- r.readAsText(f);};
+window.lpkBuiltin=function(){var el=document.getElementById('lpk_bi');if(!el)return;fetch('assets/packs/index.json?v='+Date.now()).then(function(r){return r.json();}).then(function(a){LPK.bi=Array.isArray(a)?a:[];if(!LPK.bi.length){el.innerHTML='';return;}el.innerHTML='<div class="card"><h3 style="margin:0 0 6px">📦 حزم جاهزة داخل التطبيق</h3><p style="margin:0 0 8px;font-size:12px;line-height:1.8;color:var(--sub)">لا حاجة لاختيار ملف: اضغط «تحميل» فتظهر الدروس للمراجعة قبل الاستيراد (كمسوّدات مخفية).</p>'+LPK.bi.map(function(it,i){return '<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><div style="flex:1;font-size:13px;line-height:1.7"><b>'+E(it.title||it.file)+'</b><br><span style="color:var(--sub);font-size:12px">'+E(it.note||'')+'</span></div><button class="ibtn up" style="width:auto;padding:8px 14px" onclick="lpkBuiltinLoad('+i+')">تحميل</button></div>';}).join('')+'</div>';}).catch(function(){el.innerHTML='';});};
+window.lpkBuiltinLoad=function(i){var it=(LPK.bi||[])[i],st=document.getElementById('lpk_s');if(!it||!st)return;st.textContent='⏳ أحمّل «'+(it.title||it.file)+'»...';fetch('assets/packs/'+encodeURIComponent(it.file)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(p){lpkFromObj(p,it.file);}).catch(function(){st.textContent='⚠️ تعذّر تحميل الحزمة. تأكد من الاتصال وأعد المحاولة. لم يُغيَّر شيء.';});};
+
 function lpkRender(){var st=document.getElementById('lpk_s'),box=document.getElementById('lpk_box');if(!box)return;
  var ok=LPK.rows.filter(function(r){return !r.er.length;}).length,nm_=LPK.rows.filter(function(r){return !r.er.length&&r.mode==='fill';}).length;
  st.innerHTML='📄 '+E(LPK.src)+' — <b>'+LPK.rows.length+'</b> درس: <span style="color:#16A34A">'+ok+' سليم</span>'+(LPK.rows.length-ok?' · <span style="color:#DC2626">'+(LPK.rows.length-ok)+' فيه خطأ (لن يُستورد)</span>':'')+(ok?' · 🔗 <b>'+nm_+'</b> وُجد له مقابل في كراسك':'');
