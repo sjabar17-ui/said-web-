@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.197<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.198<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -15528,6 +15528,7 @@ function anHtml(t,pr){var P0=pups(),P=P0.filter(function(n){return gavg(t,n)!=nu
  var pa=anParts();
  h+='<div class="an-sec"><h4>3) داخل اللغة العربية: أين يرتفع المستوى وأين ينخفض</h4>'+anBars(pa.ar.map(function(x){return {l:x[0],v:cm(P,x[1],t)};}))+'</div>';
  h+='<div class="an-sec"><h4>4) داخل الرياضيات</h4>'+anBars(pa.ma.map(function(x){return {l:x[0],v:cm(P,x[1],t)};}))+'</div>';
+ h+='<div class="an-sec"><h4>4-أ) الاختبار والتقويم المستمر: التلاميذ دون 5</h4>'+admSplitHtml(t)+'<div class="an-p">«من» = عدد التلاميذ الذين لهم نقطة. اختلاف الرقمين يبيّن هل الضعف في الاختبار أم في المتابعة اليومية.</div></div>';
  h+='<div class="an-sec"><h4>5) توزيع التلاميذ في كل مادة (عدد التلاميذ)</h4>'+anDist(t,P,pr)+'</div>';
  h+='<div class="an-sec"><h4>5-أ) نقاط صفرية أو خانات فارغة (للتأكد قبل الطباعة والاجتماع)</h4>'+anZero(t,P0)+'</div>';
  var sb=subs;h+='<div class="an-sec"><h4>6) تلاميذ تحت المعدل (أقل من 5 من 10) — '+low.length+'</h4><div class="an-p">المؤشرات تدلّ على احتمال ولا تثبت سببًا. اكتب التفسير والإجراء بنفسك.</div>';
@@ -15556,12 +15557,18 @@ function anHtml(t,pr){var P0=pups(),P=P0.filter(function(n){return gavg(t,n)!=nu
  return h;}
 function admNums(t){var P0=pups(),T=P0.length;function c(f){var k=0;P0.forEach(function(n){var v=f(n);if(v!=null&&n10(r2(v))>=AN_TH)k++;});return k;}function pc(k){return T?Math.round(k*1000/T)/10:0;}
  var g=c(function(n){return gavg(t,n);}),ar=c(function(n){return avg(t,n,0);}),ma=c(function(n){return avg(t,n,1);});return {T:T,g:g,gp:pc(g),ar:ar,arp:pc(ar),ma:ma,map:pc(ma)};}
+/* 151.198 — الاختبار مقابل التقويم المستمر: عدد التلاميذ دون 5/10 في كل منهما وفي المعدل الفصلي */
+function admSplitRows(t){var P0=pups();function cnt(f){var m=0,k=0;P0.forEach(function(n){var v=f(n);if(v==null)return;m++;if(n10(r2(v))<AN_TH)k++;});return {k:k,m:m};}
+ function dmOf(gi,n){return mean(G[gi].dm.map(function(q){return q==='rmv'?rm(t,n):q==='pmv'?pm(t,n):get(t,n,q);}));}
+ return [['الرياضيات',cnt(function(n){return get(t,n,'mex');}),cnt(function(n){return dmOf(1,n);}),cnt(function(n){return avg(t,n,1);})],['اللغة العربية',cnt(function(n){return get(t,n,'aex');}),cnt(function(n){return dmOf(0,n);}),cnt(function(n){return avg(t,n,0);})]];}
+function admSplitHtml(t){function c(o){return o.m?'<b>'+o.k+'</b> من '+o.m:'—';}
+ return '<table class="ad-tb" style="margin-top:8px"><tr><th colspan="4" class="ad-s">عدد التلاميذ دون 5/10 حسب نوع التقويم</th></tr><tr><th class="ad-s2">المادة</th><th class="ad-s2">الاختبار</th><th class="ad-s2">التقويم المستمر</th><th class="ad-s2">المعدل الفصلي</th></tr>'+admSplitRows(t).map(function(r){return '<tr><td>'+r[0]+'</td><td>'+c(r[1])+'</td><td>'+c(r[2])+'</td><td>'+c(r[3])+'</td></tr>';}).join('')+'</table>';}
 function admAct(t){var o=(D()._adm||{})[t];return o&&typeof o.act==='string'?o.act:'';}
 function admForm(t){var tl=TERMS.filter(function(x){return x[0]===t;})[0][1],N=admNums(t),a=admAct(t);
  return '<div class="admp"><div class="ad-c">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التربية الوطنية</div><div class="ad-h"><div>مديرية التربية لولاية: ......................<br>مقاطعة: ......................<br>مدرسة: ......................</div><div>الموسم الدراسي: <b>2026-2027</b><br>الأستاذ(ة): سعيد</div></div><div class="ad-t">تحليل نتائج '+E(tl)+' لقسم السنة الثالثة ابتدائي</div>'
  +'<table class="ad-tb"><tr><td colspan="7" class="ad-y">السنة الثالثة ابتدائي</td></tr><tr><th rowspan="2" class="ad-g">عدد التلاميذ</th><th colspan="2" class="ad-s">عدد التلاميذ الحاصلين على معدل 5/10 فما فوق</th><th colspan="4" class="ad-s">عدد التلاميذ الحاصلين على معدل فصلي 5/10 فما فوق حسب المواد الأساسية</th></tr>'
  +'<tr><th class="ad-s2">العدد</th><th class="ad-p">النسبة %</th><th class="ad-m">الرياضيات</th><th class="ad-p">النسبة %</th><th class="ad-a">اللغة العربية</th><th class="ad-p">النسبة %</th></tr>'
- +'<tr><td>'+N.T+'</td><td>'+N.g+'</td><td>'+N.gp+'</td><td>'+N.ma+'</td><td>'+N.map+'</td><td>'+N.ar+'</td><td>'+N.arp+'</td></tr></table>'
+ +'<tr><td>'+N.T+'</td><td>'+N.g+'</td><td>'+N.gp+'</td><td>'+N.ma+'</td><td>'+N.map+'</td><td>'+N.ar+'</td><td>'+N.arp+'</td></tr></table>'+admSplitHtml(t)
  +'<div class="ad-r">الإجراءات التي ينبغي القيام بها لتحسين المردود :</div><div class="ad-x">'+(a?E(a):'<i></i><i></i><i></i>')+'</div>'
  +'<div class="ad-d">حرر بـ ................ يوم : ................</div><div class="ad-f"><div>توقيع الأستاذ(ة):</div><div>مدير(ة) المدرسة</div></div></div>';}
 function admPrint(t){var old=$('dnPrintRoot');if(old)old.remove();var root=document.createElement('div');root.id='dnPrintRoot';root.innerHTML=admForm(t);document.body.appendChild(root);document.body.classList.add('dnp');
