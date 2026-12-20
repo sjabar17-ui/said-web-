@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>التَّجْمِيعُ بِالْعَشَرَاتِ وَالْمِئَاتِ</title><link rel="stylesheet" href="lib.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.col{border:3px solid #cbd5e1;border-radius:14px;padding:4px;min-height:190px;background:#fff;text-align:center}
+.col h3{margin:0 0 4px;font-size:15px;color:#fff;border-radius:9px;padding:0 4px}
+.col .n{font-size:26px;font-weight:700;line-height:1.2}
+.bl{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:flex-start;min-height:100px}
+.u{width:12px;height:12px;background:#f59e0b;border:1px solid #b45309;border-radius:2px}
+.t{width:12px;height:60px;background:repeating-linear-gradient(#22c55e 0 5px,#15803d 5px 6px);border:1px solid #166534;border-radius:2px}
+.h{width:60px;height:60px;background:linear-gradient(90deg,#1e40af 1px,transparent 1px) 0 0/6px 6px,linear-gradient(#1e40af 1px,transparent 1px) 0 0/6px 6px,#60a5fa;border:1px solid #1e3a8a;border-radius:2px}
+.num{font-size:42px;font-weight:700;text-align:center;direction:ltr;color:#0f172a;letter-spacing:4px}
+.hint{background:#fef9c3;border:2px solid #eab308;border-radius:12px;padding:4px 10px;text-align:center;font-weight:700;margin:6px 0}
+button.b:disabled{opacity:.4}
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"التَّجْمِيعُ بِالْعَشَرَاتِ وَالْمِئَاتِ",sub:"أَصْنَعُ الْأَعْدَادَ بِالْمُكَعَّبَاتِ: أَجْمَعُ وَأَسْتَبْدِلُ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 18 وَص 19"});
+var COLS=[["h","الْمِئَاتُ (م)","#2563eb"],["t","الْعَشَرَاتُ (ع)","#16a34a"],["u","الْوَحَدَاتُ (و)","#d97706"]];
+function Board(p,cb){var s={h:0,t:0,u:0},host=L.el("div");p.appendChild(host);
+  host.innerHTML='<div class="num" id="nm"></div><div class="cols"></div><div class="row" id="adds"></div><div class="row" id="exs"></div><div class="hint" id="rd"></div>';
+  var cols=host.querySelector(".cols"),cel={};
+  COLS.forEach(function(c){var d=L.el("div","col",'<h3 style="background:'+c[2]+'">'+c[1]+'</h3><div class="n"></div><div class="bl"></div>');cols.appendChild(d);cel[c[0]]=d;});
+  function btn(par,txt,cls,f){var b=L.el("button","b "+(cls||""),txt);b.onclick=f;par.appendChild(b);return b;}
+  var ad=host.querySelector("#adds"),ex=host.querySelector("#exs");
+  btn(ad,"＋ وَحْدَةٌ","",function(){if(s.u<30){s.u++;upd();}});btn(ad,"＋ عَشَرَةٌ","",function(){if(s.t<30){s.t++;upd();}});btn(ad,"＋ مِئَةٌ","",function(){if(s.h<20){s.h++;upd();}});btn(ad,"مَسْحٌ","warn",function(){s={h:0,t:0,u:0};upd();});
+  var e1=btn(ex,"أَسْتَبْدِلُ 10 وَحَدَاتٍ بِعَشَرَةٍ","pri",function(){if(s.u>=10){s.u-=10;s.t++;upd();}}),e2=btn(ex,"أَسْتَبْدِلُ 10 عَشَرَاتٍ بِمِئَةٍ","pri",function(){if(s.t>=10){s.t-=10;s.h++;upd();}});
+  var f1=btn(ex,"أَفُكُّ عَشَرَةً إِلَى 10 وَحَدَاتٍ","",function(){if(s.t>=1){s.t--;s.u+=10;upd();}}),f2=btn(ex,"أَفُكُّ مِئَةً إِلَى 10 عَشَرَاتٍ","",function(){if(s.h>=1){s.h--;s.t+=10;upd();}});
+  function val(){return s.h*100+s.t*10+s.u;}
+  function upd(){COLS.forEach(function(c){var k=c[0],d=cel[k];d.querySelector(".n").textContent=s[k];var bl=d.querySelector(".bl");bl.innerHTML="";for(var i=0;i<s[k];i++)bl.appendChild(L.el("div",k));});
+    host.querySelector("#nm").textContent=val();
+    e1.disabled=s.u<10;e2.disabled=s.t<10;f1.disabled=s.t<1;f2.disabled=s.h<1;
+    host.querySelector("#rd").innerHTML=val()+" هُوَ "+s.h+" مِئَاتٍ، "+s.t+" عَشَرَاتٍ وَ"+s.u+" وَحَدَاتٍ";cb&&cb(s,val());}
+  upd();return {get:function(){return s;},val:val,set:function(o){s=o;upd();}};}
+L.tabs([
+{label:"🧱 أُجَمِّعُ وَأَسْتَبْدِلُ",build:function(p){
+  p.appendChild(L.el("h2","","أُضِيفُ مُكَعَّبَاتٍ ثُمَّ أَسْتَبْدِلُ كُلَّ 10 بِوَاحِدٍ أَكْبَرَ"));
+  var msg=L.el("div","fb");
+  var B0=Board(p,function(s){var m="";if(s.u>=10)m="💡 عِنْدَكَ 10 وَحَدَاتٍ أَوْ أَكْثَرُ: اسْتَبْدِلْهَا بِعَشَرَةٍ!";else if(s.t>=10)m="💡 عِنْدَكَ 10 عَشَرَاتٍ: اسْتَبْدِلْهَا بِمِئَةٍ!";msg.textContent=m;});
+  p.appendChild(msg);var mm=/b=(\d+)-(\d+)-(\d+)/.exec(location.hash);if(mm)B0.set({h:+mm[1],t:+mm[2],u:+mm[3]});
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2><b>10 و = 1 ع</b> (10 وَحَدَاتٍ تُسَاوِي عَشَرَةً)<br><b>10 ع = 1 م</b> (10 عَشَرَاتٍ تُسَاوِي مِئَةً)<br><b>100 و = 1 م</b>"));
+}},
+{label:"🎯 أَصْنَعُ الْعَدَدَ",build:function(p){
+  p.appendChild(L.el("h2","","أَصْنَعُ الْعَدَدَ الْمَطْلُوبَ بِأَقَلِّ عَدَدٍ مِنَ الْمُكَعَّبَاتِ"));
+  var T=[155,608,324,473,809,426],i=0,bd,tg=L.el("div","big",""),fb=L.el("div","fb");
+  p.appendChild(tg);bd=Board(p,null);p.appendChild(fb);var r=L.el("div","row");p.appendChild(r);
+  var ck=L.el("button","b pri","✔ تَحَقَّقْ"),nx=L.el("button","b","عَدَدٌ آخَرُ ⬅");r.appendChild(ck);r.appendChild(nx);
+  function sh(){tg.innerHTML="الْعَدَدُ الْمَطْلُوبُ: <span style='color:#dc2626;direction:ltr;display:inline-block'>"+T[i]+"</span>";fb.textContent="";bd.set({h:0,t:0,u:0});}
+  ck.onclick=function(){var s=bd.get(),v=bd.val();
+    if(v!==T[i])fb.textContent="🤔 عَدَدُكَ الْآنَ "+v+". حَاوِلْ أَنْ تَصِلَ إِلَى "+T[i]+".";
+    else if(s.u>=10||s.t>=10)fb.textContent="👍 الْقِيمَةُ صَحِيحَةٌ، لَكِنِ اسْتَبْدِلْ كُلَّ 10 بِوَاحِدٍ أَكْبَرَ لِيَكُونَ عَدَدُ الْمُكَعَّبَاتِ أَقَلَّ.";
+    else fb.textContent="🎉 أَحْسَنْتَ! "+T[i]+" هُوَ "+s.h+" مِئَاتٍ، "+s.t+" عَشَرَاتٍ وَ"+s.u+" وَحَدَاتٍ.";};
+  nx.onclick=function(){i=(i+1)%T.length;sh();};sh();
+}},
+{label:"🔢 أُفَكِّكُ الْعَدَدَ",build:function(p){L.quiz(p,[
+ {q:"356 هُوَ:",o:["3 مِئَاتٍ، 5 عَشَرَاتٍ وَ6 وَحَدَاتٍ","5 مِئَاتٍ، 3 عَشَرَاتٍ وَ6 وَحَدَاتٍ","6 مِئَاتٍ، 5 عَشَرَاتٍ وَ3 وَحَدَاتٍ","3 مِئَاتٍ، 6 عَشَرَاتٍ وَ5 وَحَدَاتٍ"],c:0},
+ {q:"8 مِئَاتٍ وَ9 وَحَدَاتٍ هُوَ الْعَدَدُ:",o:["89","980","809","890"],c:2,why:"لَا عَشَرَاتِ فِيهِ، فَنَكْتُبُ 0 فِي خَانَةِ الْعَشَرَاتِ."},
+ {q:"4 مِئَاتٍ، عَشْرَتَانِ وَ6 وَحَدَاتٍ هُوَ الْعَدَدُ:",o:["462","426","246","4026"],c:1},
+ {q:"10 وَحَدَاتٍ تُسَاوِي:",o:["مِئَةً","عَشَرَةً","وَحْدَتَيْنِ","1000"],c:1},
+ {q:"10 عَشَرَاتٍ تُسَاوِي:",o:["مِئَةً","عَشَرَةً","20","وَحْدَةً"],c:0},
+ {q:"155 هُوَ:",o:["5 مِئَاتٍ، 1 عَشَرَةٌ وَ5 وَحَدَاتٍ","1 مِئَةٌ، 5 عَشَرَاتٍ وَ5 وَحَدَاتٍ","15 مِئَةً وَ5 وَحَدَاتٍ","1 مِئَةٌ، 55 عَشَرَةً"],c:1},
+ {q:"608 هُوَ:",o:["6 مِئَاتٍ، 8 عَشَرَاتٍ","6 مِئَاتٍ وَ8 وَحَدَاتٍ","60 مِئَةً وَ8","8 مِئَاتٍ وَ6 وَحَدَاتٍ"],c:1}]);}}
+]);
+L.foot("الْمُكَعَّبَاتُ: وَحْدَةٌ (و) وَعَشَرَةٌ (ع) وَمِئَةٌ (م).");
+</script></body></html>
