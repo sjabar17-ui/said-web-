@@ -16,7 +16,7 @@ button.b:disabled{opacity:.4}
 <script src="lib.js"></script>
 <script src="lib3d.js"></script>
 <script>
-L.init({title:"التَّجْمِيعُ بِالْعَشَرَاتِ وَالْمِئَاتِ",sub:"أَصْنَعُ الْأَعْدَادَ بِالْمُكَعَّبَاتِ: أَجْمَعُ وَأَسْتَبْدِلُ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 18 وَص 19"});
+L.init({title:"التَّجْمِيعُ بِالْعَشَرَاتِ وَالْمِئَاتِ",sub:"أَصْنَعُ الْأَعْدَادَ بِالْمُكَعَّبَاتِ: أَجْمَعُ وَأَسْتَبْدِلُ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 18"});
 var COLS=[["h","الْمِئَاتُ (م)","#2563eb"],["t","الْعَشَرَاتُ (ع)","#16a34a"],["u","الْوَحَدَاتُ (و)","#d97706"]];
 var CS=.115,ST=.124;
 function merged(list){var P=[],N=[],I=[];list.forEach(function(q){var g=G3.G.box(CS,CS,CS),o=P.length/3;for(var i=0;i<g.p.length;i+=3)P.push(g.p[i]+q[0],g.p[i+1]+q[1],g.p[i+2]+q[2]);N=N.concat(g.n);g.i.forEach(function(k){I.push(k+o);});});return {p:P,n:N,i:I};}

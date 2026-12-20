@@ -4,7 +4,7 @@
 <script src="lib3d.js"></script>
 <script src="libphoto.js"></script>
 <script>
-L.init({title:"الْمُكَعَّبُ وَمُتَوَازِي الْمُسْتَطِيلَاتِ",sub:"أُدِيرُ الْمُجَسَّمَ بِإِصْبَعِي، وَأَعُدُّ، وَأَطْوِي الشَّبَكَةَ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 76 وَص 84 وَص 85"});
+L.init({title:"الْمُكَعَّبُ وَمُتَوَازِي الْمُسْتَطِيلَاتِ",sub:"أُدِيرُ الْمُجَسَّمَ بِإِصْبَعِي، وَأَعُدُّ، وَأَطْوِي الْمَنْشُورَ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 76 وَص 84 وَص 85"});
 var PI=Math.PI;
 function pip(x,y,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 function ptSeg(px,py,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy||1);t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy);}
@@ -25,10 +25,10 @@ function rod(p,A,d,ang){var x=p[0]-A[0],y=p[1]-A[1],z=p[2],c=Math.cos(ang),s=Mat
 function foldPts(net,t){return net.faces.map(function(f,i){var pts=f.poly.map(function(p){return [p[0],p[1],0];}),k=i;
   while(k>=0&&net.faces[k].h){var g=net.faces[k];pts=pts.map(function(p){return rod(p,g.h[0],g.d,g.sg*t*PI/2);});k=g.par;}return pts;});}
 var NETS={
- A:{n:"مُكَعَّبٌ: شَبَكَةٌ (1)",cells:[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],base:[1,1],ok:true},
- B:{n:"مُكَعَّبٌ: شَبَكَةٌ (2)",cells:[[0,0],[0,1],[1,1],[2,1],[3,1],[2,2]],base:[1,1],ok:true},
- D:{n:"مُكَعَّبٌ: شَبَكَةٌ (3)",cells:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],base:[2,0],ok:true},
- E:{n:"مُكَعَّبٌ: شَبَكَةٌ (4)",cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],base:[1,1],ok:true},
+ A:{n:"مُكَعَّبٌ: مَنْشُورٌ (1)",cells:[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],base:[1,1],ok:true},
+ B:{n:"مُكَعَّبٌ: مَنْشُورٌ (2)",cells:[[0,0],[0,1],[1,1],[2,1],[3,1],[2,2]],base:[1,1],ok:true},
+ D:{n:"مُكَعَّبٌ: مَنْشُورٌ (3)",cells:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],base:[2,0],ok:true},
+ E:{n:"مُكَعَّبٌ: مَنْشُورٌ (4)",cells:[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],base:[1,1],ok:true},
  X1:{cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1]],base:[1,0],ok:false},
  X2:{cells:[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1]],base:[1,0],ok:false},
  X3:{cells:[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],base:[0,1],ok:false}
@@ -95,8 +95,8 @@ L.tabs([
   setBox(0);
 }},
 /* 2: الشبكة */
-{label:"✂️ شَبَكَةُ الْمُجَسَّمِ",build:function(p){
-  p.appendChild(L.el("h2","","أَطْوِي الشَّبَكَةَ فَتَصِيرُ مُجَسَّمًا"));
+{label:"✂️ مَنْشُورُ الْمُجَسَّمِ",build:function(p){
+  p.appendChild(L.el("h2","","أَطْوِي الْمَنْشُورَ فَتَصِيرُ مُجَسَّمًا"));
   var keys=["A","B","D","E","box"],cur=(/net=(\w+)/.exec(location.hash)||[0,"A"])[1],t=(+((/ft=(\d+)/.exec(location.hash)||[0,0])[1]))/100,playing=false,boxn=prep(boxNet(2,1,1));
   var r=L.el("div","row");p.appendChild(r);var bs={};
   keys.forEach(function(k,i){var b=L.el("button","b"+(k===cur?" pri":""),k==="box"?"📦 مُتَوَازِي الْمُسْتَطِيلَاتِ":"🧊 مُكَعَّبٌ ("+(i+1)+")");b.onclick=function(){cur=k;t=0;sl.value=0;Object.keys(bs).forEach(function(x){bs[x].className="b"+(x===k?" pri":"");});load();};bs[k]=b;r.appendChild(b);});
@@ -107,7 +107,7 @@ L.tabs([
   var S=G3.scene(cv,{ratio:.85,yaw:0,pitch:.95,dist:9,bg:[.93,.96,1],maxD:16}),fs;
   if(S.nogl){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));return;}
   function net(){return cur==="box"?boxn:mkNet(cur);}
-  function info(){inf.innerHTML=cur==="box"?"لِصُنْعِ مُتَوَازِي مُسْتَطِيلَاتٍ يَلْزَمُ <b>3 أَزْوَاجٍ</b> مِنَ الْمُسْتَطِيلَاتِ الْمُتَطَابِقَةِ مَثْنَى مَثْنَى. الْوَجْهَانِ الْمُتَقَابِلَانِ لَهُمَا اللَّوْنُ نَفْسُهُ.":"لِصُنْعِ مُكَعَّبٍ يَلْزَمُ <b>6 مُرَبَّعَاتٍ</b> مُتَطَابِقَةٍ. أَطْوِي الشَّبَكَةَ بِالشَّرِيطِ وَأُدِيرُ الْمُجَسَّمَ بِإِصْبَعِي.";}
+  function info(){inf.innerHTML=cur==="box"?"لِصُنْعِ مُتَوَازِي مُسْتَطِيلَاتٍ يَلْزَمُ <b>3 أَزْوَاجٍ</b> مِنَ الْمُسْتَطِيلَاتِ الْمُتَطَابِقَةِ مَثْنَى مَثْنَى. الْوَجْهَانِ الْمُتَقَابِلَانِ لَهُمَا اللَّوْنُ نَفْسُهُ.":"لِصُنْعِ مُكَعَّبٍ يَلْزَمُ <b>6 مُرَبَّعَاتٍ</b> مُتَطَابِقَةٍ. أَطْوِي الْمَنْشُورَ بِالشَّرِيطِ وَأُدِيرُ الْمُجَسَّمَ بِإِصْبَعِي.";}
   function load(){S.clear();var n=net();fs=foldScene(S,n);var c=n.c;S.cam.target=[c[0],0,-c[1]];S.cam.dist=cur==="box"?9:8.5;apply();info();}
   function apply(){fs.fold(t);var n=net();S.cam.target=[n.c[0],.5*t,-n.c[1]];S.cam.dist=(cur==="box"?9:8.5)-3.2*t;S.dirty();}
   sl.oninput=function(){t=sl.value/100;playing=false;pb.textContent="▶ شَغِّلِ الطَّيَّ";apply();};
@@ -117,19 +117,19 @@ L.tabs([
   load();
 }},
 /* 3: هل هي شبكة مكعب؟ */
-{label:"🤔 هَلْ هِيَ شَبَكَةُ مُكَعَّبٍ؟",build:function(p){
-  p.appendChild(L.el("h2","","هَلْ يُمْكِنُ صُنْعُ مُكَعَّبٍ مِنْ هَذِهِ الشَّبَكَةِ؟"));
+{label:"🤔 هَلْ هُوَ مَنْشُورُ مُكَعَّبٍ؟",build:function(p){
+  p.appendChild(L.el("h2","","هَلْ يُمْكِنُ صُنْعُ مُكَعَّبٍ مِنْ هَذَا الْمَنْشُورِ؟"));
   var seq=["A","X1","D","X2","E","X3"],i=0,sc=0,ans=false,t=0,play=false,fs;
   var hd=L.el("div","fb","");var cv=L.el("canvas","cv");var r=L.el("div","row");var fb=L.el("div","fb");
   p.appendChild(hd);p.appendChild(cv);p.appendChild(r);p.appendChild(fb);
   var S=G3.scene(cv,{ratio:.8,yaw:0,pitch:.95,dist:9,bg:[.93,.96,1],maxD:16});
   if(S.nogl){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));return;}
-  var yes=L.el("button","b pri","✔ نَعَمْ، شَبَكَةُ مُكَعَّبٍ"),no=L.el("button","b warn","✘ لَا"),nx=L.el("button","b","التَّالِي ⬅");nx.style.display="none";
+  var yes=L.el("button","b pri","✔ نَعَمْ، مَنْشُورُ مُكَعَّبٍ"),no=L.el("button","b warn","✘ لَا"),nx=L.el("button","b","التَّالِي ⬅");nx.style.display="none";
   r.appendChild(yes);r.appendChild(no);r.appendChild(nx);
   function show(){if(i>=seq.length){hd.textContent="";cv.style.display="none";r.innerHTML="";fb.innerHTML="<div class='big'>"+(sc===6?"🏆 مُمْتَازٌ!":"🌟 أَحْسَنْتَ!")+"<br>نَتِيجَتُكَ: "+sc+" مِنْ 6</div>";var a=L.el("button","b pri","🔄 أُعِيدُ");a.onclick=function(){i=0;sc=0;cv.style.display="";r.innerHTML="";r.appendChild(yes);r.appendChild(no);r.appendChild(nx);show();};fb.appendChild(a);return;}
-    ans=false;t=0;play=false;nx.style.display="none";yes.disabled=no.disabled=false;hd.textContent="الشَّبَكَةُ "+(i+1)+" مِنْ 6";fb.textContent="";S.clear();var n=mkNet(seq[i]);fs=foldScene(S,n);S.cam.yaw=0;S.cam.pitch=.95;S.cam.target=[n.c[0],0,-n.c[1]];S.cam.dist=8.5;fs.fold(0);S.dirty();}
+    ans=false;t=0;play=false;nx.style.display="none";yes.disabled=no.disabled=false;hd.textContent="الْمَنْشُورُ "+(i+1)+" مِنْ 6";fb.textContent="";S.clear();var n=mkNet(seq[i]);fs=foldScene(S,n);S.cam.yaw=0;S.cam.pitch=.95;S.cam.target=[n.c[0],0,-n.c[1]];S.cam.dist=8.5;fs.fold(0);S.dirty();}
   function res(v){if(ans)return;ans=true;var ok=NETS[seq[i]].ok,good=(v===ok);if(good)sc++;yes.disabled=no.disabled=true;
-    fb.innerHTML=(good?"🎉 إِجَابَةٌ صَحِيحَةٌ! ":"😊 لَا بَأْسَ. ")+(ok?"هَذِهِ شَبَكَةُ مُكَعَّبٍ، شَاهِدْهَا تُطْوَى:":"هَذِهِ لَيْسَتْ شَبَكَةَ مُكَعَّبٍ: عِنْدَ الطَّيِّ يَتَرَاكَبُ وَجْهَانِ وَيَبْقَى مَكَانٌ فَارِغٌ.");
+    fb.innerHTML=(good?"🎉 إِجَابَةٌ صَحِيحَةٌ! ":"😊 لَا بَأْسَ. ")+(ok?"هَذَا مَنْشُورُ مُكَعَّبٍ، شَاهِدْهُ يُطْوَى:":"هَذَا لَيْسَ مَنْشُورَ مُكَعَّبٍ: عِنْدَ الطَّيِّ يَتَرَاكَبُ وَجْهَانِ وَيَبْقَى مَكَانٌ فَارِغٌ.");
     play=true;t=0;nx.style.display="";}
   yes.onclick=function(){res(true);};no.onclick=function(){res(false);};nx.onclick=function(){i++;show();};
   show();
@@ -140,7 +140,7 @@ L.tabs([
   p.appendChild(L.el("h2","","مَنْ أَنَا؟ أَرْبِطُ الشَّيْءَ بِالْمُجَسَّمِ"));
   L.sorter(p,{bins:[{id:"cube",label:"مُكَعَّبٌ",color:"#2563eb"},{id:"cub",label:"مُتَوَازِي مُسْتَطِيلَاتٍ",color:"#ea580c"},{id:"cyl",label:"أُسْطُوَانَةٌ",color:"#7c3aed"},{id:"sph",label:"كُرَةٌ",color:"#16a34a"}],
    items:[{id:"1",html:'<span class="em">🎾</span>كُرَةُ تِنِسٍ',bin:"sph",why:"الْكُرَةُ تَتَدَحْرَجُ فِي كُلِّ الِاتِّجَاهَاتِ."},{id:"2",html:'<span class="em">🥫</span>عُلْبَةٌ مَعْدِنِيَّةٌ',bin:"cyl",why:"لَهَا وَجْهَانِ مُسْتَوِيَانِ فَقَطْ وَتَتَدَحْرَجُ."},{id:"3",html:'<span class="em">💼</span>حَقِيبَةٌ',bin:"cub",why:"وُجُوهُهَا مُسْتَطِيلَاتٌ."},{id:"4",html:'<span class="em">🎲</span>نَرْدٌ',bin:"cube",why:"كُلُّ وُجُوهِهِ مُرَبَّعَاتٌ."}]});
-  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>بَعْضُ الْمُجَسَّمَاتِ لَهَا وُجُوهٌ مُسْتَوِيَةٌ. لِكُلٍّ مِنَ الْمُكَعَّبِ وَمُتَوَازِي الْمُسْتَطِيلَاتِ 6 أَوْجُهٍ، وَ8 رُؤُوسٍ، وَ12 حَرْفًا."));
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>بَعْضُ الْمُجَسَّمَاتِ لَهَا وُجُوهٌ مُسْتَوِيَةٌ. لِكُلٍّ مِنَ الْمُكَعَّبِ وَمُتَوَازِي الْمُسْتَطِيلَاتِ 6 أَوْجُهٍ، وَ8 رُؤُوسٍ، وَ12 حَرْفًا. وَيُسَمَّى مُتَوَازِي الْمُسْتَطِيلَاتِ أَيْضًا الْبَلَاطَةَ الْقَائِمَةَ."));
 }},
 {label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
  {q:"كَمْ وَجْهًا لِلْمُكَعَّبِ؟",o:["4","6","8","12"],c:1},
