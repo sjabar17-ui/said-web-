@@ -1,22 +1,50 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>مَاءُ الْحَنَفِيَّةِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>مَاءُ الْحَنَفِيَّةِ</title><link rel="stylesheet" href="lib.css"><style>
+.ord{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.ord .c{display:flex;align-items:center;gap:10px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:9px 12px;font-weight:700;font-size:16px;line-height:1.6;cursor:pointer}
+.ord .c .em{font-size:30px}.ord .c .n{min-width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.ord .c.p{background:#dbeafe;border-color:#2563eb}.ord .c.p .n{background:#2563eb;color:#fff}
+.ord .c.ok{background:#dcfce7;border-color:#16a34a}.ord .c.ok .n{background:#16a34a;color:#fff}
+.ord .c.no{background:#fee2e2;border-color:#dc2626}.ord .c.no .n{background:#dc2626;color:#fff}
+.msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}
+</style>
+</head><body>
 <script src="lib.js"></script>
 <script src="libphoto.js"></script>
 <script>
-L.init({title:"مَاءُ الْحَنَفِيَّةِ",sub:"مِنْ أَيْنَ يَأْتِي الْمَاءُ الَّذِي نَشْرَبُهُ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 60 إِلَى 63"});
+L.init({title:"مَاءُ الْحَنَفِيَّةِ",sub:"مِنْ أَيْنَ يَأْتِي مَاءُ الْحَنَفِيَّةِ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 60 إِلَى 61"});
+function order(p,steps,done){
+  var idx=steps.map(function(_,i){return i;}).sort(function(a,b){return Math.sin(a*7.3+steps.length)-Math.sin(b*7.3+steps.length);});
+  if(idx.join()==steps.map(function(_,i){return i;}).join())idx.reverse();
+  var box=L.el("div","ord"),msg=L.el("div","msg","أَلْمَسُ الْبِطَاقَاتِ بِالتَّرْتِيبِ: الْأُولَى ثُمَّ الثَّانِيَةُ..."),pick=[],cards={};
+  p.appendChild(box);p.appendChild(msg);
+  var bt=L.el("button","b","🔄 أُعِيدُ"),bc=L.el("button","b","✅ أَتَحَقَّقُ");
+  function draw(){box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),c=L.el("div","c"+(k>=0?" p":""),'<span class="n">'+(k>=0?(k+1):"")+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+'</span>');
+    c.onclick=function(){var q=pick.indexOf(i);if(q>=0)pick.splice(q,1);else pick.push(i);draw();msg.textContent="";};box.appendChild(c);});}
+  bt.onclick=function(){pick=[];msg.textContent="";draw();};
+  bc.onclick=function(){if(pick.length<steps.length){msg.textContent="أُكْمِلُ تَرْتِيبَ كُلِّ الْبِطَاقَاتِ أَوَّلًا.";return;}
+    var good=0;box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),ok=k===i;if(ok)good++;box.appendChild(L.el("div","c "+(ok?"ok":"no"),'<span class="n">'+(k+1)+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+(ok?"":" — مَكَانُهَا الصَّحِيحُ: "+(i+1))+'</span>'));});
+    msg.textContent=good===steps.length?"🎉 أَحْسَنْتَ! التَّرْتِيبُ صَحِيحٌ.":"أَصَبْتَ فِي "+good+" مِنْ "+steps.length+". أُعِيدُ الْمُحَاوَلَةَ.";};
+  var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
+}
 L.tabs([
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الصُّوَرِ وَأَلْمِسُ"));
-  PH.gallery(p,[{id:"dam",name:"سَدٌّ مَائِيٌّ",emoji:"🏞️",src:"img/wt-dam.jpg",ratio:0.75,desc:"السَّدُّ يَحْجِزُ كَمِّيَّةً كَبِيرَةً مِنَ الْمَاءِ.",spots:[{x:0.47,y:0.56,n:"جِدَارُ السَّدِّ",t:"يَحْجِزُ الْمَاءَ وَرَاءَهُ.",r:0.07},{x:0.61,y:0.39,n:"بُحَيْرَةُ السَّدِّ",t:"مَاءٌ مُخَزَّنٌ.",r:0.07}]},
-  {id:"fil",name:"تَصْفِيَةُ الْمَاءِ",emoji:"🧪",src:"img/wt-filter.jpg",ratio:0.75,desc:"الْقُطْنُ فِي الْقِمَعِ يَحْجِزُ الْأَوْسَاخَ، فَيَنْزِلُ مَاءٌ أَصْفَى.",spots:[{x:0.5,y:0.3,n:"الْقِمَعُ وَالْقُطْنُ",t:"يَحْجِزَانِ الْأَوْسَاخَ.",r:0.08},{x:0.5,y:0.67,n:"الْكَأْسُ",t:"يَتَجَمَّعُ فِيهَا الْمَاءُ بَعْدَ التَّصْفِيَةِ.",r:0.08}]},
-  {id:"tap",name:"الْحَنَفِيَّةُ",emoji:"🚰",src:"img/wt-tap.jpg",ratio:0.75,desc:"نَفْتَحُ الْحَنَفِيَّةَ فَيَجْرِي الْمَاءُ. نُغْلِقُهَا جَيِّدًا حَتَّى لَا نُضَيِّعَ الْمَاءَ.",spots:[{x:0.63,y:0.62,n:"الْمَاءُ الْجَارِي",t:"يَصِلُ إِلَى بُيُوتِنَا عَبْرَ أَنَابِيبَ.",r:0.07}]}]);
+  PH.gallery(p,[{id:"dam",name:"سَدٌّ مَائِيٌّ",emoji:"🏞️",src:"img/wt-dam.jpg",ratio:0.75,desc:"السَّدُّ مِنْ مَصَادِرِ الْمَاءِ.",spots:[{x:0.47,y:0.56,n:"جِدَارُ السَّدِّ",t:"يَحْجِزُ الْمَاءَ وَرَاءَهُ.",r:0.07},{x:0.61,y:0.39,n:"بُحَيْرَةُ السَّدِّ",t:"مَاءٌ مُخَزَّنٌ: مَصْدَرٌ لِلْمَاءِ.",r:0.07}]},
+  {id:"tap",name:"حَنَفِيَّةُ الْمَنْزِلِ",emoji:"🚰",src:"img/wt-tap.jpg",ratio:0.75,desc:"نَجِدُ الْحَنَفِيَّةَ فِي الْمَطْبَخِ وَالْحَمَّامِ وَالْحَدِيقَةِ.",spots:[{x:0.63,y:0.62,n:"الْمَاءُ الْجَارِي",t:"يَصِلُ إِلَى الْحَنَفِيَّةِ عَبْرَ شَبَكَةِ التَّوْزِيعِ.",r:0.07}]}]);
+}},
+{label:"🛣 مِنَ الْمَصْدَرِ إِلَى الْحَنَفِيَّةِ",build:function(p){
+  p.appendChild(L.el("h2","","أُرَتِّبُ مَسَارَ الْمَاءِ مِنَ الْمَصْدَرِ إِلَى حَنَفِيَّةِ الْمَنْزِلِ"));
+  order(p,[["🏞️","مَصْدَرُ الْمَاءِ"],["🏭","مَحَطَّةُ تَطْهِيرِ الْمَاءِ"],["⚙️","مَضَخَّةُ الْمَاءِ إِلَى الْخَزَّانِ"],["🗼","خَزَّانُ الْمَاءِ"],["🔧","صِمَامُ التَّحَكُّمِ"],["🔢","عَدَّادُ الْمَاءِ"],["🚰","حَنَفِيَّةُ الْمَنْزِلِ"]]);
+  p.appendChild(L.el("div","learn","<b>أَتَذَكَّرُ:</b> الْعَدَّادُ يَقِيسُ كَمِّيَّةَ الْمَاءِ الْمُسْتَهْلَكِ، وَالصِّمَامَاتُ تُنَظِّمُ تَوْزِيعَ الْمَاءِ."));
 }},
 {label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
- {q:"مِنْ أَيْنَ يَأْتِي مَاءُ الْحَنَفِيَّةِ؟",o:["مِنَ السُّدُودِ وَالْآبَارِ وَالْعُيُونِ", "مِنَ الْهَوَاءِ فَقَطْ", "مِنَ التُّرْبَةِ الْجَافَّةِ"],c:0},
- {q:"مَاذَا يَحْجِزُ الْقُطْنُ فِي الْقِمَعِ؟",o:["الْمَاءَ", "الْأَوْسَاخَ", "الْهَوَاءَ"],c:1},
- {q:"الْمَاءُ الصَّالِحُ لِلشُّرْبِ يَكُونُ:",o:["عَكِرًا", "صَافِيًا بِلَا رَائِحَةٍ", "مُلَوَّنًا"],c:1},
- {q:"كَيْفَ أُحَافِظُ عَلَى الْمَاءِ؟",o:["أَتْرُكُ الْحَنَفِيَّةَ مَفْتُوحَةً", "أُغْلِقُ الْحَنَفِيَّةَ جَيِّدًا", "أَسْكُبُهُ فِي الْأَرْضِ"],c:1}
+ {q:"أَيُّ هَذِهِ مِنْ مَصَادِرِ الْمَاءِ؟",o:["السَّدُّ", "الْمِصْبَاحُ", "الْخُبْزُ"],c:0},
+ {q:"مَاذَا يَقِيسُ عَدَّادُ الْمَاءِ؟",o:["كَمِّيَّةَ الْمَاءِ الْمُسْتَهْلَكِ", "حَرَارَةَ الْمَاءِ", "لَوْنَ الْمَاءِ"],c:0},
+ {q:"مَاذَا تَفْعَلُ الصِّمَامَاتُ؟",o:["تُنَظِّمُ تَوْزِيعَ الْمَاءِ", "تَقِيسُ الْوَقْتَ", "تُضِيءُ الْبَيْتَ"],c:0},
+ {q:"يَصِلُنَا الْمَاءُ الشَّرُوبُ عَبْرَ:",o:["شَبَكَةِ التَّوْزِيعِ: خَزَّانٌ وَأَنَابِيبُ وَتَوْصِيلَاتٌ", "الْهَوَاءِ", "السَّيَّارَاتِ فَقَطْ"],c:0},
+ {q:"نَحْتَاجُ مَاءَ الْحَنَفِيَّةِ فِي:",o:["اسْتِخْدَامَاتٍ يَوْمِيَّةٍ كَثِيرَةٍ", "الشُّرْبِ فَقَطْ", "لَا نَحْتَاجُهُ"],c:0}
 ]);}}
 ]);
-L.foot("الْمَاءُ نِعْمَةٌ، فَلَا أُضَيِّعُهُ.");
+L.foot("الْمَاءُ ضَرُورِيٌّ لِلْحَيَاةِ، فَأُحَافِظُ عَلَيْهِ.");
 </script></body></html>
