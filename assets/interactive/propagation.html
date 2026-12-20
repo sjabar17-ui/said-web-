@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>أَنْمَاطٌ أُخْرَى لِلتَّكَاثُرِ</title><link rel="stylesheet" href="lib.css">
+<style>
+.ord{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.ord .c{display:flex;align-items:center;gap:10px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:9px 12px;font-weight:700;font-size:16px;line-height:1.6;cursor:pointer}
+.ord .c .em{font-size:30px}.ord .c .n{min-width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.ord .c.p{background:#dbeafe;border-color:#2563eb}.ord .c.p .n{background:#2563eb;color:#fff}
+.ord .c.ok{background:#dcfce7;border-color:#16a34a}.ord .c.ok .n{background:#16a34a;color:#fff}
+.ord .c.no{background:#fee2e2;border-color:#dc2626}.ord .c.no .n{background:#dc2626;color:#fff}
+.msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}
+.sel{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.sel button{font-size:16px}.sel button.on{background:#16a34a;color:#fff}
+.organ{display:inline-block;background:#fef9c3;border:2px solid #eab308;border-radius:12px;padding:0 10px;margin-top:4px}
+</style></head><body>
+<script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script>
+L.init({title:"أَنْمَاطٌ أُخْرَى لِلتَّكَاثُرِ",sub:"كَيْفَ يَتَكَاثَرُ النَّبَاتُ دُونَ بُذُورٍ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 56 - 57"});
+function order(p,steps,done){
+  var idx=steps.map(function(_,i){return i;}).sort(function(a,b){return Math.sin(a*7.3+steps.length)-Math.sin(b*7.3+steps.length);});
+  if(idx.join()==steps.map(function(_,i){return i;}).join())idx.reverse();
+  var box=L.el("div","ord"),msg=L.el("div","msg","أَلْمَسُ الْبِطَاقَاتِ بِالتَّرْتِيبِ: الْأُولَى ثُمَّ الثَّانِيَةُ..."),pick=[];
+  p.appendChild(box);p.appendChild(msg);
+  var bt=L.el("button","b","🔄 أُعِيدُ"),bc=L.el("button","b","✅ أَتَحَقَّقُ");
+  function draw(){box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),c=L.el("div","c"+(k>=0?" p":""),'<span class="n">'+(k>=0?(k+1):"")+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+'</span>');
+    c.onclick=function(){var q=pick.indexOf(i);if(q>=0)pick.splice(q,1);else pick.push(i);draw();msg.textContent="";};box.appendChild(c);});}
+  bt.onclick=function(){pick=[];msg.textContent="";draw();};
+  bc.onclick=function(){if(pick.length<steps.length){msg.textContent="أُكْمِلُ تَرْتِيبَ كُلِّ الْبِطَاقَاتِ أَوَّلًا.";return;}
+    var good=0;box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),ok=k===i;if(ok)good++;box.appendChild(L.el("div","c "+(ok?"ok":"no"),'<span class="n">'+(k+1)+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+(ok?"":" — مَكَانُهَا الصَّحِيحُ: "+(i+1))+'</span>'));});
+    msg.textContent=good===steps.length?"🎉 أَحْسَنْتَ! التَّرْتِيبُ صَحِيحٌ.":"أَصَبْتَ فِي "+good+" مِنْ "+steps.length+". أُعِيدُ الْمُحَاوَلَةَ.";};
+  var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
+}
+function noGL(p){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
+/* ---- النباتات الثلاثة كما في الكتاب (ص 56) ---- */
+var PL=[
+ {id:"onion",name:"🧅 الْبَصَلُ",organ:"الْبَصَلَةُ (الْأَبْصَالُ)",st:["بَصَلَةٌ فِي التُّرْبَةِ تُخْرِجُ سَاقًا وَأَوْرَاقًا خَضْرَاءَ","تَنْمُو الْأَوْرَاقُ وَيَكْبُرُ النَّبَاتُ فِي الْحَقْلِ","تَتَكَوَّنُ بَصَلَاتٌ جَدِيدَةٌ تَحْتَ الْأَرْضِ"]},
+ {id:"potato",name:"🥔 الْبَطَاطَا",organ:"الدَّرَنَةُ (الدَّرَنَاتُ)",st:["دَرَنَةُ بَطَاطَا مُنْتِشَةٌ: خَرَجَتْ مِنْهَا بَرَاعِمُ","نَزْرَعُ الدَّرَنَةَ الْمُنْتِشَةَ فَتَنْمُو نَبْتَةٌ","نَجْمَعُ الْمَحْصُولَ: دَرَنَاتٌ جَدِيدَةٌ تَحْتَ الْأَرْضِ"]},
+ {id:"gera",name:"🪴 الْجِيرَانْيُومُ",organ:"الْغُصْنُ (الْفَسَائِلُ)",st:["أَقْطَعُ غُصْنًا وَأَنْزِعُ الْأَوْرَاقَ مِنْ أَسْفَلِهِ وَأَتْرُكُ الْبُرْعُمَ","أَغْرِسُ الْغُصْنَ فِي أُصِيصٍ مُضَاءٍ وَأَسْقِيهِ بِانْتِظَامٍ","يَتَحَوَّلُ الْغُصْنُ إِلَى نَبَاتٍ كَامِلٍ"]}
+];
+function Prop3D(cv){
+  var S=G3.scene(cv,{ratio:.95,yaw:.5,pitch:.3,dist:9.5,bg:[.78,.9,.98],target:[0,.9,0],minD:6,maxD:14,minPitch:-.2,maxPitch:1}),objs=[];if(S.nogl)return S;
+  var G=G3.G;
+  function A(g,o){var n=S.add(g,o);objs.push(n);return n;}
+  function leaf(x,y,z,sd,sz){A(G.sphere(sz||.5,12,8),{pos:[x,y,z],scale:[1,.12,.7],rot:[0,0,sd*.35],color:[.15,.65,.25]});}
+  function root(x,len,n){for(var i=0;i<n;i++)A(G.tube([[x,0,0],[x+(i-(n-1)/2)*.22,-len*.5,(i%2-.5)*.25],[x+(i-(n-1)/2)*.38,-len,(i%2-.5)*.35]],.03,6),{color:[.95,.9,.75]});}
+  function tuber(x,y,z,s){A(G.sphere(.34*s,14,10),{pos:[x,y,z],scale:[1.35,.9,1],color:[.78,.55,.3]});}
+  function bulb(x,y,z,s,col){A(G.sphere(.38*s,16,12),{pos:[x,y,z],scale:[1,1.05,1],color:col||[.9,.7,.25]});A(G.cone?G.cone(.12*s,.3*s,10):G.sphere(.1*s,8,6),{pos:[x,y+.38*s,z],color:col||[.9,.7,.25]});}
+  function stem(x,h,r,col){var pts=[];for(var i=0;i<=8;i++){var f=i/8;pts.push([x+Math.sin(f*2)*.06,h*f,0]);}A(G.tube(pts,r,8),{color:col||[.2,.65,.25]});}
+  function soil(){A(G.box(4.4,1.4,3),{pos:[0,-.7,0],color:[.42,.27,.15],alpha:.3});A(G.box(4.4,.05,3),{pos:[0,.02,0],color:[.3,.2,.1],alpha:.4});}
+  S.set=function(pl,st){objs.forEach(function(n){S.remove(n);});objs=[];if(pl===2&&st>0)A(G.box(4.4,.1,3),{pos:[0,-.05,0],color:[.5,.4,.3]});else soil();var i;
+    if(pl===0){ /* بصل */
+      if(st===0){bulb(0,.1,0,1.2);root(0,.8,5);stem(0,1.3,.05);leaf(.35,1.2,0,1,.35);leaf(-.35,1.0,0,-1,.3);}
+      else if(st===1){bulb(0,.1,0,1.3);root(0,1,6);for(i=0;i<5;i++){var a=(i-2)*.28;A(G.tube([[0,.3,0],[a*1.2,1.2,0],[a*2.2,2.3,(i%2-.5)*.3]],.07,8),{color:[.25,.7,.25]});}}
+      else{for(i=0;i<5;i++){var a2=(i-2)*.28;A(G.tube([[0,.3,0],[a2*1.2,1.2,0],[a2*2.2,2.1,(i%2-.5)*.3]],.06,8),{color:[.3,.65,.25]});}
+        bulb(0,.05,0,1.5);root(0,.9,6);bulb(-1.0,-.2,.4,.9);bulb(1.0,-.15,-.3,.9);bulb(.2,-.55,.7,.8);}
+    }else if(pl===1){ /* بطاطا */
+      if(st===0){tuber(0,.2,0,1.4);for(i=0;i<4;i++){var a3=i*1.6;A(G.sphere(.09,8,6),{pos:[Math.cos(a3)*.3,.5+(i%2)*.1,Math.sin(a3)*.3],scale:[.7,1.7,.7],color:[.85,.9,.55]});}}
+      else if(st===1){tuber(0,-.45,0,1.2);root(0,.5,4);stem(0,1.6,.06);leaf(.4,1.5,0,1,.4);leaf(-.4,1.2,0,-1,.4);leaf(.35,.8,.1,1,.35);}
+      else{stem(0,2.2,.07);for(i=0;i<5;i++){var sd=i%2?1:-1;leaf(sd*.5,.8+i*.3,(i%3-1)*.2,sd,.5);}
+        tuber(0,-.45,0,1.1);tuber(-1,-.35,.3,1.2);tuber(1.0,-.5,-.2,1.3);tuber(.4,-.85,.5,1);tuber(-.5,-.9,-.4,1.1);}
+    }else{ /* جيرانيوم */
+      if(st===0){var d0=[];for(i=0;i<=8;i++)d0.push([Math.sin(i*.4)*.05,.6+i*.22,0]);A(G.tube(d0,.06,8),{color:[.4,.7,.3]});leaf(.4,2.2,0,1,.45);leaf(-.4,2.0,0,-1,.45);A(G.sphere(.1,8,6),{pos:[0,2.4,0],color:[.5,.8,.35]});}
+      else{
+        A(G.cyl(1.0,.75,.9,24),{pos:[0,.45,0],color:[.78,.35,.2]});A(G.cyl(.92,.92,.04,24),{pos:[0,.9,0],color:[.3,.2,.1]});
+        var hh=st===1?1.5:2.1;stem(0,hh+.8,.06,[.4,.7,.3]);
+        if(st===1){leaf(.4,hh+.6,0,1,.4);leaf(-.4,hh+.4,0,-1,.4);root(0,.5,4);}
+        else{for(i=0;i<6;i++){var s2=i%2?1:-1;leaf(s2*.55,1.2+i*.3,(i%3-1)*.2,s2,.5);}
+          for(i=0;i<3;i++){var a4=i*2.1;A(G.sphere(.16,10,8),{pos:[Math.cos(a4)*.3,hh+.9,Math.sin(a4)*.3],color:[.95,.35,.5]});}root(0,.5,5);}
+      }
+    }
+    S.dirty();};
+  S.set(0,0);return S;}
+L.tabs([
+{label:"🧊 أُشَاهِدُ التَّكَاثُرَ",build:function(p){
+  p.appendChild(L.el("h2","","أَخْتَارُ نَبَاتًا ثُمَّ أُحَرِّكُ الشَّرِيطَ وَأُدِيرُهُ بِإِصْبَعِي"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var S=Prop3D(cv);if(S.nogl){noGL(p);return;}
+  var sel=L.el("div","sel");p.appendChild(sel);var pl=0,btns=[];
+  var sl=L.el("input");sl.type="range";sl.min=0;sl.max=2;sl.value=0;sl.style.width="100%";p.appendChild(sl);
+  var big=L.el("div","msg");p.appendChild(big);
+  function upd(){var k=+sl.value;S.set(pl,k);big.innerHTML="<b>"+(k+1)+" ←</b> "+PL[pl].st[k]+'<br><span class="organ">الْعُضْوُ النَّبَاتِيُّ: '+PL[pl].organ+"</span>";btns.forEach(function(b,i){b.className=i===pl?"on":"";});}
+  PL.forEach(function(x,i){var b=L.el("button","b",x.name);b.onclick=function(){pl=i;sl.value=0;upd();};sel.appendChild(b);btns.push(b);});
+  sl.oninput=upd;upd();
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>يُمْكِنُ لِلنَّبَاتَاتِ ذَاتِ الْأَزْهَارِ أَنْ تَتَكَاثَرَ طَبِيعِيًّا بِوَاسِطَةِ بَعْضِ أَعْضَائِهَا مِثْلَ <b>الدَّرَنَاتِ</b> وَ<b>الْأَبْصَالِ</b> وَ<b>الْفَسَائِلِ</b>."));
+}},
+{label:"🔢 أُرَتِّبُ الْمَرَاحِلَ",build:function(p){
+  p.appendChild(L.el("h2","","تَكَاثُرُ نَبَاتِ الْبَطَاطَا"));
+  order(p,[["🥔","دَرَنَاتُ بَطَاطَا مُنْتِشَةٌ"],["🌱","زِرَاعَةُ دَرَنَاتِ الْبَطَاطَا الْمُنْتِشَةِ"],["🧺","جَمْعُ الْمَحْصُولِ"]]);
+  p.appendChild(L.el("h2","","تَكَاثُرُ نَبَاتِ الْجِيرَانْيُومِ"));
+  order(p,[["✂️","أَقْطَعُ بَعْضَ أَغْصَانِ الْجِيرَانْيُومِ، ثُمَّ أَنْزِعُ الْأَوْرَاقَ مِنْ أَسْفَلِ كُلِّ غُصْنٍ وَأَتْرُكُ الْبُرْعُمَ"],["🪴","أَغْرِسُ الْأَغْصَانَ فِي أُصِيصٍ فِي مَكَانٍ مُضَاءٍ وَأَسْقِيهَا بِانْتِظَامٍ"],["🌿","يَتَحَوَّلُ كُلُّ غُصْنٍ إِلَى نَبَاتٍ كَامِلٍ"]]);
+}},
+{label:"🗂 أُصَنِّفُ النَّبَاتَاتِ",build:function(p){
+  p.appendChild(L.el("h2","","بِأَيِّ عُضْوٍ يَتَكَاثَرُ كُلُّ نَبَاتٍ دُونَ بُذُورٍ؟"));
+  L.sorter(p,{bins:[{id:"b",label:"🧅 الْأَبْصَالُ",color:"#d97706"},{id:"d",label:"🥔 الدَّرَنَاتُ",color:"#92400e"},{id:"f",label:"🌿 الْفَسَائِلُ (الْأَغْصَانُ)",color:"#16a34a"}],items:[
+   {id:"1",html:'<span class="em">🧅</span>الْبَصَلُ',bin:"b",why:"يَتَكَاثَرُ بِالْبَصَلَاتِ (الْأَبْصَالِ)."},
+   {id:"2",html:'<span class="em">🥔</span>الْبَطَاطَا',bin:"d",why:"تَتَكَاثَرُ بِالدَّرَنَاتِ."},
+   {id:"3",html:'<span class="em">🪴</span>الْجِيرَانْيُومُ',bin:"f",why:"يَتَكَاثَرُ بِأَغْصَانٍ مَقْطُوعَةٍ تُغْرَسُ."},
+   {id:"4",html:'<span class="em">🌹</span>الْوَرْدُ',bin:"f",why:"يَتَكَاثَرُ بِغَرْسِ أَغْصَانٍ مِنْهُ."},
+   {id:"5",html:'<span class="em">🍇</span>الْعِنَبُ',bin:"f",why:"يَتَكَاثَرُ بِغَرْسِ أَغْصَانٍ مِنْهُ."}]});
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>تَتَكَاثَرُ بَعْضُ النَّبَاتَاتِ دُونَ بُذُورٍ: بِالْأَبْصَالِ (الْبَصَلُ)، وَبِالدَّرَنَاتِ (الْبَطَاطَا)، وَبِالْفَسَائِلِ أَيِ الْأَغْصَانِ (الْجِيرَانْيُومُ وَالْوَرْدُ وَالْعِنَبُ)."));
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"بِأَيِّ عُضْوٍ يَتَكَاثَرُ نَبَاتُ الْبَصَلِ؟",o:["الدَّرَنَةِ","الْبَصَلَةِ","الْحَجَرِ","الْوَرَقَةِ وَحْدَهَا"],c:1},
+ {q:"مَاذَا نَزْرَعُ لِنَحْصُلَ عَلَى نَبَاتَاتِ بَطَاطَا جَدِيدَةٍ؟",o:["أَوْرَاقًا فَقَطْ","مَاءً فَقَطْ","دَرَنَاتٍ مُنْتِشَةً","حَجَرًا"],c:2},
+ {q:"كَيْفَ نُكَاثِرُ نَبَاتَ الْجِيرَانْيُومِ؟",o:["بِدَفْنِ بَصَلَةٍ","بِرَشِّ الْمَاءِ عَلَى أَزْهَارِهِ","لَا يَتَكَاثَرُ أَبَدًا","بِغَرْسِ أَغْصَانٍ مَقْطُوعَةٍ"],c:3},
+ {q:"أَيُّ نَبَاتٍ يَتَكَاثَرُ بِالدَّرَنَاتِ؟",o:["الْبَطَاطَا","الْبَصَلُ","الْعِنَبُ","الْوَرْدُ"],c:0},
+ {q:"مَاذَا نَفْعَلُ بِالْغُصْنِ بَعْدَ أَنْ نَقْطَعَهُ وَنَنْزِعَ أَوْرَاقَهُ السُّفْلَى؟",o:["نَرْمِيهِ","نَغْرِسُهُ فِي أُصِيصٍ وَنَسْقِيهِ","نَتْرُكُهُ يَابِسًا فِي الشَّمْسِ","نَأْكُلُهُ"],c:1},
+ {q:"يُمْكِنُ لِلنَّبَاتَاتِ ذَاتِ الْأَزْهَارِ أَنْ تَتَكَاثَرَ طَبِيعِيًّا بِوَاسِطَةِ:",o:["الْحِجَارَةِ","الرِّيَاحِ فَقَطْ","الدَّرَنَاتِ وَالْأَبْصَالِ وَالْفَسَائِلِ","الْهَوَاءِ فَقَطْ"],c:2}
+]);}}
+]);
+L.foot("مَجْمُوعُ مَا تَعَلَّمْنَاهُ: تَتَكَاثَرُ بَعْضُ النَّبَاتَاتِ بِالدَّرَنَاتِ وَالْأَبْصَالِ وَالْفَسَائِلِ.");
+</script>
+</body></html>
