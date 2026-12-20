@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>نِظَامُ الْأَسْنَانِ عِنْدَ الْحَيَوَانِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
 <script src="lib3d.js"></script>
+<script src="libphoto.js"></script>
 <script>
 L.init({title:"نِظَامُ الْأَسْنَانِ عِنْدَ الْحَيَوَانِ",sub:"أَلْمَسُ الْأَسْنَانَ وَأَكْتَشِفُ: كَيْفَ تُنَاسِبُ أَسْنَانُ كُلِّ حَيَوَانٍ غِذَاءَهُ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 36 إِلَى 41"});
 var TYPES={inc:{n:"الْقَوَاطِعُ",c:[.15,.39,.92],t:"تَقْطَعُ الْغِذَاءَ.",css:"#2563eb"},can:{n:"الْأَنْيَابُ",c:[.86,.15,.15],t:"تُمَزِّقُ اللَّحْمَ.",css:"#dc2626"},mol:{n:"الْأَضْرَاسُ",c:[.09,.64,.29],t:"تَطْحَنُ الْغِذَاءَ.",css:"#16a34a"}};
@@ -10,10 +11,36 @@ var AN={
  horse:{name:"الْحِصَانُ",emoji:"🐴",diet:"آكِلُ أَعْشَابٍ",desc:"أَنْيَابٌ صَغِيرَةٌ جِدًّا، قَوَاطِعُ مُتَطَوِّرَةٌ، أَضْرَاسٌ مُتَطَوِّرَةٌ.",inc:{w:.26,h:.5,n:3},can:{w:.1,h:.14},mol:{w:.4,h:.3,n:4}},
  bil:{name:"حَيَوَانُ بِلَالٍ",emoji:"🐾",diet:"آكِلُ نَبَاتَاتٍ",desc:"قَوَاطِعُ كَبِيرَةٌ، لَيْسَ لَدَيْهِ أَنْيَابٌ، أَضْرَاسٌ مُتَطَوِّرَةٌ.",inc:{w:.36,h:.8,n:1},can:null,mol:{w:.36,h:.22,n:3}}
 };
+var PK={inc:{n:"الْقَوَاطِعُ",css:"#2563eb",t:"أَسْنَانٌ أَمَامِيَّةٌ تَقْطَعُ الْغِذَاءَ."},can:{n:"الْأَنْيَابُ",css:"#dc2626",t:"أَسْنَانٌ مُدَبَّبَةٌ تُمَزِّقُ اللَّحْمَ."},mol:{n:"الْأَضْرَاسُ",css:"#16a34a",t:"أَسْنَانٌ خَلْفِيَّةٌ تَطْحَنُ وَتَمْضَغُ الْغِذَاءَ."},non:{n:"لَا أَنْيَابَ",css:"#64748b",t:"لَا تُوجَدُ أَنْيَابٌ عِنْدَ هَذَا الْحَيَوَانِ."}};
+var PIC={
+ cat:{name:"الْقِطُّ",emoji:"🐱",src:"img/teeth-cat.jpg",diet:"آكِلُ لُحُومٍ",desc:"أَنْيَابٌ طَوِيلَةٌ حَادَّةٌ لِتَمْزِيقِ اللَّحْمِ، وَقَوَاطِعُ صَغِيرَةٌ، وَأَضْرَاسٌ حَادَّةٌ.",zoom:{x:.36,y:.58,s:2.3},kinds:["inc","can","mol"],spots:[
+  {x:.290,y:.490,k:"can",n:"نَابٌ"},{x:.349,y:.488,k:"can",n:"نَابٌ"},{x:.311,y:.663,k:"can",n:"نَابٌ"},{x:.356,y:.667,k:"can",n:"نَابٌ"},
+  {x:.307,y:.449,k:"inc",n:"قَاطِعَةٌ",r:.025},{x:.322,y:.450,k:"inc",n:"قَاطِعَةٌ",r:.025},{x:.335,y:.690,k:"inc",n:"قَاطِعَةٌ",r:.025},
+  {x:.409,y:.491,k:"mol",n:"ضِرْسٌ"},{x:.450,y:.503,k:"mol",n:"ضِرْسٌ"},{x:.448,y:.624,k:"mol",n:"ضِرْسٌ"},{x:.475,y:.591,k:"mol",n:"ضِرْسٌ"},{x:.427,y:.642,k:"mol",n:"ضِرْسٌ"}]},
+ horse:{name:"الْحِصَانُ",emoji:"🐴",src:"img/teeth-horse.jpg",diet:"آكِلُ أَعْشَابٍ",desc:"قَوَاطِعُ كَبِيرَةٌ تَقْطِفُ الْعُشْبَ، وَأَضْرَاسٌ عَرِيضَةٌ مُسَطَّحَةٌ تَطْحَنُهُ.",zoom:{x:.38,y:.60,s:1.9},kinds:["inc","mol"],spots:[
+  {x:.215,y:.527,k:"inc",n:"قَاطِعَةٌ",r:.03},{x:.262,y:.510,k:"inc",n:"قَاطِعَةٌ",r:.03},{x:.310,y:.485,k:"inc",n:"قَاطِعَةٌ",r:.03},
+  {x:.300,y:.775,k:"inc",n:"قَاطِعَةٌ",r:.03},{x:.373,y:.740,k:"inc",n:"قَاطِعَةٌ",r:.03},
+  {x:.417,y:.469,k:"mol",n:"ضِرْسٌ",r:.03},{x:.516,y:.428,k:"mol",n:"ضِرْسٌ",r:.03},{x:.521,y:.608,k:"mol",n:"ضِرْسٌ",r:.03},{x:.564,y:.573,k:"mol",n:"ضِرْسٌ",r:.03}]},
+ sq:{name:"السِّنْجَابُ (قَارِضٌ)",emoji:"🐿️",src:"img/teeth-squirrel.jpg",diet:"آكِلُ نَبَاتَاتٍ",desc:"قَاطِعَانِ كَبِيرَانِ بَارِزَانِ يَقْرِضَانِ الْبُذُورَ وَالْجُوزَ. لَا أَنْيَابَ لَهُ.",zoom:{x:.31,y:.66,s:2.1},kinds:["inc","mol","non"],spots:[
+  {x:.224,y:.634,k:"inc",n:"قَاطِعَةٌ",r:.035,t:"قَاطِعَةٌ كَبِيرَةٌ بَارِزَةٌ تَقْرِضُ الْغِذَاءَ."},{x:.278,y:.741,k:"inc",n:"قَاطِعَةٌ",r:.035,t:"قَاطِعَةٌ كَبِيرَةٌ بَارِزَةٌ تَقْرِضُ الْغِذَاءَ."},
+  {x:.34,y:.69,k:"non",n:"لَا نَابَ هُنَا",r:.03},
+  {x:.386,y:.706,k:"mol",n:"ضِرْسٌ",r:.025},{x:.417,y:.683,k:"mol",n:"ضِرْسٌ",r:.025}]}
+};
+var pcur=(/pic=(\w+)/.exec(location.hash)||[0,"cat"])[1];
 var cur=(/an=(\w+)/.exec(location.hash)||[0,"cat"])[1],sel=null;
 var IVORY=[.98,.95,.88];
 L.tabs([
-{label:"🦷 أَسْنَانُ الْحَيَوَانِ",build:function(p){
+{label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَنْظُرُ إِلَى أَسْنَانِ الْحَيَوَانِ ثُمَّ أَلْمِسُ"));
+  var r=L.el("div","row");p.appendChild(r);var holder=L.el("div");p.appendChild(holder);var bs={};
+  function show(){holder.innerHTML="";var a=PIC[pcur],kk={};a.kinds.forEach(function(k){kk[k]=PK[k];});
+    L.el;var d=L.el("div","","<b>"+a.emoji+" "+a.name+"</b> — "+a.diet);d.style.cssText="text-align:center;margin:4px 0";holder.appendChild(d);
+    PH.photo(holder,{src:a.src,ratio:.75,spots:a.spots,kinds:kk,zoom:a.zoom,alt:a.name});
+    var dd=L.el("div","learn",a.desc);holder.appendChild(dd);}
+  Object.keys(PIC).forEach(function(k){var b=L.el("button","b"+(k===pcur?" pri":""),PIC[k].emoji+" "+PIC[k].name);b.onclick=function(){pcur=k;Object.keys(bs).forEach(function(x){bs[x].className="b"+(x===k?" pri":"");});show();};bs[k]=b;r.appendChild(b);});
+  show();
+}},
+{label:"🦷 نَمُوذَجٌ ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){
   p.appendChild(L.el("h2","","أُدِيرُ الْفَكَّيْنِ بِإِصْبَعِي ثُمَّ أَلْمِسُ سِنًّا"));
   var r=L.el("div","row");p.appendChild(r);var bs={};
   Object.keys(AN).forEach(function(k){var b=L.el("button","b"+(k===cur?" pri":""),AN[k].emoji+" "+AN[k].name);b.onclick=function(){cur=k;sel=null;Object.keys(bs).forEach(function(x){bs[x].className="b"+(x===k?" pri":"");});build();info();};bs[k]=b;r.appendChild(b);});
