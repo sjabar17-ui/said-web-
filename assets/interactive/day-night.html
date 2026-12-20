@@ -48,6 +48,21 @@ input[type=range]{width:100%;height:34px;direction:ltr;accent-color:#16a34a}
 .score{float:left;background:#fef3c7;border-radius:12px;padding:0 10px;font-size:15px}
 .foot{color:#93c5fd;text-align:center;font-size:12px;margin:14px 0 0;line-height:1.7}
 .nogl{display:none;background:#fee2e2;color:#7f1d1d;padding:14px;border-radius:14px;font-weight:700;text-align:center}
+
+.skybox{background:#0f172a;border:3px solid #38bdf8;border-radius:18px;padding:10px 10px 12px;margin:10px 0;color:#e0f2fe}
+.skybox h2{margin:0 0 2px;font-size:19px;color:#fde68a}
+#skyCv{display:block;width:100%;aspect-ratio:2/1;border-radius:14px;background:#000}
+.skytxt{font-weight:700;text-align:center;font-size:16px;margin:6px 0 0;min-height:30px;color:#fff}
+.skynote{font-size:13.5px;color:#bae6fd;text-align:center;margin-top:2px}
+.ex{background:#fff;border:3px solid #0ea5e9}
+.ex .sent{font-size:17px;font-weight:700;margin:8px 0;line-height:2.3}
+.blank{display:inline-block;min-width:78px;border-bottom:3px dashed #0ea5e9;background:#f0f9ff;border-radius:8px;text-align:center;padding:0 8px;margin:0 3px;color:#0369a1;cursor:pointer;font-weight:700}
+.blank.f{border-bottom-style:solid;background:#e0f2fe}.blank.g{background:#bbf7d0;border-color:#16a34a;color:#14532d}.blank.x{background:#fecdd3;border-color:#e11d48;color:#881337}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{background:#fef9c3;border:2px solid #eab308;color:#713f12;padding:2px 14px;border-radius:14px;font-size:16px}
+.chip.sel{background:#facc15;box-shadow:0 0 0 3px #92400e}.chip.used{opacity:.35}
+.pal button{border:3px solid transparent}.pal button.on{border-color:#0f172a}
+#exSvg{display:block;width:100%;max-width:380px;margin:4px auto;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -80,9 +95,44 @@ input[type=range]{width:100%;height:34px;direction:ltr;accent-color:#16a34a}
   <input type="range" id="slider" min="0" max="1440" step="1" value="720" aria-label="سَاعَةُ الْيَوْمِ فِي الْجَزَائِرِ">
 </div>
 
+<div class="skybox">
+  <h2>👀 مَاذَا أَرَى مِنَ الْجَزَائِرِ؟</h2>
+  <canvas id="skyCv"></canvas>
+  <div class="skytxt" id="skyTxt"></div>
+  <div class="skynote">الشَّمْسُ لَا تَتَحَرَّكُ حَوْلَنَا؛ الْأَرْضُ هِيَ الَّتِي تَدُورُ، فَتَبْدُو الشَّمْسُ كَأَنَّهَا تَتَحَرَّكُ.</div>
+</div>
+
 <div class="box learn">
   <h2>📌 مَا أَتَعَلَّمُهُ</h2>
   <div>الشَّمْسُ تُضِيءُ نِصْفَ الْأَرْضِ فَقَطْ. الْجُزْءُ الْمُوَاجِهُ لِلشَّمْسِ يَكُونُ فِيهِ <b>النَّهَارُ</b>، وَالْجُزْءُ الَّذِي يَقَعُ فِي ظِلِّ الْأَرْضِ يَكُونُ فِيهِ <b>اللَّيْلُ</b>. وَلِأَنَّ الْأَرْضَ تَدُورُ حَوْلَ نَفْسِهَا مِنَ الْغَرْبِ نَحْوَ الشَّرْقِ، يَتَعَاقَبُ اللَّيْلُ وَالنَّهَارُ. الدَّوْرَةُ الْكَامِلَةُ تَدُومُ 24 سَاعَةً، وَهِيَ <b>يَوْمٌ</b> (لَيْلٌ + نَهَارٌ).</div>
+</div>
+
+<div class="box ex" id="ex1">
+  <h2>📖 تَمْرِينُ الْكِتَابِ (ص 77) — التَّمْرِينُ الْأَوَّلُ</h2>
+  <div style="font-size:14px">أَلْمِسْ كَلِمَةً ثُمَّ أَلْمِسِ الْفَرَاغَ الَّذِي تُكْمِلُهُ:</div>
+  <div class="chips" id="exChips"></div>
+  <div class="sent">الْأَرْضُ لَا تَتَوَقَّفُ عَنِ <span class="blank" data-a="الدَّوَرَانِ"></span>، وَ<span class="blank" data-a="الشَّمْسُ"></span> هِيَ الَّتِي تُضِيئُهَا.</div>
+  <div class="sent">عِنْدَمَا تَكُونُ الْجَزَائِرُ مُضَاءَةً بِنُورِ الشَّمْسِ يَكُونُ الْوَقْتُ <span class="blank" data-a="نَهَارًا"></span>، وَعِنْدَمَا تَغِيبُ عَلَيْهَا الشَّمْسُ يَحُلُّ <span class="blank" data-a="اللَّيْلُ"></span>.</div>
+  <div class="row"><button class="pri" id="exCheck">أَتَحَقَّقُ ✔</button></div>
+  <div class="fb" id="exFb"></div>
+</div>
+
+<div class="box ex" id="ex2">
+  <h2>🎨 التَّمْرِينُ الثَّانِي: أُلَوِّنُ الرَّسْمَ</h2>
+  <div style="font-size:14px">أَخْتَارُ اللَّوْنَ ثُمَّ أَلْمِسُ النِّصْفَ: جِهَةُ النَّهَارِ <b>أَصْفَرُ</b> وَجِهَةُ اللَّيْلِ <b>أَزْرَقُ</b>.</div>
+  <div class="row pal"><button id="pY" class="on" style="background:#fde047;color:#713f12">🟡 أَصْفَرُ</button><button id="pB" style="background:#60a5fa;color:#0c1f4a">🔵 أَزْرَقُ</button></div>
+  <svg id="exSvg" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#facc15" stroke="#eab308"><path d="M20 55h42v-8l18 13-18 13v-8H20z"/><path d="M20 95h42v-8l18 13-18 13v-8H20z"/><path d="M20 135h42v-8l18 13-18 13v-8H20z"/></g>
+    <text x="42" y="30" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">أَشِعَّةُ الشَّمْسِ</text>
+    <path id="hL" d="M215 25a80 80 0 0 0 0 160z" fill="#fff" stroke="#0f172a" stroke-width="3" style="cursor:pointer"/>
+    <path id="hR" d="M215 25a80 80 0 0 1 0 160z" fill="#fff" stroke="#0f172a" stroke-width="3" style="cursor:pointer"/>
+    <line x1="238" y1="8" x2="192" y2="202" stroke="#0f172a" stroke-width="2" stroke-dasharray="8 4 2 4" pointer-events="none"/>
+    <circle cx="262" cy="78" r="7" fill="#dc2626" stroke="#fff" stroke-width="2" pointer-events="none"/>
+    <text x="262" y="64" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle" pointer-events="none" style="paint-order:stroke;stroke:#fff;stroke-width:3px">الْجَزَائِرُ</text>
+  </svg>
+  <div class="q" style="font-size:16px">فِي أَيَّةِ فَتْرَةٍ تُوجَدُ الْجَزَائِرُ فِي هَذَا الرَّسْمِ؟</div>
+  <div class="row"><button id="aDay" class="opt" style="width:auto">☀ النَّهَارِ</button><button id="aNight" class="opt" style="width:auto">🌙 اللَّيْلِ</button></div>
+  <div class="fb" id="ex2Fb"></div>
 </div>
 
 <div class="box chal">
@@ -261,7 +311,7 @@ var last=performance.now();
 function frame(t){
   var dt=Math.min((t-last)/1000,0.1);last=t;
   if(playing&&!dragging&&!sliderBusy){theta+=dt*2*Math.PI/speeds[speedIdx];}
-  draw();updateUI();if(mopen)drawMap();requestAnimationFrame(frame);
+  draw();updateUI();drawSky();if(mopen)drawMap();requestAnimationFrame(frame);
 }
 
 /* ---------- التفاعل ---------- */
@@ -278,6 +328,96 @@ var sl=document.getElementById("slider");
 sl.addEventListener("input",function(){sliderBusy=true;setHour(sl.value/60);});
 function endSl(){sliderBusy=false;}
 sl.addEventListener("change",endSl);sl.addEventListener("pointerup",endSl);sl.addEventListener("touchend",endSl);
+
+/* ---------- مشهد السماء من الجزائر ---------- */
+var sky=document.getElementById("skyCv"),sxc=sky.getContext("2d");
+var SKYLL=MARK.dz,SKYF=SKYLL.lat*Math.PI/180,SKYL=SKYLL.lon*Math.PI/180;
+var STARS=[];(function(){var r=7;function rnd(){r=(r*16807)%2147483647;return r/2147483647;}for(var i=0;i<70;i++)STARS.push([rnd(),rnd()*0.62,0.6+rnd()*1.4]);})();
+function skyState(){
+  var up=earthToWorld(llToVec(SKYLL.lat,SKYLL.lon),theta);
+  var east=earthToWorld([Math.cos(SKYL),0,-Math.sin(SKYL)],theta);
+  var north=earthToWorld([-Math.sin(SKYF)*Math.sin(SKYL),Math.cos(SKYF),-Math.sin(SKYF)*Math.cos(SKYL)],theta);
+  var u=dotv(L,up),e=dotv(L,east),n=dotv(L,north);
+  var alt=Math.asin(Math.max(-1,Math.min(1,u)))*180/Math.PI,az=Math.atan2(e,n)*180/Math.PI;az=(az+360)%360;
+  return{alt:alt,az:az};
+}
+function mixc(a,b,t){return[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+function rgb(c,a){return"rgba("+c[0]+","+c[1]+","+c[2]+","+(a===undefined?1:a)+")";}
+var skyLast="";
+function drawSky(){
+  var w=sky.clientWidth;if(!w)return;var dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(W/2);
+  if(sky.width!==W||sky.height!==H){sky.width=W;sky.height=H;}
+  var st=skyState(),alt=st.alt,az=st.az,hz=H*0.72,x=sxc;
+  var t=Math.max(0,Math.min(1,(alt+9)/20));
+  var top=mixc([4,9,32],[36,132,224],t),bot=mixc([16,26,70],[150,210,245],t);
+  var g=x.createLinearGradient(0,0,0,hz);g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(bot));x.fillStyle=g;x.fillRect(0,0,W,H);
+  function fx(a){return(a-60)/240*W;}
+  var sxp=fx(az),syp=hz-Math.sin(Math.max(-0.5,alt*Math.PI/180))*(hz-H*0.10);
+  /* نجوم */
+  var sa=Math.max(0,Math.min(1,(-alt-2)/9));
+  if(sa>0){STARS.forEach(function(s){x.fillStyle="rgba(255,255,255,"+(sa*0.9)+")";x.beginPath();x.arc(s[0]*W,s[1]*H,s[2]*dpr,0,7);x.fill();});
+    var ma=fx(((az+180)%360)),my=hz-Math.sin(Math.min(1.2,Math.max(0.15,-alt*Math.PI/180+0.5)))*(hz-H*0.15);
+    x.fillStyle="rgba(254,249,195,"+sa+")";x.beginPath();x.arc(ma,my,H*0.055,0,7);x.fill();
+    x.fillStyle=rgb(mixc([4,9,32],[16,26,70],0.5),sa);x.beginPath();x.arc(ma+H*0.03,my-H*0.01,H*0.05,0,7);x.fill();}
+  /* وهج الشروق والغروب */
+  var gl2=Math.exp(-Math.pow(alt/7,2));
+  if(gl2>0.02&&az>60&&az<300){var rg=x.createRadialGradient(sxp,hz,0,sxp,hz,W*0.45);rg.addColorStop(0,"rgba(251,146,60,"+(0.85*gl2)+")");rg.addColorStop(0.5,"rgba(244,114,182,"+(0.30*gl2)+")");rg.addColorStop(1,"rgba(244,114,182,0)");x.fillStyle=rg;x.fillRect(0,0,W,hz);}
+  /* الشمس */
+  if(alt>-12&&az>45&&az<315){var R=H*0.075;var halo=x.createRadialGradient(sxp,syp,R*0.4,sxp,syp,R*3.2);halo.addColorStop(0,"rgba(254,240,138,.9)");halo.addColorStop(1,"rgba(254,240,138,0)");x.fillStyle=halo;x.fillRect(sxp-R*4,syp-R*4,R*8,R*8);
+    x.fillStyle=alt<8?"#fb923c":"#fde047";x.beginPath();x.arc(sxp,syp,R,0,7);x.fill();}
+  /* الأرض والبيوت */
+  var dk=Math.max(0,Math.min(1,(alt+6)/16));
+  var gcol=mixc([6,14,22],[34,120,60],dk),hcol=mixc([10,16,30],[226,214,186],dk),rcol=mixc([8,12,24],[190,90,60],dk);
+  x.fillStyle=rgb(gcol);x.beginPath();x.moveTo(0,hz);x.quadraticCurveTo(W*0.25,hz-H*0.06,W*0.5,hz-H*0.01);x.quadraticCurveTo(W*0.78,hz+H*0.02,W,hz-H*0.04);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();
+  var bw=W*0.10;
+  [[0.10,0.12],[0.22,0.16],[0.70,0.14],[0.83,0.11]].forEach(function(b){var bx=W*b[0],bh=H*b[1],by=hz+H*0.02-bh;
+    x.fillStyle=rgb(hcol);x.fillRect(bx,by,bw,bh);x.fillStyle=rgb(rcol);x.beginPath();x.moveTo(bx-bw*0.06,by);x.lineTo(bx+bw*0.5,by-bh*0.38);x.lineTo(bx+bw*1.06,by);x.closePath();x.fill();
+    if(dk<0.6){x.fillStyle="rgba(253,224,71,"+(1-dk/0.6)+")";x.fillRect(bx+bw*0.2,by+bh*0.25,bw*0.2,bh*0.25);x.fillRect(bx+bw*0.6,by+bh*0.25,bw*0.2,bh*0.25);}});
+  /* نخلة */
+  var px=W*0.58,py=hz+H*0.02;x.strokeStyle=rgb(mixc([20,14,10],[110,70,30],dk));x.lineWidth=4*dpr;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+4*dpr,py-H*0.12,px,py-H*0.22);x.stroke();
+  x.strokeStyle=rgb(mixc([6,20,16],[30,140,60],dk));x.lineWidth=3*dpr;for(var k=-2;k<=2;k++){x.beginPath();x.moveTo(px,py-H*0.22);x.quadraticCurveTo(px+k*H*0.05,py-H*0.30,px+k*H*0.09,py-H*0.20);x.stroke();}
+  /* التلميذ */
+  var cx=W*0.36,cy=H*0.90;x.fillStyle=rgb(mixc([14,20,36],[230,120,40],dk));x.beginPath();x.arc(cx,cy-H*0.085,H*0.032,0,7);x.fill();x.fillRect(cx-H*0.03,cy-H*0.05,H*0.06,H*0.10);
+  /* جهات */
+  x.font="bold "+Math.round(H*0.062)+"px CairoS,sans-serif";x.textAlign="center";
+  [["شَرْقٌ",90],["جَنُوبٌ",180],["غَرْبٌ",270]].forEach(function(d){var X=fx(d[1]);x.fillStyle="rgba(15,23,42,.65)";x.fillRect(X-H*0.12,hz+H*0.075,H*0.24,H*0.085);x.fillStyle="#fff";x.fillText(d[0],X,hz+H*0.14);});
+  /* نص */
+  var tx;
+  if(alt>8){tx=az<135?"☀ أَرَى الشَّمْسَ فِي جِهَةِ الشَّرْقِ — نَهَارٌ":az>225?"☀ أَرَى الشَّمْسَ فِي جِهَةِ الْغَرْبِ — نَهَارٌ":"☀ الشَّمْسُ عَالِيَةٌ فِي جِهَةِ الْجَنُوبِ — نَهَارٌ";}
+  else if(alt>-8){tx=az<180?"🌅 الشَّمْسُ تَشْرُقُ مِنَ الشَّرْقِ":"🌇 الشَّمْسُ تَغْرُبُ فِي الْغَرْبِ";}
+  else tx="🌙 الشَّمْسُ تَحْتَ الْأُفُقِ — لَيْلٌ، أَرَى الْقَمَرَ وَالنُّجُومَ";
+  if(tx!==skyLast){skyLast=tx;document.getElementById("skyTxt").textContent=tx;}
+}
+
+/* ---------- تمرينا الكتاب ---------- */
+(function(){
+  var words=["الشَّمْسُ","اللَّيْلُ","الدَّوَرَانِ","نَهَارًا"],ch=document.getElementById("exChips"),cur=null;
+  var blanks=Array.prototype.slice.call(document.querySelectorAll("#ex1 .blank"));
+  function render(){ch.innerHTML="";words.forEach(function(w){var b=document.createElement("button");b.className="chip";b.textContent=w;
+    var used=blanks.some(function(x){return x.getAttribute("data-v")===w;});
+    if(used)b.className+=" used";if(cur===w)b.className+=" sel";
+    b.onclick=function(){if(used)return;cur=(cur===w?null:w);render();};ch.appendChild(b);});}
+  blanks.forEach(function(b){b.textContent="٠٠٠٠٠".replace(/٠/g,"·");b.onclick=function(){
+    if(b.getAttribute("data-v")){b.removeAttribute("data-v");b.textContent="·····";b.className="blank";render();return;}
+    if(!cur)return;b.setAttribute("data-v",cur);b.textContent=cur;b.className="blank f";cur=null;render();};});
+  document.getElementById("exCheck").onclick=function(){var ok=0,miss=0;
+    blanks.forEach(function(b){var v=b.getAttribute("data-v");if(!v){miss++;return;}
+      if(v===b.getAttribute("data-a")){ok++;b.className="blank g";}else{b.className="blank x";}});
+    var fb=document.getElementById("exFb");
+    fb.textContent=ok==4?"🎉 أَحْسَنْتَ! أَكْمَلْتَ الْجُمَلَ كُلَّهَا صَحِيحَةً.":(miss?"أَمْلَأُ كُلَّ الْفَرَاغَاتِ أَوَّلًا.":"الْمُلَوَّنُ بِالْأَحْمَرِ خَاطِئٌ؛ أَلْمِسْهُ لِأُغَيِّرَهُ ثُمَّ أَتَحَقَّقُ مِنْ جَدِيدٍ.");};
+  blanks.forEach(function(b){b.textContent="·····";});render();
+  /* التمرين الثاني */
+  var col="Y",C={Y:"#fde047",B:"#60a5fa"},hL=document.getElementById("hL"),hR=document.getElementById("hR"),pY=document.getElementById("pY"),pB=document.getElementById("pB"),f2=document.getElementById("ex2Fb");
+  var paint={L:null,R:null};
+  function pal(c){col=c;pY.className=c=="Y"?"on":"";pB.className=c=="B"?"on":"";}
+  pY.onclick=function(){pal("Y");};pB.onclick=function(){pal("B");};
+  hL.onclick=function(){paint.L=col;hL.setAttribute("fill",C[col]);chk();};
+  hR.onclick=function(){paint.R=col;hR.setAttribute("fill",C[col]);chk();};
+  function chk(){if(!paint.L||!paint.R){f2.textContent="";return;}
+    f2.textContent=(paint.L=="Y"&&paint.R=="B")?"✅ صَحِيحٌ! الْجِهَةُ الْمُوَاجِهَةُ لِلشَّمْسِ نَهَارٌ، وَالْجِهَةُ الْأُخْرَى لَيْلٌ. الْآنَ أُجِيبُ عَنِ السُّؤَالِ.":"🤔 فَكِّرْ: الشَّمْسُ تُضِيءُ الْجِهَةَ الَّتِي تُوَاجِهُ الْأَسْهُمَ الصَّفْرَاءَ.";}
+  function ans(isNight){var ok=isNight;f2.textContent=ok?"🎉 صَحِيحٌ! الْجَزَائِرُ فِي النِّصْفِ الْمُظْلِمِ، أَيْ فِي اللَّيْلِ.":"😊 انْظُرْ إِلَى مَكَانِ النُّقْطَةِ الْحَمْرَاءِ: هَلْ تُوَاجِهُ أَشِعَّةَ الشَّمْسِ؟";}
+  document.getElementById("aDay").onclick=function(){ans(false);};document.getElementById("aNight").onclick=function(){ans(true);};
+})();
 
 /* ---------- اختبار ---------- */
 var Q=[
