@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>الْمِحْرَارُ وَتَجَمُّدُ الْمَاءِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"الْمِحْرَارُ وَتَجَمُّدُ الْمَاءِ",sub:"أَقْرَأُ دَرَجَةَ الْحَرَارَةِ، وَأَرَى مَتَى يَتَجَمَّدُ الْمَاءُ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 92 إِلَى 95"});
+var TMIN=-20,TMAX=50;
+var _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(){var c=_gc.apply(this,arguments);try{c.direction='ltr';}catch(e){}return c;};
+/* يرسم محرارًا عموديًا. geo={x,y,h} الأنبوب من y (أعلى) إلى y+h (أسفل) */
+function therm(c,g,T,opt){opt=opt||{};var x=g.x,y=g.y,h=g.h,w=g.w||26,bulbR=w*1.1;
+  function yOf(t){return y+h-(t-TMIN)/(TMAX-TMIN)*h;}
+  // جسم المحرار
+  c.fillStyle="#f8fafc";c.strokeStyle="#475569";c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(x-w/2,y-8,w,h+bulbR*1.2,w/2):c.rect(x-w/2,y-8,w,h+bulbR*1.2);c.fill();c.stroke();
+  // السائل
+  c.fillStyle="#dc2626";c.beginPath();c.arc(x,y+h+bulbR*.55,bulbR*.8,0,7);c.fill();
+  var ty=yOf(T);c.fillRect(x-w*.18,ty,w*.36,y+h+bulbR*.55-ty);
+  // التدريجات
+  c.strokeStyle="#334155";c.fillStyle="#0f172a";c.lineWidth=1.5;c.font="bold "+Math.round(w*.62)+"px CairoS,sans-serif";c.textAlign="left";c.textBaseline="middle";
+  for(var t=TMIN;t<=TMAX;t+=2){var yy=yOf(t),major=(t%10===0);c.beginPath();c.moveTo(x+w/2,yy);c.lineTo(x+w/2+(major?w*.55:w*.3),yy);c.lineWidth=major?2.2:1.2;c.stroke();if(major&&!opt.hideNums)c.fillText(t,x+w/2+w*.65,yy);}
+  if(opt.cLabel){c.textAlign="center";c.fillText("°C",x,y-w*.9);}
+  return {yOf:yOf,tubeX:[x-w/2,x+w/2],y:y,h:h,bulb:[x,y+h+bulbR*.55,bulbR]};}
+function tFromY(py,g){var t=TMIN+(g.y+g.h-py)/g.h*(TMAX-TMIN);t=Math.round(t/2)*2;return Math.max(TMIN,Math.min(TMAX,t));}
+function sceneFor(c,W,H,T){ // مشهد: ماء في كأس، يتجمد عند 0 فأقل
+  var cx=W*.5,top=H*.35,gw=W*.34,gh=H*.5;
+  c.fillStyle=T<=0?"#dbeafe":"#fef3c7";c.fillRect(0,0,W,H*.3);
+  c.font=Math.round(H*.18)+"px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(T<=0?"❄️":"☀️",W*.18,H*.16);
+  c.fillStyle="#e0f2fe";c.strokeStyle="#0369a1";c.lineWidth=4;c.beginPath();c.moveTo(cx-gw/2,top);c.lineTo(cx-gw*.42,top+gh);c.lineTo(cx+gw*.42,top+gh);c.lineTo(cx+gw/2,top);c.stroke();
+  var wl=top+gh*.25;c.beginPath();c.moveTo(cx-gw/2+gw*.04,wl);c.lineTo(cx-gw*.42+2,top+gh-3);c.lineTo(cx+gw*.42-2,top+gh-3);c.lineTo(cx+gw/2-gw*.04,wl);c.closePath();
+  c.fillStyle=T<=0?"#bfdbfe":"#38bdf8";c.fill();
+  if(T<=0){c.fillStyle="rgba(255,255,255,.9)";c.strokeStyle="#7dd3fc";c.lineWidth=2;for(var i=0;i<5;i++){var ix=cx-gw*.3+(i%3)*gw*.22+(i>2?gw*.1:0),iy=wl+gh*.12+(i>2?gh*.28:0);c.fillRect(ix,iy,gw*.18,gw*.18);c.strokeRect(ix,iy,gw*.18,gw*.18);}
+    c.fillStyle="#0369a1";c.font="bold "+Math.round(H*.07)+"px CairoS,sans-serif";c.fillText("جَلِيدٌ",cx,top+gh+H*.07);}
+  else{c.fillStyle="#0369a1";c.font="bold "+Math.round(H*.07)+"px CairoS,sans-serif";c.fillText("مَاءٌ سَائِلٌ",cx,top+gh+H*.07);}
+}
+var PARTS={deg:{n:"الدَّرَجَةُ الْمِئَوِيَّةُ (°C)",t:"وَحْدَةُ قِيَاسِ دَرَجَةِ الْحَرَارَةِ، وَيُرْمَزُ لَهَا بِـ °C."},scale:{n:"التَّدْرِيجَةُ",t:"الْخُطُوطُ وَالْأَرْقَامُ الَّتِي نَقْرَأُ عَلَيْهَا دَرَجَةَ الْحَرَارَةِ."},liq:{n:"السَّائِلُ الْمِحْرَارِيُّ",t:"يَصْعَدُ فِي الْأُنْبُوبِ إِذَا ارْتَفَعَتِ الْحَرَارَةُ وَيَنْزِلُ إِذَا انْخَفَضَتْ."},bulb:{n:"خَزَّانُ السَّائِلِ الْمِحْرَارِيِّ",t:"الْكُرَةُ الْمُمْتَلِئَةُ بِالسَّائِلِ فِي أَسْفَلِ الْمِحْرَارِ."}};
+L.tabs([
+{label:"🌡 أَجْزَاءُ الْمِحْرَارِ",build:function(p){
+  p.appendChild(L.el("h2","","المِسْ كُلَّ جُزْءٍ لِتَعْرِفَ اسْمَهُ"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var inf=L.el("div","learn");p.appendChild(inf);var sel=null,hit={},geo;
+  function info(){inf.innerHTML=sel?"<b>"+PARTS[sel].n+":</b> "+PARTS[sel].t:"يُسْتَخْدَمُ الْمِحْرَارُ لِتَعْيِينِ دَرَجَةِ حَرَارَةِ الْجِسْمِ، وَفِيهِ سُلَّمٌ مُدَرَّجٌ بِوَحَدَاتِ الدَّرَجَةِ الْمِئَوِيَّةِ (°C).";}
+  function draw(){var f=L.fit(cv,.9),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);geo={x:W*.2,y:H*.16,h:H*.58,w:W*.075};var T=22,g=therm(c,geo,T,{cLabel:true});
+    hit={deg:[g.tubeX[0]-W*.05,geo.y-H*.12,g.tubeX[1]+W*.05,geo.y-H*.01],scale:[g.tubeX[1]+4,geo.y,g.tubeX[1]+W*.14,geo.y+geo.h],liq:[g.tubeX[0],g.yOf(T),g.tubeX[1],geo.y+geo.h],bulb:[g.bulb[0]-g.bulb[2],g.bulb[1]-g.bulb[2],g.bulb[0]+g.bulb[2],g.bulb[1]+g.bulb[2]]};
+    var LX=W*.72,lab={deg:[LX,geo.y-H*.05],scale:[LX,geo.y+geo.h*.3],liq:[LX,geo.y+geo.h*.6],bulb:[LX,geo.y+geo.h*.98]},tgt={deg:[g.tubeX[1]+6,geo.y-H*.07],scale:[g.tubeX[1]+W*.14,geo.y+geo.h*.3],liq:[g.tubeX[1]+2,g.yOf(T)+(geo.y+geo.h-g.yOf(T))/2],bulb:[g.bulb[0]+g.bulb[2],g.bulb[1]]};
+    c.textAlign="center";c.textBaseline="middle";
+    Object.keys(lab).forEach(function(k){var on=sel===k,bx=LX-W*.24,bw=W*.48;c.strokeStyle=on?"#ea580c":"#64748b";c.lineWidth=on?3:2;c.beginPath();c.moveTo(tgt[k][0],tgt[k][1]);c.lineTo(bx,lab[k][1]);c.stroke();
+      c.fillStyle=on?"#fed7aa":"#fff";c.fillRect(bx,lab[k][1]-H*.04,bw,H*.08);c.strokeRect(bx,lab[k][1]-H*.04,bw,H*.08);c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.036)+"px CairoS,sans-serif";c.fillText(PARTS[k].n.replace(/ \(.*\)/,""),LX,lab[k][1]);});
+    hit.lab=lab;hit.LX=LX;}
+  cv.addEventListener("pointerup",function(e){var r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+    var H=cv.height,W=cv.width;for(var n in hit.lab){var l=hit.lab[n];if(Math.abs(x-l[0])<W*.26&&Math.abs(y-l[1])<H*.045){sel=n;draw();info();return;}}
+    for(var q in PARTS){var b=hit[q];if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){sel=q;draw();info();return;}}});
+  draw();info();window.addEventListener("resize",draw);
+}},
+{label:"👀 أَقْرَأُ الْمِحْرَارَ",build:function(p){
+  p.appendChild(L.el("h2","","مَا دَرَجَةُ الْحَرَارَةِ الَّتِي يَدُلُّ عَلَيْهَا الْمِحْرَارُ؟"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var box=L.el("div");p.appendChild(box);var fb=L.el("div","fb");p.appendChild(fb);var T=0,ans=false,sc=0,n=0;
+  function draw(){var f=L.fit(cv,.8),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);therm(c,{x:W*.45,y:H*.08,h:H*.68,w:W*.08},T,{cLabel:true});}
+  function nextQ(){n++;ans=false;T=(Math.floor(Math.random()*28)-8)*2;var set={};set[T]=1;while(Object.keys(set).length<4){var v=T+(Math.floor(Math.random()*7)-3)*2;if(v>=TMIN&&v<=TMAX)set[v]=1;}
+    var vals=Object.keys(set).map(Number).sort(function(a,b){return a-b;});box.innerHTML="";fb.textContent="";var r=L.el("div","row");box.appendChild(r);
+    vals.forEach(function(v){var b=L.el("button","b",v+" °C");b.style.direction="ltr";b.onclick=function(){if(ans)return;ans=true;if(v===T){sc++;b.className="b pri";fb.textContent="🎉 صَحِيحٌ! الدَّرَجَةُ "+T+" °C ("+sc+" مِنْ "+n+")";}else{b.className="b warn";fb.textContent="😊 الدَّرَجَةُ الصَّحِيحَةُ هِيَ "+T+" °C. ("+sc+" مِنْ "+n+")";}};r.appendChild(b);});
+    var nx=L.el("button","b","مِحْرَارٌ آخَرُ ⬅");nx.onclick=nextQ;var r2=L.el("div","row");r2.appendChild(nx);box.appendChild(r2);draw();}
+  nextQ();window.addEventListener("resize",draw);
+}},
+{label:"🖍 أُلَوِّنُ الْمِحْرَارَ",build:function(p){
+  p.appendChild(L.el("h2","","أَسْحَبُ السَّائِلَ إِلَى الدَّرَجَةِ الْمَطْلُوبَةِ"));
+  var TG=[15,28,-6,40,0,10],gi=0,T=0,cv=L.el("canvas","cv");var tg=L.el("div","big");p.appendChild(tg);p.appendChild(cv);var fb=L.el("div","fb");p.appendChild(fb);var r=L.el("div","row");p.appendChild(r);
+  var ck=L.el("button","b pri","✔ تَحَقَّقْ"),nx=L.el("button","b","دَرَجَةٌ أُخْرَى ⬅");r.appendChild(ck);r.appendChild(nx);var geo;
+  function draw(){var f=L.fit(cv,.8),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);geo={x:W*.45,y:H*.08,h:H*.68,w:W*.08};therm(c,geo,T,{cLabel:true});c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.07)+"px CairoS,sans-serif";c.textAlign="right";c.textBaseline="middle";c.fillText(T+" °C",W*.28,geo.y+geo.h/2);}
+  function setT(e){var r=cv.getBoundingClientRect(),k=cv.height/r.height,y=(e.clientY-r.top)*k;T=tFromY(y,geo);draw();}
+  var dn=false;cv.addEventListener("pointerdown",function(e){dn=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}setT(e);});cv.addEventListener("pointermove",function(e){if(dn)setT(e);});cv.addEventListener("pointerup",function(){dn=false;});
+  function show(){tg.innerHTML="الدَّرَجَةُ الْمَطْلُوبَةُ: <span style='color:#dc2626;direction:ltr;display:inline-block'>"+TG[gi]+" °C</span>";fb.textContent="";T=0;draw();}
+  ck.onclick=function(){fb.textContent=T===TG[gi]?"🎉 أَحْسَنْتَ! لَوَّنْتَ الْمِحْرَارَ عِنْدَ "+T+" °C.":"🤔 الْمِحْرَارُ يُشِيرُ إِلَى "+T+" °C. حَاوِلْ مَرَّةً أُخْرَى.";};
+  nx.onclick=function(){gi=(gi+1)%TG.length;show();};show();window.addEventListener("resize",draw);
+}},
+{label:"🧊 مَتَى يَتَجَمَّدُ الْمَاءُ؟",build:function(p){
+  p.appendChild(L.el("h2","","أُغَيِّرُ دَرَجَةَ الْحَرَارَةِ وَأُرَاقِبُ الْمَاءَ"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var sl=L.el("input");sl.type="range";sl.min=-20;sl.max=40;sl.value=15;p.appendChild(sl);var inf=L.el("div","learn");p.appendChild(inf);
+  function draw(){var T=+sl.value,f=L.fit(cv,.75),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);sceneFor(c,W,H,T);
+    var oldMin=TMIN,oldMax=TMAX;therm(c,{x:W*.82,y:H*.1,h:H*.62,w:W*.06},T,{hideNums:true,cLabel:true});
+    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.08)+"px CairoS,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(T+" °C",W*.2,H*.9);
+    inf.innerHTML=T<0?"<b>أَقَلُّ مِنَ الصِّفْرِ الْمِئَوِيِّ:</b> يَكُونُ الْمَاءُ فِي حَالَةٍ <b>صُلْبَةٍ</b> (جَلِيدٌ).":T===0?"<b>0 °C:</b> دَرَجَةُ حَرَارَةِ تَجَمُّدِ الْمَاءِ هِيَ الصِّفْرُ الْمِئَوِيُّ.":"<b>أَعْلَى مِنَ الصِّفْرِ الْمِئَوِيِّ:</b> يَكُونُ الْمَاءُ فِي حَالَةٍ <b>سَائِلَةٍ</b>.";}
+  sl.oninput=draw;draw();window.addEventListener("resize",draw);
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>دَرَجَةُ تَجَمُّدِ الْمَاءِ هِيَ الصِّفْرُ الْمِئَوِيُّ: <b style='direction:ltr;display:inline-block'>0 °C</b>. يَبْقَى الْمَاءُ مُتَجَمِّدًا تَحْتَ هَذِهِ الدَّرَجَةِ."));
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"مَاذَا نَسْتَعْمِلُ لِتَعْيِينِ دَرَجَةِ الْحَرَارَةِ؟",o:["الْمِيزَانَ","الْمِحْرَارَ","الْمِسْطَرَةَ","الْمِكْيَالَ"],c:1},
+ {q:"بِمَاذَا نَرْمُزُ لِلدَّرَجَةِ الْمِئَوِيَّةِ؟",o:["kg","m","°C","g"],c:2},
+ {q:"دَرَجَةُ حَرَارَةِ تَجَمُّدِ الْمَاءِ هِيَ:",o:["10 °C","0 °C","100 °C","-20 °C"],c:1},
+ {q:"إِذَا كَانَتِ الْحَرَارَةُ أَقَلَّ مِنْ 0 °C يَكُونُ الْمَاءُ:",o:["سَائِلًا","غَازًا","جَلِيدًا (صُلْبًا)","يَخْتَفِي"],c:2},
+ {q:"إِذَا ارْتَفَعَتِ الْحَرَارَةُ فَإِنَّ السَّائِلَ فِي الْمِحْرَارِ:",o:["يَنْزِلُ","يَبْقَى كَمَا هُوَ","يَصْعَدُ","يَخْتَفِي"],c:2},
+ {q:"عِنْدَ دَرَجَةٍ أَعْلَى مِنَ الصِّفْرِ الْمِئَوِيِّ يَكُونُ الْمَاءُ:",o:["صُلْبًا","سَائِلًا","جَلِيدًا","ثَلْجًا"],c:1}]);}}
+]);
+L.foot("رُسُومٌ تَوْضِيحِيَّةٌ لِلْمِحْرَارِ.");
+</script></body></html>

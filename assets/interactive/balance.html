@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>الْمِيزَانُ وَقِيَاسُ الْكُتْلَةِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"الْمِيزَانُ وَقِيَاسُ الْكُتْلَةِ",sub:"أُقَارِنُ الْكُتَلَ وَأَزِنُ بِمِيزَانِ رُوبِيرْفَالْ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 106 إِلَى 109"});
+var _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(){var c=_gc.apply(this,arguments);try{c.direction='ltr';}catch(e){}return c;};
+/* ميزان: يرسم عاتقًا يميل بحسب الفرق. items: {l:[{e,m}],r:[...]} */
+function ang(ml,mr){var d=mr-ml;if(Math.abs(d)<1e-6)return 0;return 0.32*Math.tanh(d/(0.35*(ml+mr)+30));}
+function drawBal(cv,st,hl){var f=L.fit(cv,.78),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);
+  var px=W/2,py=H*.3,a=st.a,half=W*.36,hit={};
+  // قاعدة وعمود
+  c.fillStyle="#475569";c.strokeStyle="#1e293b";c.lineWidth=3;c.fillRect(px-W*.22,H*.9,W*.44,H*.05);c.strokeRect(px-W*.22,H*.9,W*.44,H*.05);hit.base=[px-W*.22,H*.9,px+W*.22,H*.95];
+  c.fillStyle="#94a3b8";c.fillRect(px-W*.02,py,W*.04,H*.9-py);c.strokeRect(px-W*.02,py,W*.04,H*.9-py);
+  // تدريجات
+  var sr=H*.2,sy=py+H*.12;c.strokeStyle="#334155";c.lineWidth=2;c.fillStyle="#fff";c.beginPath();c.arc(px,py,sr+H*.02,Math.PI*.2,Math.PI*.8);c.stroke();
+  for(var k=-4;k<=4;k++){var aa=Math.PI/2+k*.075;c.beginPath();c.moveTo(px+Math.cos(aa)*sr,py+Math.sin(aa)*sr);c.lineTo(px+Math.cos(aa)*(sr+H*(k===0?.035:.02)),py+Math.sin(aa)*(sr+H*(k===0?.035:.02)));c.lineWidth=k===0?3:1.5;c.stroke();}
+  c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.04)+"px CairoS,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("0",px,py+sr+H*.075);
+  hit.scale=[px-sr,py+sr*.4,px+sr,py+sr+H*.1];
+  // مؤشر
+  var pa=Math.PI/2+a*2.2;c.strokeStyle="#dc2626";c.lineWidth=4;c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.cos(pa)*sr*1.05,py+Math.sin(pa)*sr*1.05);c.stroke();hit.ptr=[px-sr*.5,py+sr*.5,px+sr*.5,py+sr*1.1];
+  // عاتق
+  var ex=Math.cos(a)*half,ey=Math.sin(a)*half;c.strokeStyle="#0f172a";c.lineWidth=H*.025;c.lineCap="round";c.beginPath();c.moveTo(px-ex,py-ey);c.lineTo(px+ex,py+ey);c.stroke();
+  c.fillStyle="#f59e0b";c.beginPath();c.arc(px,py,H*.025,0,7);c.fill();hit.beam=[px-half,py-H*.08,px+half,py+H*.08];
+  // كفتان (تبقيان أفقيتين)
+  [[-1,"l"],[1,"r"]].forEach(function(d){var X=px+d[0]*ex,Y=py+d[0]*ey,pw=W*.25,pY=Y+H*.3;
+    c.strokeStyle="#64748b";c.lineWidth=2;c.beginPath();c.moveTo(X,Y);c.lineTo(X-pw*.45,pY);c.moveTo(X,Y);c.lineTo(X+pw*.45,pY);c.stroke();
+    c.fillStyle="#fcd34d";c.strokeStyle="#92400e";c.lineWidth=3;c.beginPath();c.moveTo(X-pw/2,pY);c.lineTo(X+pw/2,pY);c.lineTo(X+pw*.38,pY+H*.05);c.lineTo(X-pw*.38,pY+H*.05);c.closePath();c.fill();c.stroke();
+    st.pan[d[1]]={x:X-pw/2,y:pY-H*.12,w:pw,h:H*.17};hit["pan"+d[1]]=[X-pw/2,pY-H*.12,X+pw/2,pY+H*.06];
+    var its=st[d[1]];c.font=Math.round(H*.075)+"px sans-serif";c.fillStyle="#0f172a";its.forEach(function(it,i){var ix=X-pw*.32+(i%3)*pw*.32,iy=pY-H*.05-Math.floor(i/3)*H*.075;
+      if(it.w){c.fillStyle="#b45309";c.fillRect(ix-H*.03,iy-H*.03,H*.07,H*.06);c.fillStyle="#fff";c.font="bold "+Math.round(H*.03)+"px CairoS,sans-serif";c.fillText(it.w,ix+H*.005,iy);}else{c.font=Math.round(H*.075)+"px sans-serif";c.fillText(it.e,ix,iy);}});});
+  if(hl){var b=hit[hl];if(b){c.strokeStyle="#ea580c";c.lineWidth=4;c.setLineDash([8,6]);c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);c.setLineDash([]);}}
+  return hit;}
+function mass(a){return a.reduce(function(s,i){return s+i.m;},0);}
+function Anim(cv,st,draw){var cur=0;(function loop(){if(!document.body.contains(cv))return;var tg=ang(mass(st.l),mass(st.r));cur+=(tg-cur)*.12;if(Math.abs(tg-cur)<1e-4)cur=tg;st.a=cur;draw();requestAnimationFrame(loop);})();}
+var FRUIT=[{e:"🍎",n:"تُفَّاحَةٌ",m:180},{e:"🍊",n:"بُرْتُقَالَةٌ",m:150},{e:"🍋",n:"لَيْمُونَةٌ",m:100},{e:"🍌",n:"مَوْزَةٌ",m:120},{e:"🍉",n:"قِطْعَةُ بِطِّيخٍ",m:300}];
+var PARTS={beam:{n:"الْعَاتِقُ",t:"الْقَضِيبُ الْأُفُقِيُّ الَّذِي يَحْمِلُ الْكَفَّتَيْنِ وَيَمِيلُ."},panl:{n:"الْكَفَّتَانِ",t:"نَضَعُ فِي إِحْدَاهُمَا الْجِسْمَ وَفِي الْأُخْرَى الْكُتَلَ الْمُرَقَّمَةَ."},ptr:{n:"الْمُؤَشِّرُ",t:"يُشِيرُ إِلَى التَّدْرِيجَةِ (0) عِنْدَ التَّوَازُنِ."},scale:{n:"التَّدْرِيجَاتُ",t:"عِنْدَ التَّوَازُنِ يُشِيرُ الْمُؤَشِّرُ إِلَى الصِّفْرِ (0)."},base:{n:"قَاعِدَةُ الْمِيزَانِ",t:"تَحْمِلُ الْمِيزَانَ كُلَّهُ وَتُثَبِّتُهُ."}};
+L.tabs([
+{label:"⚖️ أَجْزَاءُ الْمِيزَانِ",build:function(p){
+  p.appendChild(L.el("h2","","المِسْ جُزْءًا مِنْ مِيزَانِ رُوبِيرْفَالْ"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var inf=L.el("div","learn");p.appendChild(inf);var sel=null,hit,st={l:[{e:"🍎",m:180}],r:[],a:0,pan:{}};
+  function info(){inf.innerHTML=sel?"<b>"+PARTS[sel].n+":</b> "+PARTS[sel].t:"مِيزَانُ «رُوبِيرْفَالْ» يَعْتَمِدُ عَلَى تَوَازُنِ الْأَجْسَامِ الَّتِي تُوضَعُ عَلَى كَفَّتَيْهِ. <span style='color:#64748b'>المِسْ جُزْءًا.</span>";}
+  Anim(cv,st,function(){hit=drawBal(cv,st,sel);});
+  cv.addEventListener("pointerup",function(e){var r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,order=["ptr","scale","panl","panr","beam","base"];
+    for(var i=0;i<order.length;i++){var n=order[i],b=hit[n];if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){sel=(n==="panr"?"panl":n);info();return;}}});
+  info();
+}},
+{label:"🍎 أُقَارِنُ كُتْلَتَيْنِ",build:function(p){
+  p.appendChild(L.el("h2","","أَيُّهُمَا أَثْقَلُ؟ اخْتَرْ شَيْئًا ثُمَّ اضْغَطْ عَلَى الْكَفَّةِ"));
+  var st={l:[],r:[],a:0,pan:{}},cv=L.el("canvas","cv"),sel=null,hit;var tr=L.el("div","row");p.appendChild(tr);p.appendChild(cv);var fb=L.el("div","learn");p.appendChild(fb);var bs=[];
+  FRUIT.forEach(function(f,i){var b=L.el("button","b",f.e+" "+f.n);b.onclick=function(){sel=i;bs.forEach(function(x,j){x.className="b"+(j===i?" warn":"");});fb.innerHTML="الْآنَ اضْغَطْ عَلَى إِحْدَى الْكَفَّتَيْنِ لِتَضَعَ "+f.n+".";};bs.push(b);tr.appendChild(b);});
+  var rs=L.el("button","b","↺ أُفْرِغُ الْكَفَّتَيْنِ");rs.onclick=function(){st.l=[];st.r=[];msg();};tr.appendChild(rs);
+  Anim(cv,st,function(){hit=drawBal(cv,st);});
+  function msg(){var a=mass(st.l),b=mass(st.r);fb.innerHTML=!st.l.length&&!st.r.length?"اخْتَرْ شَيْئًا ثُمَّ اضْغَطْ عَلَى كَفَّةٍ.":(Math.abs(a-b)<1?"الْمِيزَانُ مُتَوَازِنٌ: الْكُتْلَتَانِ <b>مُتَسَاوِيَتَانِ</b> (الْمُؤَشِّرُ عِنْدَ 0).":"الْكَفَّةُ "+(a>b?"الْيُسْرَى":"الْيُمْنَى")+" أَنْزَلُ، فَهِيَ تَحْمِلُ الْجِسْمَ <b>الْأَثْقَلَ</b>.");}
+  cv.addEventListener("pointerup",function(e){var r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+    ["l","r"].forEach(function(s){var b=hit["pan"+s];if(b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){if(sel!=null&&st[s].length<6){st[s].push({e:FRUIT[sel].e,m:FRUIT[sel].m});}else if(sel==null&&st[s].length){st[s].pop();}msg();}});});
+  msg();
+}},
+{label:"🔢 أَزِنُ بِالْكُتَلِ الْمُرَقَّمَةِ",build:function(p){
+  p.appendChild(L.el("h2","","أَضَعُ كُتَلًا مُرَقَّمَةً حَتَّى يَتَوَازَنَ الْمِيزَانُ"));
+  var OBJ=[{e:"🍋",n:"لَيْمُونَةٌ",m:100},{e:"🍊",n:"بُرْتُقَالَةٌ",m:150},{e:"🍎",n:"تُفَّاحَةٌ",m:180},{e:"✏️",n:"مِقْلَمَةٌ",m:200},{e:"🍉",n:"بِطِّيخَةٌ صَغِيرَةٌ",m:500}],oi=0,W=[200,100,50,20,10,5];
+  var st={l:[],r:[],a:0,pan:{}},cv=L.el("canvas","cv"),tg=L.el("div","big");p.appendChild(tg);p.appendChild(cv);
+  var r=L.el("div","row");p.appendChild(r);var info=L.el("div","learn");p.appendChild(info);var rv=L.el("div","row");p.appendChild(rv);
+  function setObj(){st.l=[{e:OBJ[oi].e,m:OBJ[oi].m}];st.r=[];tg.innerHTML=OBJ[oi].e+" "+OBJ[oi].n+": كُتْلَتُهَا مَجْهُولَةٌ";upd();}
+  function sumW(){return st.r.reduce(function(s,i){return s+i.m;},0);}
+  function upd(){var s=sumW(),m=OBJ[oi].m;info.innerHTML=Math.abs(s-m)<1?"⚖️ تَوَازَنَ الْمِيزَانُ! كُتْلَةُ "+OBJ[oi].n+" = مَجْمُوعُ الْكُتَلِ الْمُرَقَّمَةِ = <b style='direction:ltr;display:inline-block'>"+s+" g</b> 🎉":"مَجْمُوعُ الْكُتَلِ فِي الْكَفَّةِ الْيُمْنَى: <b style='direction:ltr;display:inline-block'>"+s+" g</b>. "+(s<m?"الْكَفَّةُ الْيُسْرَى أَثْقَلُ، أَضِفْ كُتْلَةً.":"الْكَفَّةُ الْيُمْنَى أَثْقَلُ، أَزِلْ كُتْلَةً.");}
+  W.forEach(function(w){var b=L.el("button","b","+ "+w+" g");b.style.direction="ltr";b.onclick=function(){if(st.r.length<6){st.r.push({w:w,m:w});upd();}};r.appendChild(b);});
+  var un=L.el("button","b warn","↩ أُزِيلُ آخِرَ كُتْلَةٍ");un.onclick=function(){st.r.pop();upd();};var nx=L.el("button","b pri","جِسْمٌ آخَرُ ⬅");nx.onclick=function(){oi=(oi+1)%OBJ.length;setObj();};rv.appendChild(un);rv.appendChild(nx);
+  Anim(cv,st,function(){drawBal(cv,st);});setObj();
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>كُتْلَةُ الْجِسْمِ = مَجْمُوعُ الْكُتَلِ الْمُرَقَّمَةِ عِنْدَ التَّوَازُنِ. نَقِيسُ الْكُتْلَةَ بِالْغِرَامِ (g) وَالْكِيلُوغِرَامِ (kg). <b style='direction:ltr;display:inline-block'>1 kg = 1000 g</b>"));
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"عِنْدَ تَوَازُنِ مِيزَانِ رُوبِيرْفَالْ يُشِيرُ الْمُؤَشِّرُ إِلَى:",o:["التَّدْرِيجَةِ 0","أَكْبَرِ رَقْمٍ","الْيَمِينِ","لَا يَتَحَرَّكُ أَبَدًا"],c:0},
+ {q:"الْكَفَّةُ الَّتِي تَحْمِلُ الْجِسْمَ الْأَثْقَلَ تَكُونُ:",o:["إِلَى الْأَعْلَى","إِلَى الْأَسْفَلِ","فِي الْوَسَطِ دَائِمًا","غَائِبَةً"],c:1},
+ {q:"عِنْدَ التَّوَازُنِ تَكُونُ كُتْلَةُ الْجِسْمِ:",o:["أَكْبَرَ مِنْ مَجْمُوعِ الْكُتَلِ الْمُرَقَّمَةِ","تُسَاوِي مَجْمُوعَ الْكُتَلِ الْمُرَقَّمَةِ","أَصْغَرَ مِنْهُ","صِفْرًا"],c:1},
+ {q:"أَيُّ وَحْدَتَيْنِ نَقِيسُ بِهِمَا الْكُتْلَةَ؟",o:["الْمِتْرُ وَالسَّنْتِمِتْرُ","الْغِرَامُ وَالْكِيلُوغِرَامُ","اللِّتْرُ وَالْمِلِّيلِتْرُ","الدَّرَجَةُ وَالسَّاعَةُ"],c:1},
+ {q:"1 kg يُسَاوِي:",o:["10 g","100 g","1000 g","1 g"],c:2},
+ {q:"عَمَلِيَّةُ الْوَزْنِ هِيَ:",o:["قِيَاسُ كُتْلَةِ الْجِسْمِ","قِيَاسُ طُولِ الْجِسْمِ","قِيَاسُ حَرَارَتِهِ","قِيَاسُ لَوْنِهِ"],c:0}]);}}
+]);
+L.foot("الْكُتَلُ الْمَكْتُوبَةُ فِي الْأَلْعَابِ تَقْرِيبِيَّةٌ لِلتَّدْرِيبِ فَقَطْ.");
+</script></body></html>

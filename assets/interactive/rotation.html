@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>جِهَةُ دَوَرَانِ الْأَرْضِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"جِهَةُ دَوَرَانِ الْأَرْضِ",sub:"ظِلُّ الْعَصَا يَتَحَرَّكُ... فَمَاذَا يَعْنِي ذَلِكَ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 78 وَ79"});
+var _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(){var c=_gc.apply(this,arguments);try{c.direction='ltr';}catch(e){}return c;};
+function fmt(h){var m=Math.round(h*60),hh=Math.floor(m/60)%24,mm=m%60;return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;}
+L.tabs([
+{label:"🔩 ظِلُّ الْعَصَا",build:function(p){
+  p.appendChild(L.el("h2","","أُحَرِّكُ الشَّمْسَ وَأُرَاقِبُ الظِّلَّ (نَنْظُرُ مِنْ فَوْقُ)"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var sl=L.el("input");sl.type="range";sl.min=6;sl.max=18;sl.step=.05;sl.value=8;p.appendChild(sl);
+  var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","▶ شَغِّلِ النَّهَارَ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);var playing=false,trail=[];
+  function draw(){var f=L.fit(cv,.95),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);var h=+sl.value,cx=W/2,cy=H*.56,R=Math.min(W,H)*.35;
+    // أرض
+    c.fillStyle="#bbf7d0";c.strokeStyle="#16a34a";c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.stroke();
+    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.05)+"px CairoS,sans-serif";c.textAlign="center";c.textBaseline="middle";
+    c.fillText("شَمَالٌ",cx,cy-R-H*.04);c.fillText("جَنُوبٌ",cx,cy+R+H*.04);c.fillText("شَرْقٌ",cx+R+W*.01,cy-H*.04);c.fillText("غَرْبٌ",cx-R-W*.01,cy-H*.04);
+    var phi=Math.PI*(h-6)/12,el=.18+1.05*Math.sin(phi),len=Math.min(R*1.05,R*.35/Math.tan(el));
+    // مسار الظل
+    c.fillStyle="rgba(71,85,105,.45)";for(var t=6;t<=18;t+=.5){var ph=Math.PI*(t-6)/12,e2=.18+1.05*Math.sin(ph),l2=Math.min(R*1.05,R*.35/Math.tan(e2));c.beginPath();c.arc(cx-Math.cos(ph)*l2,cy-Math.sin(ph)*l2*-1*-1+0,3,0,7);c.fill();}
+    // الظل
+    var sx=cx-Math.cos(phi)*len,sy=cy-Math.sin(phi)*len; // ظل عكس اتجاه الشمس (الشمس في الجنوب = أسفل الشاشة)
+    sy=cy-Math.sin(phi)*len*1; // شمالا (أعلى)
+    c.strokeStyle="#334155";c.lineWidth=H*.03;c.lineCap="round";c.beginPath();c.moveTo(cx,cy);c.lineTo(sx,sy);c.stroke();
+    // عصا
+    c.fillStyle="#b45309";c.beginPath();c.arc(cx,cy,H*.025,0,7);c.fill();
+    // شمس على الحافة
+    var ux=cx+Math.cos(phi)*R*1.0,uy=cy+Math.sin(phi)*R*1.0;c.font=Math.round(H*.1)+"px sans-serif";c.fillText("☀️",ux,uy);
+    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.055)+"px CairoS,sans-serif";c.fillText("السَّاعَةُ "+fmt(h),cx,H*.045);
+    inf.innerHTML=h<10?"فِي الصَّبَاحِ تَكُونُ الشَّمْسُ فِي جِهَةِ <b>الشَّرْقِ</b> فَيَقَعُ الظِّلُّ جِهَةَ <b>الْغَرْبِ</b>.":h<14?"فِي الظَّهِيرَةِ تَكُونُ الشَّمْسُ عَالِيَةً (فِي الْجَنُوبِ) فَيَكُونُ الظِّلُّ <b>قَصِيرًا</b> جِهَةَ الشَّمَالِ.":"بَعْدَ الظُّهْرِ تَتَّجِهُ الشَّمْسُ نَحْوَ <b>الْغَرْبِ</b> فَيَتَحَرَّكُ الظِّلُّ نَحْوَ <b>الشَّرْقِ</b>.";}
+  sl.oninput=function(){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";draw();};
+  pl.onclick=function(){playing=!playing;pl.textContent=playing?"⏸ أَوْقِفْ":"▶ شَغِّلِ النَّهَارَ";if(playing&&+sl.value>=18)sl.value=6;};
+  (function loop(){if(!document.body.contains(cv))return;if(playing){sl.value=Math.min(18,+sl.value+.03);if(+sl.value>=18){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";}draw();}requestAnimationFrame(loop);})();
+  draw();window.addEventListener("resize",draw);
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَلَاحِظُهُ</h2>تَبْدُو الشَّمْسُ كَأَنَّهَا تَتَحَرَّكُ مِنَ <b>الشَّرْقِ</b> نَحْوَ <b>الْغَرْبِ</b>، وَيَتَحَرَّكُ ظِلُّ الْعَصَا مِنَ <b>الْغَرْبِ</b> نَحْوَ <b>الشَّرْقِ</b>."));
+}},
+{label:"🌍 دَوَرَانُ الْأَرْضِ",build:function(p){
+  p.appendChild(L.el("h2","","الْأَرْضُ تَدُورُ حَوْلَ نَفْسِهَا (نَنْظُرُ مِنْ فَوْقِ الْقُطْبِ الشَّمَالِيِّ)"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","⏸ أَوْقِفْ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);
+  var playing=true,ang=Math.PI*.5; // زاوية موضع الجزائر
+  function draw(){var f=L.fit(cv,.8),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);var cx=W*.5,cy=H*.5,R=Math.min(W,H)*.33;
+    c.fillStyle="#fde68a";c.font=Math.round(H*.16)+"px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("☀️",W*.9,cy);
+    c.strokeStyle="#f59e0b";c.lineWidth=3;for(var i=-2;i<=2;i++){c.beginPath();c.moveTo(W*.8,cy+i*R*.35);c.lineTo(cx+R*1.1,cy+i*R*.35);c.stroke();}
+    c.fillStyle="#1e3a8a";c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.fillStyle="#38bdf8";c.beginPath();c.arc(cx,cy,R,-Math.PI/2,Math.PI/2,true);c.closePath();c.fill();
+    c.fillStyle="#fff";c.font="bold "+Math.round(H*.05)+"px CairoS,sans-serif";c.fillText("لَيْلٌ",cx-R*.5,cy-R*.15);c.fillStyle="#0f172a";c.fillText("نَهَارٌ",cx+R*.5,cy-R*.15);
+    // سهم الدوران (عكس عقارب الساعة من فوق القطب الشمالي = من الغرب إلى الشرق)
+    c.strokeStyle="#dc2626";c.lineWidth=5;c.beginPath();c.arc(cx,cy,R*1.2,.2*Math.PI,-.75*Math.PI,true);c.stroke();
+    var ax=cx+Math.cos(-.75*Math.PI)*R*1.2,ay=cy+Math.sin(-.75*Math.PI)*R*1.2;c.fillStyle="#dc2626";c.beginPath();c.moveTo(ax,ay);c.lineTo(ax+Math.cos(-.75*Math.PI+Math.PI/2)*14+Math.cos(-.75*Math.PI)*-4,ay+Math.sin(-.75*Math.PI+Math.PI/2)*14);c.lineTo(ax+Math.cos(-.75*Math.PI-Math.PI/2)*14,ay+Math.sin(-.75*Math.PI-Math.PI/2)*14);c.closePath();c.fill();
+    // الجزائر
+    var px=cx+Math.cos(ang)*R*.82,py=cy-Math.sin(ang)*R*.82,day=Math.cos(ang)>0;c.fillStyle="#fff";c.strokeStyle="#14532d";c.lineWidth=4;c.beginPath();c.arc(px,py,H*.03,0,7);c.fill();c.stroke();c.fillStyle="#14532d";c.beginPath();c.arc(px,py,H*.013,0,7);c.fill();
+    c.fillStyle=day?"#0f172a":"#fff";c.font="bold "+Math.round(H*.045)+"px CairoS,sans-serif";c.fillText("الْجَزَائِرُ",px+(cx-px)*.38,py+(cy-py)*.38);
+    var hr=((12+(-(ang)+0)/(Math.PI*2)*24)%24+24)%24; // الظهر عندما ang=0 (مواجهة الشمس)
+    var h=(12+(ang/(Math.PI*2))*24);h=((h%24)+24)%24;
+    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.06)+"px CairoS,sans-serif";c.fillText("السَّاعَةُ فِي الْجَزَائِرِ: "+fmt(h),cx,H*.07);
+    inf.innerHTML=(day?"☀️ الْجَزَائِرُ فِي <b>النَّهَارِ</b> (تُوَاجِهُ الشَّمْسَ).":"🌙 الْجَزَائِرُ فِي <b>اللَّيْلِ</b> (فِي ظِلِّ الْأَرْضِ).")+"<br>الْأَرْضُ تَدُورُ مِنَ <b>الْغَرْبِ</b> نَحْوَ <b>الشَّرْقِ</b>، وَالدَّوْرَةُ الْكَامِلَةُ <b>24 سَاعَةً</b>. الْيَوْمُ = اللَّيْلُ + النَّهَارُ.";}
+  pl.onclick=function(){playing=!playing;pl.textContent=playing?"⏸ أَوْقِفْ":"▶ شَغِّلْ";};
+  var dn=false,lx=0;cv.addEventListener("pointerdown",function(e){dn=true;lx=e.clientX;try{cv.setPointerCapture(e.pointerId);}catch(_){}});cv.addEventListener("pointermove",function(e){if(!dn)return;ang+=(e.clientX-lx)*.01;lx=e.clientX;draw();});cv.addEventListener("pointerup",function(){dn=false;});
+  (function loop(){if(!document.body.contains(cv))return;if(playing&&!dn){ang+=.008;draw();}requestAnimationFrame(loop);})();draw();window.addEventListener("resize",draw);
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"الشَّمْسُ تَبْدُو كَأَنَّهَا تَتَحَرَّكُ:",o:["مِنَ الْغَرْبِ نَحْوَ الشَّرْقِ","مِنَ الشَّرْقِ نَحْوَ الْغَرْبِ","مِنَ الشَّمَالِ نَحْوَ الْجَنُوبِ","لَا تَتَحَرَّكُ"],c:1},
+ {q:"ظِلُّ الْعَصَا يَتَحَرَّكُ خِلَالَ النَّهَارِ:",o:["مِنَ الشَّرْقِ نَحْوَ الْغَرْبِ","مِنَ الْغَرْبِ نَحْوَ الشَّرْقِ","لَا يَتَحَرَّكُ","نَحْوَ الْأَعْلَى"],c:1},
+ {q:"الْأَرْضُ تَدُورُ حَوْلَ نَفْسِهَا:",o:["مِنَ الشَّرْقِ نَحْوَ الْغَرْبِ","مِنَ الْغَرْبِ نَحْوَ الشَّرْقِ","مِنَ الشَّمَالِ إِلَى الْجَنُوبِ","لَا تَدُورُ"],c:1},
+ {q:"دَوَرَانُ الْأَرْضِ حَوْلَ نَفْسِهَا يَكُونُ بِعَكْسِ جِهَةِ:",o:["الدَّوَرَانِ الظَّاهِرِيِّ لِلشَّمْسِ","الرِّيَاحِ","الْأَنْهَارِ","السَّيَّارَاتِ"],c:0},
+ {q:"مُدَّةُ دَوْرَةِ الْأَرْضِ الْكَامِلَةِ حَوْلَ نَفْسِهَا:",o:["12 سَاعَةً","24 سَاعَةً","30 يَوْمًا","سَنَةٌ"],c:1},
+ {q:"الْيَوْمُ يُسَاوِي:",o:["النَّهَارَ فَقَطْ","اللَّيْلَ فَقَطْ","اللَّيْلَ + النَّهَارَ","سَاعَةً وَاحِدَةً"],c:2}]);}}
+]);
+L.foot("رَسْمٌ تَوْضِيحِيٌّ: الْأَحْجَامُ وَالْمَسَافَاتُ غَيْرُ حَقِيقِيَّةٍ.");
+</script></body></html>

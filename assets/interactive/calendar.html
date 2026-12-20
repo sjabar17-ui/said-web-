@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>الرُّزْنَامَةُ الْمِيلَادِيَّةُ وَالْهِجْرِيَّةُ</title><link rel="stylesheet" href="lib.css">
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;direction:rtl}
+.cal .h{background:#16a34a;color:#fff;border-radius:8px;text-align:center;font-size:11px;font-weight:700;padding:2px 0}
+.cal .d{background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;text-align:center;padding:2px 0 1px;min-height:46px;cursor:pointer;line-height:1.2}
+.cal .d b{display:block;font-size:17px;color:#0f172a}.cal .d i{display:block;font-style:normal;font-size:11px;color:#b45309;font-weight:700}
+.cal .d.fr{background:#fef3c7}.cal .d.on{background:#bbf7d0;border-color:#16a34a}.cal .d.e{visibility:hidden}
+.nv{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
+.nv .t{flex:1;text-align:center;font-weight:700;font-size:17px;line-height:1.5}
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"الرُّزْنَامَةُ الْمِيلَادِيَّةُ وَالْهِجْرِيَّةُ",sub:"يَوْمٌ وَاحِدٌ وَتَارِيخَانِ: أَتَصَفَّحُ الرُّزْنَامَةَ وَأُقَارِنُ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 82 إِلَى 85"});
+var GM=["جَانْفِي","فِيفْرِي","مَارِس","أَفْرِيل","مَاي","جُوَان","جُوِيلِيَة","أُوت","سِبْتَمْبَر","أُكْتُوبَر","نُوفَمْبَر","دِيسَمْبَر"];
+var HM=["مُحَرَّم","صَفَر","رَبِيعُ الْأَوَّلِ","رَبِيعُ الثَّانِي","جُمَادَى الْأُولَى","جُمَادَى الثَّانِيَةُ","رَجَب","شَعْبَان","رَمَضَان","شَوَّال","ذُو الْقَعْدَة","ذُو الْحِجَّة"];
+var DN=["الْأَحَدُ","الِاثْنَيْنِ","الثُّلَاثَاءُ","الْأَرْبِعَاءُ","الْخَمِيسُ","الْجُمُعَةُ","السَّبْتُ"];
+var DS=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+var HF=null;try{HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});HF.formatToParts(new Date());}catch(e){HF=null;}
+function hij(d){if(!HF)return null;var o={};HF.formatToParts(d).forEach(function(p){if(p.type==="day"||p.type==="month"||p.type==="year")o[p.type]=parseInt(p.value,10);});return o.day?o:null;}
+var now=new Date(),Y=now.getFullYear(),M=now.getMonth(),selD=now.getDate();
+L.tabs([
+{label:"📅 أَتَصَفَّحُ الرُّزْنَامَةَ",build:function(p){
+  p.appendChild(L.el("h2","","المِسْ يَوْمًا لِتَرَى تَارِيخَيْهِ"));
+  var nv=L.el("div","nv");p.appendChild(nv);var pv=L.el("button","b","➡ الشَّهْرُ السَّابِقُ"),nx=L.el("button","b","الشَّهْرُ التَّالِي ⬅"),tt=L.el("div","t");nv.appendChild(pv);nv.appendChild(tt);nv.appendChild(nx);
+  var cal=L.el("div","cal");p.appendChild(cal);var inf=L.el("div","learn");p.appendChild(inf);
+  pv.onclick=function(){M--;if(M<0){M=11;Y--;}selD=1;draw();};nx.onclick=function(){M++;if(M>11){M=0;Y++;}selD=1;draw();};
+  function draw(){var first=new Date(Y,M,1),n=new Date(Y,M+1,0).getDate(),hs={},hm=[];
+    for(var d=1;d<=n;d++){var h=hij(new Date(Y,M,d));hs[d]=h;if(h){var k=h.month+"/"+h.year;if(hm.indexOf(k)<0)hm.push(k);}}
+    tt.innerHTML="<span style='color:#16a34a'>"+GM[M]+" "+Y+" م</span><br><span style='color:#b45309;font-size:13px'>"+(hm.length?hm.map(function(k){var a=k.split("/");return HM[a[0]-1]+" "+a[1]+" هـ";}).join(" — "):"")+"</span>";
+    cal.innerHTML="";DN.forEach(function(x,i){cal.appendChild(L.el("div","h",DS[i]));});
+    for(var e=0;e<first.getDay();e++)cal.appendChild(L.el("div","d e","."));
+    for(var d2=1;d2<=n;d2++){(function(d){var wd=new Date(Y,M,d).getDay(),h=hs[d],b=L.el("div","d"+(wd===5?" fr":"")+(d===selD?" on":""),"<b>"+d+"</b><i>"+(h?h.day:"")+"</i>");b.onclick=function(){selD=d;draw();};cal.appendChild(b);})(d2);}
+    var h2=hs[selD],wd2=new Date(Y,M,selD).getDay();
+    inf.innerHTML="<b>"+DN[wd2]+"</b><br>التَّارِيخُ الْمِيلَادِيُّ: <b>"+selD+" "+GM[M]+" "+Y+" م</b>"+(h2?"<br>التَّارِيخُ الْهِجْرِيُّ: <b style='color:#b45309'>"+h2.day+" "+HM[h2.month-1]+" "+h2.year+" هـ</b>":"<br><span style='color:#64748b'>(لَا يَدْعَمُ هَذَا الْهَاتِفُ حِسَابَ التَّارِيخِ الْهِجْرِيِّ)</span>");}
+  draw();
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>الْأَرْقَامُ الْكَبِيرَةُ: تَارِيخُ الْيَوْمِ الْمِيلَادِيُّ. الْأَرْقَامُ الصَّغِيرَةُ الْبُرْتُقَالِيَّةُ: تَارِيخُهُ الْهِجْرِيُّ. يَوْمُ الْجُمُعَةِ بِلَوْنٍ أَصْفَرَ."));
+}},
+{label:"🔀 أُقَارِنُ الرُّزْنَامَتَيْنِ",build:function(p){
+  p.appendChild(L.el("h2","","أَضَعُ كُلَّ عِبَارَةٍ فِي رُزْنَامَتِهَا"));
+  L.sorter(p,{bins:[{id:"m",label:"الرُّزْنَامَةُ الْمِيلَادِيَّةُ",color:"#2563eb"},{id:"h",label:"الرُّزْنَامَةُ الْهِجْرِيَّةُ",color:"#b45309"}],
+   items:[{id:"1",html:"أَصْلُهَا مِيلَادُ الْمَسِيحِ عَلَيْهِ السَّلَامُ",bin:"m"},{id:"2",html:"أَصْلُهَا هِجْرَةُ الرَّسُولِ مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ",bin:"h"},{id:"3",html:"تَتَعَلَّقُ بِدَوَرَانِ الْأَرْضِ حَوْلَ الشَّمْسِ",bin:"m",why:"سَنَةٌ شَمْسِيَّةٌ."},{id:"4",html:"تَتَعَلَّقُ بِدَوَرَانِ الْقَمَرِ حَوْلَ الْأَرْضِ",bin:"h",why:"شَهْرٌ قَمَرِيٌّ."},{id:"5",html:"أَيَّامُ الشَّهْرِ 30 أَوْ 31 يَوْمًا",bin:"m"},{id:"6",html:"أَيَّامُ الشَّهْرِ 29 أَوْ 30 يَوْمًا",bin:"h"},{id:"7",html:"السَّنَةُ 365 يَوْمًا تَقْرِيبًا",bin:"m"},{id:"8",html:"السَّنَةُ 354 يَوْمًا تَقْرِيبًا",bin:"h"}]});
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>فِي الْجَزَائِرِ نَسْتَعْمِلُ رُزْنَامَةً مُزْدَوِجَةً: هِجْرِيَّةً (هـ) وَمِيلَادِيَّةً (م)."));
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"كَمْ شَهْرًا فِي السَّنَةِ؟",o:["10","12","13","11"],c:1},
+ {q:"مُدَّةُ الشَّهْرِ فِي التَّارِيخِ الْهِجْرِيِّ هِيَ:",o:["29 أَوْ 30 يَوْمًا","30 أَوْ 31 يَوْمًا","28 يَوْمًا","40 يَوْمًا"],c:0},
+ {q:"تَتَأَلَّفُ السَّنَةُ الْمِيلَادِيَّةُ مِنْ:",o:["354 يَوْمًا تَقْرِيبًا","365 يَوْمًا تَقْرِيبًا","300 يَوْمٍ","12 يَوْمًا"],c:1},
+ {q:"أَصْلُ الرُّزْنَامَةِ الْهِجْرِيَّةِ هُوَ:",o:["مِيلَادُ الْمَسِيحِ","هِجْرَةُ الرَّسُولِ مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ","بِنَاءُ الْكَعْبَةِ","غَزْوَةُ بَدْرٍ"],c:1},
+ {q:"الرُّزْنَامَةُ الْهِجْرِيَّةُ تَتَعَلَّقُ بِدَوَرَانِ:",o:["الْأَرْضِ حَوْلَ الشَّمْسِ","الْقَمَرِ حَوْلَ الْأَرْضِ","الشَّمْسِ حَوْلَ الْقَمَرِ","الْقَمَرِ حَوْلَ الشَّمْسِ"],c:1},
+ {q:"أَيُّ سَنَةٍ أَقْصَرُ؟",o:["السَّنَةُ الْمِيلَادِيَّةُ","السَّنَةُ الْهِجْرِيَّةُ","هُمَا مُتَسَاوِيَتَانِ","لَا أَعْرِفُ"],c:1}]);}}
+]);
+L.foot("التَّارِيخُ الْهِجْرِيُّ يُحْسَبُ بِالتَّقْوِيمِ الْقَمَرِيِّ (قَدْ يَخْتَلِفُ يَوْمًا عَنِ الرُّؤْيَةِ).");
+</script></body></html>
