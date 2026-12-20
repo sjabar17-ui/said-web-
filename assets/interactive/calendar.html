@@ -10,6 +10,7 @@
 .nv .t{flex:1;text-align:center;font-weight:700;font-size:17px;line-height:1.5}
 </style></head><body>
 <script src="lib.js"></script>
+<script src="libphoto.js"></script>
 <script>
 L.init({title:"الرُّزْنَامَةُ الْمِيلَادِيَّةُ وَالْهِجْرِيَّةُ",sub:"يَوْمٌ وَاحِدٌ وَتَارِيخَانِ: أَتَصَفَّحُ الرُّزْنَامَةَ وَأُقَارِنُ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 82 إِلَى 85"});
 var GM=["جَانْفِي","فِيفْرِي","مَارِس","أَفْرِيل","مَاي","جُوَان","جُوِيلِيَة","أُوت","سِبْتَمْبَر","أُكْتُوبَر","نُوفَمْبَر","دِيسَمْبَر"];
@@ -20,6 +21,10 @@ var HF=null;try{HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"nume
 function hij(d){if(!HF)return null;var o={};HF.formatToParts(d).forEach(function(p){if(p.type==="day"||p.type==="month"||p.type==="year")o[p.type]=parseInt(p.value,10);});return o.day?o:null;}
 var now=new Date(),Y=now.getFullYear(),M=now.getMonth(),selD=now.getDate();
 L.tabs([
+{label:"📷 رُزْنَامَةٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَقْرَأُ الرُّزْنَامَةَ"));
+  PH.gallery(p,[{id:"cl",name:"رُزْنَامَةُ شَهْرٍ",emoji:"📅",src:"img/cal-month.jpg",ratio:0.75,desc:"الرُّزْنَامَةُ تُبَيِّنُ أَيَّامَ الشَّهْرِ كُلَّهَا فِي صَفْحَةٍ وَاحِدَةٍ.",spots:[{x:0.5,y:0.36,n:"سَطْرٌ وَاحِدٌ",t:"كُلُّ سَطْرٍ أُسْبُوعٌ مِنْ 7 أَيَّامٍ.",r:0.1},{x:0.37,y:0.76,n:"الْيَوْمُ 31",t:"آخِرُ يَوْمٍ فِي هَذَا الشَّهْرِ: الشَّهْرُ 31 يَوْمًا.",r:0.05},{x:0.5,y:0.19,n:"الشَّهْرُ",t:"الرُّزْنَامَةُ تُرَتِّبُ الْأَيَّامَ مِنَ 1 إِلَى آخِرِ الشَّهْرِ.",r:0.06}]}]);
+}},
 {label:"📅 أَتَصَفَّحُ الرُّزْنَامَةَ",build:function(p){
   p.appendChild(L.el("h2","","المِسْ يَوْمًا لِتَرَى تَارِيخَيْهِ"));
   var nv=L.el("div","nv");p.appendChild(nv);var pv=L.el("button","b","➡ الشَّهْرُ السَّابِقُ"),nx=L.el("button","b","الشَّهْرُ التَّالِي ⬅"),tt=L.el("div","t");nv.appendChild(pv);nv.appendChild(tt);nv.appendChild(nx);

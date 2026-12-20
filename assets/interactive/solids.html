@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>الْمُكَعَّبُ وَمُتَوَازِي الْمُسْتَطِيلَاتِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
 <script src="lib3d.js"></script>
+<script src="libphoto.js"></script>
 <script>
 L.init({title:"الْمُكَعَّبُ وَمُتَوَازِي الْمُسْتَطِيلَاتِ",sub:"أُدِيرُ الْمُجَسَّمَ بِإِصْبَعِي، وَأَعُدُّ، وَأَطْوِي الشَّبَكَةَ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 76 وَص 84 وَص 85"});
 var PI=Math.PI;
@@ -48,6 +49,19 @@ function foldScene(S,net,scale){
 function hex(h){var n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
 function mkNet(k){var n=NETS[k];if(!n.net)n.net=prep(gridNet(n.cells,n.base));return n.net;}
 L.tabs([
+{label:"📷 مُجَسَّمَاتٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الْمُجَسَّمَاتِ حَوْلِي"));
+  PH.gallery(p,[{id:"cube",name:"المُكَعَّبُ",emoji:"🎲",src:"img/sol-cube.jpg",ratio:0.75,desc:"لَهُ 6 أَوْجُهٍ مُرَبَّعَةٍ مُتَطَابِقَةٍ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."},
+  {id:"cuboid",name:"مُتَوَازِي الْمُسْتَطِيلَاتِ",emoji:"📦",src:"img/sol-cuboid.jpg",ratio:0.75,desc:"لَهُ 6 أَوْجُهٍ مُسْتَطِيلَةٍ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."},
+  {id:"cyl",name:"الْأُسْطُوَانَةُ",emoji:"🥫",src:"img/sol-cyl.jpg",ratio:0.75,desc:"لَهَا وَجْهَانِ دَائِرِيَّانِ مُسَطَّحَانِ وَسَطْحٌ مُنْحَنٍ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."},
+  {id:"sph",name:"الْكُرَةُ",emoji:"🔵",src:"img/sol-sphere.jpg",ratio:0.75,desc:"سَطْحُهَا كُلُّهُ مُنْحَنٍ، لِذَلِكَ تَتَدَحْرَجُ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."},
+  {id:"con",name:"الْمَخْرُوطُ",emoji:"🔺",src:"img/sol-cone.jpg",ratio:0.75,desc:"لَهُ قَاعِدَةٌ دَائِرِيَّةٌ وَرَأْسٌ مُدَبَّبٌ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."},
+  {id:"pyr",name:"الْهَرَمُ",emoji:"🔼",src:"img/sol-pyr.jpg",ratio:0.75,desc:"لَهُ قَاعِدَةٌ وَأَوْجُهٌ مُثَلَّثَةٌ تَلْتَقِي فِي رَأْسٍ.",spots:[],hint:"أَنْظُرُ إِلَى شَكْلِ الْمُجَسَّمِ."}]);
+}},
+{label:"🔎 مَا اسْمُ الْمُجَسَّمِ؟",build:function(p){
+  p.appendChild(L.el("h2","","أَتَعَرَّفُ عَلَى الْمُجَسَّمِ"));
+  PH.guess(p,[{src:"img/sol-cube.jpg",ans:"cube",why:"المُكَعَّبُ: لَهُ 6 أَوْجُهٍ مُرَبَّعَةٍ مُتَطَابِقَةٍ."},{src:"img/sol-cuboid.jpg",ans:"cuboid",why:"مُتَوَازِي الْمُسْتَطِيلَاتِ: لَهُ 6 أَوْجُهٍ مُسْتَطِيلَةٍ."},{src:"img/sol-cyl.jpg",ans:"cyl",why:"الْأُسْطُوَانَةُ: لَهَا وَجْهَانِ دَائِرِيَّانِ مُسَطَّحَانِ وَسَطْحٌ مُنْحَنٍ."},{src:"img/sol-sphere.jpg",ans:"sph",why:"الْكُرَةُ: سَطْحُهَا كُلُّهُ مُنْحَنٍ، لِذَلِكَ تَتَدَحْرَجُ."},{src:"img/sol-cone.jpg",ans:"con",why:"الْمَخْرُوطُ: لَهُ قَاعِدَةٌ دَائِرِيَّةٌ وَرَأْسٌ مُدَبَّبٌ."},{src:"img/sol-pyr.jpg",ans:"pyr",why:"الْهَرَمُ: لَهُ قَاعِدَةٌ وَأَوْجُهٌ مُثَلَّثَةٌ تَلْتَقِي فِي رَأْسٍ."}],[{id:"cube",label:"🎲 المُكَعَّبُ"},{id:"cuboid",label:"📦 مُتَوَازِي الْمُسْتَطِيلَاتِ"},{id:"cyl",label:"🥫 الْأُسْطُوَانَةُ"},{id:"sph",label:"🔵 الْكُرَةُ"},{id:"con",label:"🔺 الْمَخْرُوطُ"},{id:"pyr",label:"🔼 الْهَرَمُ"}]);
+}},
 /* 1: أدير وأعد */
 {label:"🧊 أُدِيرُ وَأَعُدُّ",build:function(p){
   var which=0,mode="f",dims=[[1.1,1.1,1.1],[1.7,.9,.9]],marks={f:{},v:{},e:{}},nodes={f:[],v:[],e:[]};

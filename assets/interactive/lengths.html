@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>قِيَاسُ الْأَطْوَالِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<script src="lib.js"></script>
+<script src="libphoto.js"></script>
+<script>
+L.init({title:"قِيَاسُ الْأَطْوَالِ",sub:"أَقِيسُ طُولَ الْقَلَمِ بِالْمِسْطَرَةِ",book:"الرِّيَاضِيَّاتُ — قِيَاسُ الْأَطْوَالِ"});
+L.tabs([
+{label:"📷 صُورَةٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَلْمِسُ أَجْزَاءَ الْمِسْطَرَةِ"));
+  PH.gallery(p,[{id:"ru",name:"الْمِسْطَرَةُ وَالْقَلَمُ",emoji:"📏",src:"img/mt-ruler.jpg",ratio:0.562,desc:"أَبْدَأُ الْقِيَاسَ مِنَ الصِّفْرِ.",spots:[{x:0.079,y:0.51,n:"الصِّفْرُ",t:"هُنَا تَبْدَأُ الْقِيَاسَ.",r:0.04},{x:0.121,y:0.51,n:"1 cm",t:"الْمَسَافَةُ بَيْنَ كُلِّ رَقْمَيْنِ مُتَتَالِيَيْنِ هِيَ 1 cm.",r:0.04},{x:0.812,y:0.605,n:"رَأْسُ الْقَلَمِ",t:"يَنْتَهِي هُنَا بَيْنَ 17 وَ 18.",r:0.04}]}]);
+}},
+
+{label:"📏 أَقِيسُ الْقَلَمَ",build:function(p){
+  p.appendChild(L.el("h2","","أُحَرِّكُ الْخَطَّ الْأَحْمَرَ إِلَى رَأْسِ الْقَلَمِ"));
+  var w=L.el("div","ph");w.style.aspectRatio="1000/562";w.innerHTML='<img src="img/mt-ruler.jpg" alt="">';p.appendChild(w);
+  var mk=L.el("div","");mk.style.cssText="position:absolute;top:0;bottom:0;width:3px;background:#dc2626;transform:translateX(-50%)";w.appendChild(mk);
+  var sl=L.el("input");sl.type="range";sl.min=0;sl.max=20;sl.step=.1;sl.value=0;sl.style.cssText="width:100%;direction:ltr;margin-top:10px";p.appendChild(sl);
+  var inf=L.el("div","learn");p.appendChild(inf);
+  function upd(){var v=+sl.value;mk.style.left=((.079+v/20*.841)*100)+"%";
+    var h="الْخَطُّ الْأَحْمَرُ عِنْدَ <b dir=\"ltr\">"+v.toFixed(1)+" cm</b>.";
+    if(v>=17&&v<=17.8)h+="<br><b style='color:#16a34a'>أَحْسَنْتَ!</b> رَأْسُ الْقَلَمِ بَيْنَ 17 cm وَ 18 cm، وَالْقَلَمُ يَبْدَأُ مِنَ الصِّفْرِ.";
+    else h+="<br>أَضَعُ الْخَطَّ عِنْدَ رَأْسِ الْقَلَمِ ثُمَّ أَقْرَأُ الرَّقْمَ.";inf.innerHTML=h;}
+  sl.oninput=upd;upd();
+}},{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"أَيْنَ أَضَعُ بِدَايَةَ الْقَلَمِ عِنْدَ الْقِيَاسِ؟",o:["عِنْدَ الصِّفْرِ", "عِنْدَ 5", "عِنْدَ 10"],c:0},
+ {q:"قَلَمٌ يَبْدَأُ مِنَ الصِّفْرِ وَيَنْتَهِي عِنْدَ 12 cm. طُولُهُ:",o:["12 cm", "10 cm", "20 cm"],c:0},
+ {q:"بِأَيِّ أَدَاةٍ أَقِيسُ طُولَ قَلَمٍ؟",o:["الْمِسْطَرَةِ", "الْمِيزَانِ", "الْمِحْرَارِ"],c:0},
+ {q:"الرَّمْزُ cm يَعْنِي:",o:["سَنْتِيمِتْرٌ", "كِيلُوغْرَامٌ", "لِتْرٌ"],c:0}
+]);}}
+]);
+L.foot("أَقِيسُ بِالْمِسْطَرَةِ مُبْتَدِئًا مِنَ الصِّفْرِ.");
+</script></body></html>

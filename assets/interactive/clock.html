@@ -3,6 +3,7 @@
 <style>canvas{width:100%;display:block;background:#fff;border-radius:16px;border:2px solid #e2e8f0}.big{text-align:center;font-size:30px;font-weight:700;color:#0f172a;margin:6px 0;direction:ltr}
 .rg{display:block;width:100%;margin:4px 0 8px}.msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}</style></head><body>
 <script src="lib.js"></script>
+<script src="libphoto.js"></script>
 <script src="lib3d.js"></script>
 <script>
 L.init({title:"قِيَاسُ الْمُدَدِ: السَّاعَةُ وَالدَّقِيقَةُ",sub:"أُحَرِّكُ الْعَقْرَبَيْنِ وَأَقْرَأُ الْوَقْتَ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفْحَةُ 92"});
@@ -23,6 +24,10 @@ function Clock3D(host,ratio){var w=L.el("div","");w.style.position="relative";va
   S.onframe=function(){labs.forEach(function(l){l.remove();});labs=[];for(var k=1;k<=12;k++){var a=k*PI/6,q=S.project([Math.sin(a)*1.17,Math.cos(a)*1.17,.14]),l=L.el("div","",k);l.style.cssText="position:absolute;pointer-events:none;font-weight:700;font-size:"+(w.clientWidth<260?12:19)+"px;color:#0f172a;transform:translate(-50%,-50%);left:"+q[0]+"px;top:"+q[1]+"px";w.appendChild(l);labs.push(l);}};
   S.wrap=w;S.setTime(10,30);return S;}
 L.tabs([
+{label:"📷 سَاعَةٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَقْرَأُ الْوَقْتَ عَلَى سَاعَةِ الْحَائِطِ"));
+  PH.gallery(p,[{id:"ck",name:"سَاعَةُ الْحَائِطِ",emoji:"🕐",src:"img/clock-wall.jpg",ratio:0.75,desc:"الْوَقْتُ الْآنَ: 10 سَاعَاتٍ وَ 10 دَقَائِقَ (10:10).",spots:[{x:0.42,y:0.42,n:"عَقْرَبُ السَّاعَاتِ",t:"الْعَقْرَبُ الْقَصِيرُ: يُشِيرُ إِلَى السَّاعَةِ 10.",r:0.06},{x:0.6,y:0.42,n:"عَقْرَبُ الدَّقَائِقِ",t:"الْعَقْرَبُ الطَّوِيلُ: يُشِيرُ إِلَى الرَّقْمِ 2، أَيْ 10 دَقَائِقَ.",r:0.06},{x:0.5,y:0.17,n:"الرَّقْمُ 12",t:"عِنْدَمَا يُشِيرُ إِلَيْهِ الْعَقْرَبُ الطَّوِيلُ تَكُونُ السَّاعَةُ تَامَّةً.",r:0.05}]}]);
+}},
 {label:"🕐 أُحَرِّكُ الْعَقْرَبَيْنِ",build:function(p){
   p.appendChild(L.el("h2","","الْعَقْرَبُ الصَّغِيرُ أَحْمَرُ (السَّاعَاتُ) وَالْكَبِيرُ أَزْرَقُ (الدَّقَائِقُ)"));
   var S=Clock3D(p,.9);if(S.nogl){noGL(p);return;}var big=L.el("div","big"),h=10,m=30;p.appendChild(big);

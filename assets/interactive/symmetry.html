@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>مِحْوَرُ التَّنَاظُرِ</title><link rel="stylesheet" href="lib.css"></head><body>
+<script src="lib.js"></script>
+<script src="libphoto.js"></script>
+<script>
+L.init({title:"مِحْوَرُ التَّنَاظُرِ",sub:"أَطْوِي الشَّكْلَ وَأَكْتَشِفُ مِحْوَرَ تَنَاظُرِهِ",book:"الرِّيَاضِيَّاتُ — مِحْوَرُ التَّنَاظُرِ"});
+L.tabs([
+
+{label:"🦋 أَطْوِي الْوَرَقَةَ",build:function(p){
+  p.appendChild(L.el("h2","","أَطْوِي الْوَرَقَةَ عَلَى الْخَطِّ الْأَحْمَرِ"));
+  var w=L.el("div","");w.style.cssText="position:relative;width:100%;aspect-ratio:1;direction:ltr;perspective:900px;background:#f1f5f9;border-radius:16px;overflow:hidden";p.appendChild(w);
+  function half(left){var d=L.el("div","");d.style.cssText="position:absolute;top:0;width:50%;height:100%;background:url(img/mt-leaf.jpg) "+(left?"left":"right")+" center/200% 100% no-repeat;"+(left?"left:0":"left:50%;transform-origin:left center;transition:transform 1.2s");return d;}
+  var a=half(true),b=half(false);w.appendChild(a);w.appendChild(b);
+  var ax=L.el("div","");ax.style.cssText="position:absolute;left:50%;top:6%;bottom:6%;border-left:3px dashed #dc2626;z-index:5";w.appendChild(ax);
+  var f=false,bt=L.el("button","b pri","↔ أَطْوِي");var r=L.el("div","row");r.appendChild(bt);p.appendChild(r);
+  var inf=L.el("div","learn","الْخَطُّ الْأَحْمَرُ الْمُتَقَطِّعُ هُوَ <b>مِحْوَرُ التَّنَاظُرِ</b>. إِذَا طَوَيْنَا الْوَرَقَةَ عَلَيْهِ يَنْطَبِقُ النِّصْفَانِ تَمَامًا.");p.appendChild(inf);
+  bt.onclick=function(){f=!f;b.style.transform=f?"rotateY(-180deg)":"none";bt.textContent=f?"↩ أَفْتَحُ":"↔ أَطْوِي";inf.innerHTML=f?"انْطَبَقَ النِّصْفَانِ! إِذَنْ الْخَطُّ الْأَحْمَرُ <b>مِحْوَرُ تَنَاظُرٍ</b> لِهَذِهِ الْوَرَقَةِ.":"الْخَطُّ الْأَحْمَرُ الْمُتَقَطِّعُ هُوَ <b>مِحْوَرُ التَّنَاظُرِ</b>. إِذَا طَوَيْنَا الْوَرَقَةَ عَلَيْهِ يَنْطَبِقُ النِّصْفَانِ تَمَامًا.";};
+}},{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"إِذَا طَوَيْنَا شَكْلًا عَلَى مِحْوَرِ تَنَاظُرِهِ فَإِنَّ النِّصْفَيْنِ:",o:["يَنْطَبِقَانِ", "يَخْتَلِفَانِ", "يَخْتَفِيَانِ"],c:0},
+ {q:"وَرَقَةُ الشَّجَرَةِ فِي الصُّورَةِ لَهَا مِحْوَرُ تَنَاظُرٍ فِي:",o:["وَسَطِهَا", "طَرَفِهَا فَقَطْ", "لَا مِحْوَرَ لَهَا"],c:0},
+ {q:"مِحْوَرُ التَّنَاظُرِ يُرْسَمُ عَادَةً بِخَطٍّ:",o:["مُتَقَطِّعٍ", "مُتَمَوِّجٍ", "دَائِرِيٍّ"],c:0}
+]);}}
+]);
+L.foot("مِحْوَرُ التَّنَاظُرِ يَقْسِمُ الشَّكْلَ إِلَى نِصْفَيْنِ مُتَطَابِقَيْنِ.");
+</script></body></html>
