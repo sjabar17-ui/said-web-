@@ -156,4 +156,77 @@ T3.months=function(p){
   S.ontap=function(n){if(!n||!n.tag)return;var i=n.tag.i;nd.forEach(function(x){x.emis=0;});n.emis=.5;out.innerHTML="الشَّهْرُ "+(i+1)+": <b>"+N[i]+"</b> — عَدَدُ أَيَّامِهِ <b dir=\"ltr\">"+(i===1?"28 أَوْ 29":D[i])+"</b>.";S.dirty();};
   S.onframe=function(){S.labels(lab);};S.dirty();
 };
+
+/* ---- الزاوية القائمة ---- */
+T3.angle=function(p){
+  p.appendChild(L.el("h2","","أَفْتَحُ الزَّاوِيَةَ حَتَّى تَصِيرَ قَائِمَةً"));
+  var S=mk(p,{ratio:.7,yaw:0,pitch:1.05,dist:10,bg:[.96,.97,1],target:[1.5,0,1.2],minD:6,maxD:14});if(!S)return;
+  var g=G();S.add(g.box(10,.05,8),{pos:[2,-.03,0],color:[.9,.93,.98]});
+  S.add(g.box(4.4,.12,.12),{pos:[2.2,.06,0],color:[.2,.35,.8]});S.add(g.sphere(.14,10,8),{pos:[0,.08,0],color:[.9,.2,.2]});
+  var A=S.group({pos:[0,0,0]}),rb=S.add(g.box(4.4,.12,.12),{pos:[2.2,.06,0],color:[.9,.4,.1],parent:A});
+  var sq=S.group({pos:[0,0,0]}),tri=S.add(g.prism([[0,0],[3,0],[0,3]],.1),{rot:[-PI/2,0,0],pos:[0,.05,0],color:[.4,.3,.7],alpha:.55,parent:sq});sq.visible=false;
+  var mk1=S.add(g.box(.5,.04,.04),{pos:[.25,.12,-.25],color:[.1,.7,.2],emis:.5}),mk2=S.add(g.box(.04,.04,.5),{pos:[.5,.12,-.25+0],color:[.1,.7,.2],emis:.5});
+  mk1.visible=mk2.visible=false;
+  var sl=L.el("input");sl.type="range";sl.min=10;sl.max=170;sl.value=45;sl.style.width="100%";p.appendChild(sl);
+  var r=row(p),bs=btn(r,"📐 أُظْهِرُ الْكُوسَ","",function(){sq.visible=!sq.visible;S.dirty();});var out=info(p,"");
+  function upd(){var d=+sl.value,a=d*PI/180;A.rot=[0,a,0];var rt=Math.abs(d-90)<=2;rb.color=rt?[.1,.7,.2]:[.9,.4,.1];mk1.visible=mk2.visible=false;
+    if(rt){mk1.visible=true;mk1.pos=[.25,.12,-.5];mk2.visible=true;mk2.pos=[.5,.12,-.25];mk1.pos=[.25,.12,-.5];A.rot=[0,PI/2,0];}
+    out.innerHTML=rt?"✅ <b>هَذِهِ زَاوِيَةٌ قَائِمَةٌ</b>: تَنْطَبِقُ عَلَى زَاوِيَةِ الْكُوسِ. نَرْسُمُ الرَّمْزَ ⌐ لِلدَّلَالَةِ عَلَيْهَا.":(d<90?"الزَّاوِيَةُ أَضْيَقُ مِنَ الْقَائِمَةِ. أَفْتَحُهَا أَكْثَرَ.":"الزَّاوِيَةُ أَوْسَعُ مِنَ الْقَائِمَةِ. أُغْلِقُهَا قَلِيلًا.");S.dirty();}
+  sl.oninput=upd;upd();
+};
+
+/* ---- الدائرة والمدور ---- */
+T3.compass=function(p){
+  p.appendChild(L.el("h2","","أَرْسُمُ دَائِرَةً بِالْمِدْوَرِ"));
+  var S=mk(p,{ratio:.85,yaw:.5,pitch:.8,dist:14,bg:[.97,.97,.99],target:[0,1.2,0],minD:9,maxD:18});if(!S)return;
+  var g=G();S.add(g.box(10,.05,10),{pos:[0,-.03,0],color:[1,1,1]});
+  var C=S.group({}),Lg=4.2,r=2.5,a=0,drawing=false,dots=[];
+  var needle=S.add(g.cyl(.07,.07,Lg,8),{color:[.6,.62,.68],parent:C}),pen=S.add(g.cyl(.09,.09,Lg,8),{color:[.25,.25,.3],parent:C}),hin=S.add(g.sphere(.2,10,8),{color:[.8,.2,.2],parent:C});
+  var rad=S.add(g.box(1,.03,.05),{pos:[0,.03,0],color:[.9,.1,.1],parent:C});
+  for(var i=0;i<140;i++){var d=S.add(g.sphere(.045,6,4),{color:[.1,.1,.6]});d.visible=false;dots.push(d);}
+  S.add(g.sphere(.12,10,8),{pos:[0,.05,0],color:[.9,.1,.1]});
+  function setR(){var H=Math.sqrt(Lg*Lg-r*r/4),t=Math.atan2(r/2,H);
+    needle.pos=[r/4,H/2,0];needle.rot=[0,0,-t];pen.pos=[3*r/4,H/2,0];pen.rot=[0,0,t];hin.pos=[r/2,H,0];rad.scale=[r,1,1];rad.pos=[r/2,.03,0];
+    dots.forEach(function(d){d.visible=false;});a=0;C.rot=[0,0,0];drawing=false;S.dirty();}
+  var sl=L.el("input");sl.type="range";sl.min=1;sl.max=3.5;sl.step=.5;sl.value=2.5;sl.style.width="100%";p.appendChild(sl);
+  var rw=row(p),go=btn(rw,"▶ أَرْسُمُ","pri",function(){if(a>=2*PI-.01)setR();drawing=true;});
+  var out=info(p,"");
+  sl.oninput=function(){r=+sl.value;setR();upd();};
+  function upd(){out.innerHTML="الْإِبْرَةُ عَلَى <b>الْمَرْكَزِ A</b> وَرَأْسُ الْقَلَمِ عَلَى <b>النُّقْطَةِ B</b>.<br><b>نِصْفُ الْقُطْرِ</b> AB = <b dir=\"ltr\">"+r+" cm</b> (فَتْحَةُ الْمِدْوَرِ).";}
+  setR();upd();
+  loop(S,function(){if(drawing){a=Math.min(2*PI,a+.045);C.rot=[0,a,0];var k=Math.floor(a/(2*PI)*140);for(var i=0;i<=k&&i<140;i++){var q=i/140*2*PI;dots[i].pos=[r*Math.cos(q),.03,-r*Math.sin(q)];dots[i].visible=true;}if(a>=2*PI){drawing=false;out.innerHTML="✅ <b>رَسَمْتُ الدَّائِرَةَ.</b> كُلُّ نِقَاطِهَا عَلَى الْبُعْدِ نَفْسِهِ <b dir=\"ltr\">"+r+" cm</b> مِنَ الْمَرْكَزِ A.";}}});
+  S.onframe=function(){S.labels([["A مَرْكَزُ الدَّائِرَةِ",[0,.4,0],11],["B",[r*Math.cos(a),.3,-r*Math.sin(a)],12]]);};
+};
+
+/* ---- تمثيل بياني بالأعمدة ---- */
+T3.bars=function(p){
+  p.appendChild(L.el("h2","","عَدَدُ التَّلَامِيذِ الَّذِينَ زَارُوا الْمَكْتَبَةَ"));
+  var S=mk(p,{ratio:.75,yaw:.25,pitch:.45,dist:13,bg:[.97,.97,1],target:[0,1.6,0],minD:8,maxD:18});if(!S)return;
+  var g=G(),M=["جَانْفِي","فِيفْرِي","مَارْس","أَفْرِيل","مَاي","جُوَان"],V=[50,100,150,200,250,200],bars=[],lab=[];
+  S.add(g.box(8,.1,2.4),{pos:[0,-.05,0],color:[.9,.92,.96]});
+  for(var y=50;y<=250;y+=50)S.add(g.box(7.4,.02,.02),{pos:[0,y/50*.9,-1.1],color:[.75,.78,.85]});
+  M.forEach(function(m,i){var h=V[i]/50*.9,x=(i-2.5)*1.25;var b=S.add(g.box(.8,h,.8),{pos:[x,h/2,0],color:[.25,.5,.9],pick:true,tag:{i:i}});bars.push(b);lab.push([m,[x,-.4,.9],11]);});
+  [50,100,150,200,250].forEach(function(v){lab.push([""+v,[-4.3,v/50*.9,-1.1],10]);});
+  var out=info(p,"أَلْمِسُ عَمُودًا لِأَقْرَأَ قِيمَتَهُ.");
+  S.ontap=function(n){if(!n||!n.tag)return;var i=n.tag.i;bars.forEach(function(x,j){x.emis=j===i?.5:0;});out.innerHTML="فِي شَهْرِ <b>"+M[i]+"</b>: <b dir=\"ltr\">"+V[i]+"</b> تِلْمِيذًا زَارُوا الْمَكْتَبَةَ.";S.dirty();};
+  S.onframe=function(){S.labels(lab);};S.dirty();
+};
+
+/* ---- جداول الضرب ---- */
+T3.tbl=function(p){
+  p.appendChild(L.el("h2","","أُضِيفُ الْعَدَدَ نَفْسَهُ فِي كُلِّ مَرَّةٍ"));
+  var S=mk(p,{ratio:.8,yaw:.3,pitch:.45,dist:12.5,bg:[.97,.98,1],target:[0,3,0],minD:10,maxD:22});if(!S)return;
+  var g=G(),n=3,d=4,bars=[],lab=[],sc=.0267;
+  S.add(g.box(12,.1,2),{pos:[0,-.05,0],color:[.9,.92,.96]});
+  for(var i=0;i<10;i++){var b=S.add(g.box(.9,1,.9),{color:[.3,.6,.9]});bars.push(b);}
+  var out=info(p,""),r1=row(p),r2=row(p),nb={};
+  var sl=L.el("input");sl.type="range";sl.min=1;sl.max=10;sl.value=4;sl.style.width="100%";p.insertBefore(sl,out);
+  for(var k=2;k<=9;k++)(function(k){nb[k]=btn(r1,"× "+k,k===n?"pri":"",function(){n=k;upd();});})(k);
+  function upd(){Object.keys(nb).forEach(function(k){nb[k].className="b "+(+k===n?"pri":"");});
+    for(var i=0;i<10;i++){var h=Math.max(.05,n*(i+1)*sc*3),b=bars[i];b.scale=[1,h,1];b.pos=[(i-4.5)*1.15,h/2,0];b.color=i<d?[.25,.6,.9]:[.8,.85,.9];b.emis=i===d-1?.4:0;}
+    lab=[];for(var i=0;i<10;i++)lab.push([""+(i+1),[(i-4.5)*1.15,-.45,.9],10]);lab.push([""+(n*d),[(d-1-4.5)*1.15,n*d*sc*3+.5,0],13]);
+    out.innerHTML="جَدْوَلُ الضَّرْبِ فِي <b>"+n+"</b>: بَعْدَ <b>"+d+"</b> أَيَّامٍ: <b dir=\"ltr\">"+n+" × "+d+" = "+(n*d)+"</b>"+(d>1?"<br>لِأَنَّنِي أُضِيفُ <b>"+n+"</b> فِي كُلِّ مَرَّةٍ: <span dir=\"ltr\">"+(n*(d-1))+" + "+n+" = "+(n*d)+"</span>":"");S.dirty();}
+  sl.oninput=function(){d=+sl.value;upd();};
+  upd();S.onframe=function(){S.labels(lab);};
+};
 })();
