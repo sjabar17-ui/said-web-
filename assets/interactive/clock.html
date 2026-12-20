@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>قِيَاسُ الْمُدَدِ: السَّاعَةُ وَالدَّقِيقَةُ</title><link rel="stylesheet" href="lib.css">
+<style>canvas{width:100%;display:block;background:#fff;border-radius:16px;border:2px solid #e2e8f0}.big{text-align:center;font-size:30px;font-weight:700;color:#0f172a;margin:6px 0;direction:ltr}
+.rg{display:block;width:100%;margin:4px 0 8px}.msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}</style></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"قِيَاسُ الْمُدَدِ: السَّاعَةُ وَالدَّقِيقَةُ",sub:"أُحَرِّكُ الْعَقْرَبَيْنِ وَأَقْرَأُ الْوَقْتَ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفْحَةُ 92"});
+var _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(){var c=_gc.apply(this,arguments);try{c.direction='ltr';}catch(e){}return c;};
+function pad(n){return (n<10?"0":"")+n;}
+function clock(c,W,H,h,m,mark){var cx=W/2,cy=H/2,R=Math.min(W,H)*.45;c.clearRect(0,0,W,H);
+  c.fillStyle="#fff";c.strokeStyle="#334155";c.lineWidth=R*.04;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.stroke();
+  for(var i=0;i<60;i++){var a=i*Math.PI/30,l=i%5?R*.04:R*.09;c.lineWidth=i%5?1:3;c.beginPath();c.moveTo(cx+Math.sin(a)*(R-l),cy-Math.cos(a)*(R-l));c.lineTo(cx+Math.sin(a)*R*.97,cy-Math.cos(a)*R*.97);c.stroke();}
+  c.fillStyle="#0f172a";c.font="700 "+R*.17+"px Cairo,sans-serif";c.textAlign="center";c.textBaseline="middle";
+  for(var k=1;k<=12;k++){var b=k*Math.PI/6;c.fillText(k,cx+Math.sin(b)*R*.74,cy-Math.cos(b)*R*.74);}
+  function hand(a,len,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(a)*len,cy-Math.cos(a)*len);c.stroke();}
+  hand(((h%12)+m/60)*Math.PI/6,R*.5,R*.07,"#dc2626");hand(m*Math.PI/30,R*.78,R*.04,"#2563eb");
+  c.fillStyle="#0f172a";c.beginPath();c.arc(cx,cy,R*.05,0,7);c.fill();}
+L.tabs([
+{label:"🕐 أُحَرِّكُ الْعَقْرَبَيْنِ",build:function(p){
+  p.appendChild(L.el("h2","","الْعَقْرَبُ الصَّغِيرُ أَحْمَرُ (السَّاعَاتُ) وَالْكَبِيرُ أَزْرَقُ (الدَّقَائِقُ)"));
+  var cv=L.el("canvas"),big=L.el("div","big"),h=10,m=30;p.appendChild(cv);p.appendChild(big);
+  var r1=L.el("input"),r2=L.el("input");r1.type=r2.type="range";r1.className=r2.className="rg";r1.min=1;r1.max=12;r1.value=h;r2.min=0;r2.max=59;r2.value=m;
+  p.appendChild(L.el("div","","السَّاعَةُ (h)"));p.appendChild(r1);p.appendChild(L.el("div","","الدَّقِيقَةُ (min)"));p.appendChild(r2);
+  var info=L.el("div","msg");p.appendChild(info);
+  function d(){var f=L.fit(cv,.85);cv.style.height=Math.round(f.h/f.d)+"px";clock(cv.getContext("2d"),f.w,f.h,h,m);big.textContent=h+"h"+pad(m);
+    info.textContent=m===0?"الْعَقْرَبُ الْكَبِيرُ عَلَى 12: السَّاعَةُ تَامَّةٌ.":m===15?"رُبْعُ سَاعَةٍ = 15 دَقِيقَةً.":m===30?"نِصْفُ سَاعَةٍ = 30 دَقِيقَةً.":m===45?"ثَلَاثَةُ أَرْبَاعِ سَاعَةٍ = 45 دَقِيقَةً.":"الْعَقْرَبُ الْكَبِيرُ يَقْطَعُ دَقِيقَةً وَاحِدَةً كُلَّمَا انْتَقَلَ إِلَى الْخَطِّ الصَّغِيرِ التَّالِي.";}
+  r1.oninput=function(){h=+r1.value;d();};r2.oninput=function(){m=+r2.value;d();};d();window.addEventListener("resize",d);
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>سَاعَةٌ وَاحِدَةٌ = 60 دَقِيقَةً. <br>الْعَقْرَبُ الْكَبِيرُ يُكْمِلُ دَوْرَةً كَامِلَةً فِي سَاعَةٍ وَاحِدَةٍ. <br>الْمُدَّةُ مِقْدَارٌ لِقِيَاسِ الزَّمَنِ، نَقِيسُهَا بِالسَّاعَةِ (h) وَالدَّقِيقَةِ (min)."));
+}},
+{label:"👀 أَقْرَأُ السَّاعَةَ",build:function(p){
+  p.appendChild(L.el("h2","","أَيُّ تَوْقِيتٍ تُشِيرُ إِلَيْهِ السَّاعَةُ؟"));
+  var Q=[[3,0],[7,30],[9,15],[12,45],[5,20],[8,50],[2,10],[11,35]],qi=0,sc=0,cv=L.el("canvas"),box=L.el("div",""),msg=L.el("div","msg");
+  p.appendChild(cv);p.appendChild(box);p.appendChild(msg);
+  function opts(h,m){var a=[h+"h"+pad(m)];var c=[[h,(m+30)%60],[(h%12)+1,m],[h,(m+15)%60],[(h+10)%12+1,m],[h,(m+45)%60]];c.forEach(function(x){var s=x[0]+"h"+pad(x[1]);if(a.length<4&&a.indexOf(s)<0)a.push(s);});return a;}
+  function nxt(){if(qi>=Q.length){cv.style.display="none";box.innerHTML="";msg.textContent="🎉 انْتَهَى التَّمْرِينُ! نَتِيجَتُكَ: "+sc+" مِنْ "+Q.length;var b=L.el("button","b","🔄 أُعِيدُ");b.onclick=function(){qi=0;sc=0;cv.style.display="";nxt();};box.appendChild(b);return;}
+    var q=Q[qi];cv.width=cv.height=400;cv.style.height="auto";cv.style.maxWidth="320px";cv.style.margin="0 auto";clock(cv.getContext("2d"),400,400,q[0],q[1]);msg.textContent="السُّؤَالُ "+(qi+1)+" مِنْ "+Q.length;box.innerHTML="";
+    var correct=q[0]+"h"+pad(q[1]),o=opts(q[0],q[1]).sort(function(a,b){return Math.sin(a.length*9+qi*3+a.charCodeAt(0))-Math.sin(b.length*9+qi*3+b.charCodeAt(0));});
+    o.forEach(function(s){var b=L.el("button","b",s);b.style.cssText="direction:ltr;font-size:22px;margin:4px";b.onclick=function(){if(s===correct){sc++;b.style.background="#bbf7d0";msg.textContent="✅ صَحِيحٌ!";}else{b.style.background="#fecaca";msg.textContent="❌ التَّوْقِيتُ الصَّحِيحُ: "+correct;}
+      Array.prototype.forEach.call(box.children,function(x){x.disabled=true;});var n=L.el("button","b","التَّالِي ⬅");n.onclick=function(){qi++;nxt();};box.appendChild(n);};box.appendChild(b);});}
+  setTimeout(nxt,0);
+}},
+{label:"⏱ أَحْسُبُ الْمُدَّةَ",build:function(p){
+  p.appendChild(L.el("h2","","كَمْ تَدُومُ الْحِصَّةُ؟"));
+  p.appendChild(L.el("div","learn","بَدَأَتْ حِصَّةُ الرِّيَاضِيَّاتِ عَلَى السَّاعَةِ <b>10h30</b> وَانْتَهَتْ عَلَى السَّاعَةِ <b>11h15</b>."));
+  var row=L.el("div","");row.style.cssText="display:flex;gap:8px";
+  function mk(h,m,lab){var w=L.el("div","");w.style.cssText="flex:1;text-align:center;font-weight:700;direction:ltr";var cv=L.el("canvas");w.appendChild(cv);w.appendChild(document.createTextNode(lab));row.appendChild(w);return {cv:cv,h:h,m:m};}
+  var cs=[mk(10,30,"10h30"),mk(11,15,"11h15")];p.appendChild(row);
+  function dr(){cs.forEach(function(o){var f=L.fit(o.cv,1);o.cv.style.height=Math.round(f.h/f.d)+"px";clock(o.cv.getContext("2d"),f.w,f.h,o.h,o.m);});}
+  setTimeout(dr,0);window.addEventListener("resize",dr);
+  L.quiz(p,[
+   {q:"مَا مُدَّةُ الْحِصَّةِ؟",o:["15 دَقِيقَةً","30 دَقِيقَةً","45 دَقِيقَةً","60 دَقِيقَةً"],c:2,why:"مِنْ 10h30 إِلَى 11h00: 30 دَقِيقَةً، ثُمَّ مِنْ 11h00 إِلَى 11h15: 15 دَقِيقَةً. الْمَجْمُوعُ 30 + 15 = 45 دَقِيقَةً."},
+   {q:"رُبْعُ سَاعَةٍ يُسَاوِي:",o:["10 دَقَائِقَ","15 دَقِيقَةً","30 دَقِيقَةً","45 دَقِيقَةً"],c:1},
+   {q:"نِصْفُ سَاعَةٍ يُسَاوِي:",o:["15 دَقِيقَةً","20 دَقِيقَةً","30 دَقِيقَةً","60 دَقِيقَةً"],c:2},
+   {q:"سَاعَةٌ وَنِصْفٌ تُسَاوِي كَمْ دَقِيقَةً؟",o:["80","90","100","75"],c:1,why:"60 + 30 = 90 دَقِيقَةً."},
+   {q:"سَاعَتَانِ تُسَاوِيَانِ كَمْ دَقِيقَةً؟",o:["100","110","120","200"],c:2,why:"60 + 60 = 120 دَقِيقَةً."}],"أَخْتَبِرُ نَفْسِي");
+}}
+]);
+L.foot("1h = 60 min.");
+</script></body></html>
