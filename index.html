@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.237<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.238<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -3534,7 +3534,7 @@ var NAV_ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 
 function buildNav(role){var o=document.getElementById('bottomNav');if(o)o.remove();var items=NAVS[role];if(!items)return;var nav=document.createElement('nav');nav.id='bottomNav';nav.className=role==='student'?'nv-b':'nv-a';items.forEach(function(it){var b=document.createElement('button');b.className='nv-i';b.dataset.t=it[0];var st=it[3]?' style="background:'+it[3]+';color:'+it[4]+'"':'';b.innerHTML='<span class="nv-t"'+st+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[it[2]]+'</svg></span><span class="nv-l">'+it[1]+'</span>';b.onclick=function(){if(it[0]==='more')openMore(role);else goTo(it[0]);};nav.appendChild(b);});var oldf=document.getElementById('aiFab');if(oldf)oldf.remove();if(role!=='teacher'){var fab=document.createElement('button');fab.id='aiFab';fab.setAttribute('aria-label','الأستاذ سعيد الذكي');fab.innerHTML='<span class="orb"><svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient></defs><path fill="url(#spk)" d="M15 4c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/><path fill="#67E8F9" d="M25 3c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5z"/><circle cx="6" cy="26" r="1.6" fill="#C4B5FD"/></svg></span>';fab.title='اسألني';fab.onclick=function(){goTo('ai');aiFabListen('aiInput',aiSend);};document.body.appendChild(fab);var ot=document.getElementById('aiTip');if(ot)ot.remove();if(role==='student'){var tip=document.createElement('div');tip.id='aiTip';tip.textContent='اسألني عن درسك ✨';document.body.appendChild(tip);setTimeout(function(){tip.remove();},8500);try{aiNudge();}catch(e){}}}
 document.getElementById('app').appendChild(nav);navActive('');}
 function navActive(s){var n=document.getElementById('bottomNav');if(!n)return;[].forEach.call(n.children,function(b){b.classList.toggle('on',b.dataset.t===s);});}
-function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.237';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
+function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.238';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
 if(/[?&]invite=/.test(location.search))GATE_VIEW='r';
 var __goTo=goTo;goTo=function(s){__goTo(s);navActive(s);window.CUR_SCREEN=s;if(s==="student-home"||s==="parent-home"||s==="teacher-home"){renderToday(CURRENT_USER_TYPE);setTimeout(todayExtras,800);setTimeout(todayExtras,2200);}};
 
@@ -10861,24 +10861,94 @@ var MEMO_PAGES={m:103,i:38,a:42,s:43,r:258,h:28,o:327},MEMO_NAME={m:'الريا�
 TABS.push(['memo','📘 مذكرات الأستاذ']);TT.memo='مذكرات الأستاذ';
 ST.mdate=ST.mdate||todayS();
 RENDER.memo=function(p){return Promise.resolve(p?'':'<div class="sm">⏳</div>');};
-// ---------- كيف أقدّم الدرس: بطاقات مطابقة لدليل الكتاب (فهم المنطوق) ----------
-var HOW=[{t:'حول مائدة الطعام',u:'الأخوان',m:'المقطع الأول: القيم الإنسانية',bk:'الكتاب ص 9 · دفتر الأنشطة ص 4 · نص المنطوق في الدليل ص 57',
+// ---------- كيف أقدّم الدرس: مدرّب تفاعلي مطابق لدليل الكتاب (فهم المنطوق) ----------
+var HOW=[{t:'حول مائدة الطعام',u:'الأخوان',m:'المقطع الأول: القيم الإنسانية',bk:'الكتاب ص 9 · دفتر الأنشطة ص 4 · النص المنطوق في الدليل ص 57',
  cmp:'يفهم خطابات منطوقة من مختلف الأنماط يغلب عليها النمط السردي ويتجاوب معها.',
  goal:'يبدي فهمه العام للموضوع ويتجاوب معه، ويتعلم آداب الأكل مع الجماعة ويحترمها ويبتعد عن الأنانية وحب الذات.',
  val:'ينمّي قيمه الخلقية والدينية والمدنية المستمدة من مكونات الهوية الوطنية.',
- st:[
- {n:'1',h:'الانطلاق',d:['السياق: نص الوضعية المشكلة الأم (من دليل الكتاب) يستمع إليه التلاميذ.','حاور التلاميذ حول النص لاستخراج المهمات، وركّز على المهمة 1: كيف يتعامل أفراد الأسرة مع بعضهم، وما الآداب الواجب التحلي بها؟'],e:'يحسن الاستماع ويجيب عن الأسئلة.'},
- {n:'2',h:'بناء التعلمات: أستمع وأجيب',d:['اقرأ النص المنطوق (أو استعن بالقرص المرفق بالدليل) بأداء جيد، مع تواصل بصري بينك وبين التلاميذ وإيحاءات تدل على اهتمامك بالموضوع، واستعن بالأداء الحسي الحركي والقرائن اللغوية وغير اللغوية.','حدّد موضوع السرد وعناصره: عمّ يتحدث النص؟ ما عنوانه؟','جزّئ النص، ثم اقرأه واطرح أسئلة «أستمع وأجيب» المرفقة. لك أن تكيّفها: تضيف إليها أو تحذف منها.','نماذج الأسئلة: عدد الشخصيات المتحاورة؟ أين جلس أفراد العائلة؟ ماذا فعل وسيم وعلام يدل تصرفه؟ هل أنت راضٍ عما فعل؟ ماذا قالت له أمه؟ بماذا برّر فعلته وهل كلامه مقنع؟ ما نصائح الأب؟','تصحيح الخطأ ونطق الجملة: «لا تخصّ نفسك بأصغر قطعة وأسوئها» و«لا بدّ أن تبدأ الأكل قبل الآخرين».','إن عجز التلاميذ عن الجواب فقدّم لهم الخيارات كمساعدة.'],e:'يجيب بجمل تامة، يترجم المعنى العام للنص، ويستخدم الروابط اللغوية المناسبة للسرد.'},
- {n:'3',h:'التعبير الشفوي: أشاهد وأعبّر',d:['فوّج التلاميذ واطلب من كل فوج أن يعبّر عن الصورة تعبيرًا حرًّا (اقتراح يمكنك الاستعانة به).'],e:'يبني أفكارًا جديدة تدعم ما ورد في النص المنطوق.'},
- {n:'4',h:'التدريب',d:['اطلب من المتعلم فتح الكتاب ص 9 ومشاهدة الصورة.','أسئلة الصورة: ماذا تشاهد؟ عيّن الشخصيات. ماذا تحمل الأم في يدها؟ ماذا يتناول وسيم وكيف يبدو؟ هل رضي والداه عن تصرفاته؟ ما الأخطاء التي ارتكبها؟ هل احترم من كان معه؟ قدّم له نصائح.','مسرحة الحوار.','حلّ التمرين الأول من دفتر الأنشطة ص 4: يرتّب الجمل ثم ينسب كل واحدة لقائلها مسترجعًا النص المنطوق.'],e:'يقارن المعلومات الواردة في النص المنطوق بالسندات البصرية، ويلعب دوره طرفًا في الحديث (تقويم الإنجاز).'}],
- oral:{g:'يستعمل ألفاظ التقدير (كل، بعض، نصف، جزء) — 45 د',d:['العودة إلى النص: متى اجتمعت العائلة؟ لماذا؟','ابنِ الجمل المحتوية على الصيغة بالأسئلة: من اجتمع حول طاولة الطعام؟ ← اجتمع كل أفراد العائلة.','دوّن الجملة على السبورة ولوّن الصيغة المستهدفة.','ثبّت الصيغة بأسئلة أخرى (لمن أحضر الأب الهدايا؟ ← لكل أبنائه)، ثم بوضعيات أخرى.'],e:'يتذكر مضمون النص، يجيب عن الأسئلة، يكتشف الصيغ ويوظفها.'}}];
+ steps:[
+ {ph:'تهيئة',t:'قبل أن تدخل القسم',m:'3 د',
+  do:['اقرأ النص مرتين بصوت عالٍ في البيت: لكل شخصية نبرة (الأم حازمة، الأب هادئ، وسيم متذمر، حميد ناصح).','جهّز: الكتاب ص 9، دفتر الأنشطة ص 4، السبورة، وقرص الدليل إن وجد.','اكتب على السبورة عنوان الوحدة «الأخوان» والنص «حول مائدة الطعام».'],
+  tip:'الدليل: يُقرأ النص بسلامة النطق وجودة الأداء وتمثيل المعاني، ويُعاد كلما استدعت الحاجة (ص 7).',src:'g'},
+ {ph:'الانطلاق',t:'ادخل إلى الموضوع',m:'4 د',
+  do:['اقرأ على التلاميذ نص الوضعية المشكلة الأم (في دليل الكتاب): راكب في حافلة يسمع شيخًا ينهر شبابًا يتفوهون بكلام بذيء ويذكّرهم بالأخلاق الفاضلة.'],
+  say:['يا أبنائي، ركبتُ يومًا حافلة ورأيتُ موقفًا غريبًا. اسمعوا ماذا حدث.','ماذا نصح الشيخ هؤلاء الشباب؟ وكيف يجب أن نتعامل مع الآخرين؟'],
+  ask:[{q:'ماذا نصح الشيخ الشباب؟',a:'أن يتكلموا بأدب ويبتعدوا عن الكلام البذيء ويحترموا الآخرين.'}],
+  next:'حاور التلاميذ لتستخرج المهمات وركّز على المهمة 1: كيف يتعامل أفراد الأسرة مع بعضهم؟ وما الآداب الواجب التحلي بها؟ ثم قل: «اليوم سنسمع قصة عن عائلة».',
+  ev:'يحسن الاستماع ويجيب عن الأسئلة.',src:'g'},
+ {ph:'بناء التعلمات',t:'الاستماع الأول: اقرأ النص كاملًا',m:'3 د',
+  do:['اقرأ النص كله دفعة واحدة بأداء جيد.','انظر إلى التلاميذ أثناء القراءة (تواصل بصري)، وأظهر باهتمامك وإيماءات وجهك أنك مستمتع بالقصة.','استعن بحركة اليد والجسد، ولا تكتفِ بالصوت (الأداء الحسي الحركي والقرائن غير اللغوية).'],
+  say:['أصغوا جيدًا بآذانكم وعيونكم، فبعد القراءة سأسألكم.'],
+  tip:'من لم يتوفر له القرص فالقراءة بصوتك هي الأصل. وللدليل أن تستعين بالقرص المرفق إن وجد.',src:'g'},
+ {ph:'بناء التعلمات',t:'ما موضوع النص؟',m:'2 د',
+  ask:[{q:'عمّ يتحدث النص؟',a:'عن عائلة اجتمعت على العشاء وتصرّف ابنها وسيم تصرفًا غير مؤدب.',h:'إن سكتوا: «هل يتحدث عن مدرسة أم عن عائلة على مائدة؟»'},{q:'ما عنوان النص؟',a:'حول مائدة الطعام.'}],
+  tip:'الدليل: «يحدّد موضوع السرد وعناصره». اطلب جملة تامة: «يتحدث النص عن...».',ev:'يحدد موضوع السرد وعناصره.',src:'g'},
+ {ph:'بناء التعلمات',t:'الجزء الأول: المكان والزمان وتصرف وسيم',m:'4 د',
+  do:['جزّئ النص: أعد قراءة الجزء الأول (من «حان وقت العشاء» إلى «مدّ يده لقطعة اللحم»).'],
+  ask:[{q:'أين جلست العائلة؟ ومتى؟',a:'حول طاولة الطعام، وقت العشاء.'},{q:'ماذا فعل وسيم؟',a:'أفرغ في صحنه كمية كبيرة من الكسكس، ومدّ يده لقطعة اللحم الكبيرة التي أمام أخيه.'},{q:'تصرف وسيم يدل على: الشراهة / الأنانية / الطيبة / اللياقة؟ اختر الجواب الصحيح.',a:'الأنانية (يفكر في نفسه ولا يفكر في أخيه).',h:'اطلب منهم تبرير الاختيار.'}],
+  tip:'الأسئلة المرفقة بالنص هي «أستمع وأجيب» في الكتاب. يحق لك أن تضيف إليها أو تحذف (ص 81).',src:'g'},
+ {ph:'بناء التعلمات',t:'الجزء الثاني: ماذا قالت الأم؟',m:'4 د',
+  do:['اقرأ كلام الأم وجواب وسيم.'],
+  ask:[{q:'أنبته أمه، ماذا قالت له؟',a:'قالت: كل مما يليك، وذكّرته بقول الرسول ﷺ: «يا غلام سمّ الله وكل بيمينك وكل مما يليك».'},{q:'لماذا يريد وسيم قطعة اللحم الكبيرة؟',a:'لأنه جوعان.'},{q:'بماذا برّر وسيم فعلته؟ هل كلامه مقنع؟ لماذا؟',a:'بأنه جوعان، وهذا غير مقنع لأن إخوته جوعى أيضًا.',h:'إن عجزوا فقدّم لهم الخيارين: «مقنع» أو «غير مقنع»، ثم اسأل: لماذا؟'}],
+  tip:'ص 81: إذا عجز التلاميذ يقدّم المعلم الخيارات كمساعدة.',ev:'يجيب بجمل تامة.',src:'g'},
+ {ph:'بناء التعلمات',t:'الجزء الثالث: الأب وحميد',m:'4 د',
+  do:['اقرأ كلام الأب ثم كلام حميد.'],
+  ask:[{q:'ماذا قال له والده؟ اذكر نصائحه.',a:'احترم آداب الأكل مع الجماعة، واقنع بالجزء المخصص لك، ولا تبدأ الأكل قبل الآخرين.'},{q:'ما رأيك في كلام حميد؟',a:'كلامه صحيح: على الإنسان أن يحب لغيره ما يحب لنفسه ويحترم آداب الأكل ليحترمه الآخرون ويرضى عنه الله ورسوله.'},{q:'كم عدد الشخصيات المتحاورة؟ ومن هي؟',a:'أربع: وسيم، والأم، والأب، وحميد.'},{q:'هل أنت راضٍ عما فعله وسيم؟ لماذا؟',a:'لا، لأنه تصرف بأنانية ولم يحترم آداب الأكل.'}],
+  ev:'يترجم المعنى العام للنص ويستعمل الروابط اللغوية المناسبة للسرد (لأن، ثم، لذلك).',src:'g'},
+ {ph:'بناء التعلمات',t:'أصحح الخطأ وأنطق الجملة',m:'3 د',
+  do:['اكتب الجملتين المخطئتين على السبورة، واطلب من التلاميذ اكتشاف الخطأ ثم تصحيحه ونطق الجملة الصحيحة.'],
+  ask:[{q:'«لا تخصّ نفسك بأصغر قطعة وأسوئها»: ما الخطأ؟',a:'الصواب: «لا تؤثر نفسك بأكبر قطعة وأحسنها» (كما في النص).'},{q:'«لا بدّ أن تبدأ الأكل قبل الآخرين»: ما الخطأ؟',a:'الصواب: «لا تبدأ الأكل قبل الآخرين».'}],
+  tip:'اجعل كل تلميذ ينطق الجملة الصحيحة كاملة قبل الانتقال، فهذا تدريب على سلامة النطق.',src:'g'},
+ {ph:'التعبير الشفوي',t:'أشاهد وأعبّر',m:'5 د',
+  do:['فوّج التلاميذ (أربعة أفواج مثلًا) واطلب من كل فوج أن يعبّر عن الصورة تعبيرًا حرًّا.','اتركهم يتحدثون ولا تقاطعهم، ثم استمع إلى ممثل كل فوج.'],
+  say:['انظروا إلى الصورة في الكتاب ص 9. تحدثوا في فوجكم عما ترونه، ثم يخبرنا ممثل كل فوج.'],
+  tip:'هذا اقتراح من الدليل يمكن الاستعانة به. وكل فوج يضيف فكرة جديدة لم يقلها غيره.',ev:'يبني أفكارًا جديدة تدعم ما ورد في النص المنطوق.',src:'g'},
+ {ph:'التدريب',t:'أسئلة الصورة (الكتاب ص 9)',m:'4 د',
+  ask:[{q:'ماذا تشاهد في الصورة؟ عيّن الشخصيات.',a:'عائلة حول المائدة: الأب والأم ووسيم وحميد.'},{q:'ماذا تحمل الأم في يدها؟',a:'(يجيب التلاميذ حسب الصورة في الكتاب)'},{q:'ماذا يتناول وسيم؟ وكيف يبدو؟',a:'يأكل بسرعة وبشراهة (حسب الصورة).'},{q:'هل رضي والداه عن تصرفاته؟ وما الأخطاء التي ارتكبها؟',a:'لا. أخذ أكبر قطعة، ومدّ يده إلى ما ليس أمامه، وأراد أن يبدأ قبل الآخرين.'},{q:'هل احترم من كان معه؟ قدّم له نصائح.',a:'لم يحترمهم. نصيحتنا له: كل مما يليك، واقنع بنصيبك، وانتظر الآخرين.'}],
+  tip:'المطلوب في هذا التدريب أن يقارن التلميذ ما سمعه بما يراه في الصورة.',ev:'يقارن المعلومات الواردة في النص المنطوق بالسندات البصرية.',src:'g'},
+ {ph:'التدريب',t:'مسرحة الحوار',m:'5 د',
+  do:['وزّع الأدوار: وسيم، الأم، الأب، حميد.','كل فوج يؤدي الحوار أمام القسم، ويمكنه أن يغيّر نهاية القصة: وسيم يعتذر ويأكل بأدب.','بعد كل عرض اسأل الجمهور: ما الذي أعجبكم؟ وما الذي ينقص؟'],
+  tip:'التقويم هنا: «يلعب دوره طرفًا في الحديث» (ص 81).',ev:'يلعب دوره طرفًا في الحديث.',src:'g'},
+ {ph:'التدريب',t:'تمرين دفتر الأنشطة ص 4',m:'4 د',
+  do:['التمرين الأول: يرتّب الجمل، ثم ينسب كل جملة إلى قائلها (وسيم، الأم، الأب، حميد) مسترجعًا النص المنطوق.','مرّ بين الصفوف، وصحّح مع المتعثرين.'],
+  ev:'تقويم الإنجاز.',src:'g'},
+ {ph:'زيادة',t:'إعادة السرد (اقتراح إضافي)',m:'3 د',
+  do:['اطلب من تلميذين أو ثلاثة أن يرووا القصة بكلماتهم مستعينين بالأسئلة: من؟ أين؟ ماذا فعل؟ ماذا قالوا له؟ كيف انتهت؟'],
+  say:['من يروي لنا القصة من البداية؟ استعمل: في البداية، ثم، لذلك، وفي النهاية.'],
+  tip:'لا يخالف الدليل: يخدم مؤشر الكفاءة (يستخدم الروابط اللغوية المناسبة للسرد). مصدره وثيقة تسيير حصص العربية للسنة الثالثة.',src:'x'},
+ {ph:'خلاصة',t:'ماذا تعلمنا؟ (القيمة)',m:'2 د',
+  say:['ما آداب الأكل التي تعلمناها اليوم؟'],
+  ask:[{q:'ما آداب الأكل التي تعلمناها؟',a:'أن أسمّي الله، وآكل بيميني ومما يليني، وأقنع بنصيبي، ولا أبدأ قبل الآخرين، وأحب لغيري ما أحب لنفسي.'}],
+  tip:'هدف الحصة: يتعلم آداب الأكل مع الجماعة ويحترمها ويبتعد عن الأنانية. اجعل التلاميذ يتعهدون بتطبيق أدب واحد على مائدة البيت اليوم.',src:'g'},
+ {ph:'التعبير الشفوي',t:'حصة التعبير الشفوي: العودة إلى النص',m:'5 د',
+  do:['الهدف: يستعمل ألفاظ التقدير (كل، بعض، نصف، جزء).','عُد إلى النص المنطوق.'],
+  ask:[{q:'متى اجتمعت العائلة؟ ولماذا؟',a:'اجتمعت وقت العشاء لتتناول الطعام معًا.'}],ev:'يتذكر مضمون النص المنطوق.',src:'g'},
+ {ph:'التعبير الشفوي',t:'اكتشاف ألفاظ التقدير',m:'8 د',
+  do:['ابنِ الجمل بالأسئلة، ثم دوّن الجملة على السبورة ولوّن الصيغة المستهدفة.'],
+  ask:[{q:'من اجتمع حول طاولة الطعام؟',a:'اجتمع كل أفراد العائلة. (لوّن «كل»)'},{q:'لمن أحضر الأب الهدايا؟',a:'أحضر الأب الهدايا لكل أبنائه.'},{q:'لمن يشرح المعلم الدرس؟',a:'يشرح المعلم الدرس لكل التلاميذ.'},{q:'أراد الأب أن ينصح ابنه بالقناعة، ماذا قال له؟',a:'اقنع بالجزء المخصص لك.'}],
+  tip:'بعد ذلك ثبّت الصيغة بوضعيات أخرى (نصف، بعض، جزء): مثل «حللت جزءًا من المسألة»، «غرس البستاني جزءًا من المساحة»، «حضر بعض المدعوين فقط».',ev:'يكتشف الصيغ ويوظفها.',src:'g'}
+ ]}];
 TABS.push(['how','🎓 كيف أقدّم الدرس']);TT.how='كيف أقدّم الدرس';
-RENDER.how=function(p){var L=HOW[0],h='<h3>🎓 كيف أقدّم الدرس؟</h3><div class="sm" style="margin-bottom:8px">بطاقة مطابقة لما في دليل استخدام كتاب اللغة العربية للسنة الثالثة (ص 80–82)، لتُري المفتشة أنك التزمت بالدليل. الصياغة مختصرة، والنص الكامل في الدليل.</div>';
- h+='<div class="card"><b>«'+L.t+'»</b> — وحدة «'+L.u+'» — '+L.m+'<div class="sm" style="margin-top:4px">'+L.bk+'</div><div style="font-size:13px;line-height:1.9;margin-top:6px"><b>الكفاءة الختامية:</b> '+L.cmp+'<br><b>الهدف التعلمي:</b> '+L.goal+'<br><b>القيم:</b> '+L.val+'</div></div>';
- h+='<h4 style="margin:10px 0 4px">ميدان فهم المنطوق (30 د)</h4>';
- L.st.forEach(function(z){h+='<div class="card" style="border-right:4px solid #8B5CF6"><b>'+z.n+'. '+z.h+'</b><ul style="margin:6px 0;padding-right:18px;font-size:13px;line-height:1.9">'+z.d.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><div class="sm">✅ <b>مؤشر التقويم:</b> '+z.e+'</div></div>';});
- h+='<h4 style="margin:10px 0 4px">التعبير الشفوي (30 د)</h4><div class="card" style="border-right:4px solid #10B981"><b>الهدف:</b> '+L.oral.g+'<ul style="margin:6px 0;padding-right:18px;font-size:13px;line-height:1.9">'+L.oral.d.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><div class="sm">✅ <b>مؤشر التقويم:</b> '+L.oral.e+'</div></div>';
- h+='<div class="sm" style="margin-top:6px">المصدر: دليل استخدام كتاب اللغة العربية للسنة الثالثة ابتدائي (وزارة التربية الوطنية)، البطاقتان الفنيتان ص 81–82. توزيع الزمن (30 + 30 د) من استعمال الزمن العادي في جدول مديرية تبسة.</div>';
+ST.hI=ST.hI||0;
+window.howGo=function(i){ST.hI=Math.max(0,Math.min(HOW[0].steps.length-1,i));tfRender();setTimeout(function(){var e=document.getElementById('how_top');if(e)e.scrollIntoView();},60);};
+window.howShow=function(el){var n=el.nextSibling;if(n){n.style.display='block';}el.style.display='none';};
+function howStepHtml(z,i,N,open){var C={'g':['#6D28D9','من الدليل'],'x':['#B45309','زيادة على الدليل']}[z.src]||['#6D28D9','من الدليل'];
+ var h='<div class="card" style="border-right:5px solid '+C[0]+'"><div class="sm" style="display:flex;justify-content:space-between"><span><b>'+z.ph+'</b> · '+z.m+'</span><span style="color:'+C[0]+'">● '+C[1]+'</span></div><div style="font-size:16px;font-weight:700;margin:4px 0 8px">'+(i+1)+'. '+z.t+'</div>';
+ if(z.do)h+='<div style="background:#EEF2FF;border-radius:10px;padding:8px;margin:6px 0;font-size:13px;line-height:1.9"><b>🎬 افعل الآن</b><ul style="margin:4px 0;padding-right:18px">'+z.do.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+ if(z.say)z.say.forEach(function(x){h+='<div style="background:#ECFDF5;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.9"><b>🗣 قل لهم:</b> «'+x+'»</div>';});
+ if(z.ask)z.ask.forEach(function(q){h+='<div style="background:#FFF7ED;border-radius:10px;padding:8px;margin:6px 0;font-size:13px;line-height:1.9"><b>❓ اسأل:</b> '+q.q+(open?'<div style="margin-top:4px">👦 <b>المتوقع:</b> '+q.a+(q.h?'<br>🛟 '+q.h:'')+'</div>':'<button class="ibtn" style="margin:6px 0;width:100%" onclick="howShow(this)">👦 أرني الجواب المتوقع</button><div style="display:none;margin-top:4px">👦 <b>المتوقع:</b> '+q.a+(q.h?'<br>🛟 <b>إن تعثروا:</b> '+q.h:'')+'</div>')+'</div>';});
+ if(z.next)h+='<div style="font-size:13px;line-height:1.9;margin:6px 0">➡ '+z.next+'</div>';
+ if(z.tip)h+='<div class="sm" style="margin:6px 0">💡 '+z.tip+'</div>';
+ if(z.ev)h+='<div class="sm">✅ <b>مؤشر التقويم:</b> '+z.ev+'</div>';
+ return h+'</div>';}
+RENDER.how=function(p){var L=HOW[0],S=L.steps,N=S.length,i=Math.min(ST.hI||0,N-1),
+ h='<h3 id="how_top">🎓 كيف أقدّم الدرس؟</h3><div class="card"><b>«'+L.t+'»</b> — وحدة «'+L.u+'» — '+L.m+'<div class="sm" style="margin-top:4px">'+L.bk+'</div><div style="font-size:13px;line-height:1.9;margin-top:6px"><b>الكفاءة الختامية:</b> '+L.cmp+'<br><b>الهدف التعلمي:</b> '+L.goal+'</div></div>';
+ if(p){h+=S.map(function(z,k){return howStepHtml(z,k,N,true);}).join('');}
+ else{h+='<div style="display:flex;gap:4px;margin:8px 0"><div style="flex:1;height:6px;border-radius:3px;background:#E5E7EB"><div style="width:'+Math.round((i+1)/N*100)+'%;height:6px;border-radius:3px;background:#8B5CF6"></div></div><span class="sm">'+(i+1)+' / '+N+'</span></div>'
+ +howStepHtml(S[i],i,N,false)
+ +'<div style="display:flex;gap:8px;margin:8px 0"><button class="ibtn" style="flex:1" '+(i?'':'disabled ')+'onclick="howGo('+(i-1)+')">▶ السابق</button><button class="ibtn up" style="flex:1" '+(i<N-1?'':'disabled ')+'onclick="howGo('+(i+1)+')">التالي ◀</button></div>'
+ +'<div class="sm" style="display:flex;flex-wrap:wrap;gap:4px">'+S.map(function(z,k){return '<span onclick="howGo('+k+')" style="padding:3px 8px;border-radius:10px;background:'+(k===i?'#8B5CF6;color:#fff':'#EEF2FF')+'">'+(k+1)+'</span>';}).join('')+'</div>';}
+ h+='<div class="sm" style="margin-top:8px">المصدر: دليل استخدام كتاب اللغة العربية للسنة الثالثة ابتدائي، البطاقتان الفنيتان ص 81–82 ونص «حول مائدة الطعام» ص 57. صياغة «قل لهم» اقتراح مني على نهج الدليل، وما عليه علامة «زيادة» من خارجه. الأزمنة تقديرية (فهم المنطوق 30 د + التعبير الشفوي 30 د حسب استعمال الزمن).</div>';
  return Promise.resolve(h);};
 
 var MDOC={},MIMG={};
