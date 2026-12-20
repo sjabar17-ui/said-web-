@@ -6,6 +6,10 @@
 L.init({title:"مِحْوَرُ التَّنَاظُرِ",sub:"أَطْوِي الشَّكْلَ وَأَكْتَشِفُ مِحْوَرَ تَنَاظُرِهِ",book:"الرِّيَاضِيَّاتُ — مِحْوَرُ التَّنَاظُرِ"});
 L.tabs([
 
+{label:"📷 فَرَاشَةٌ حَقِيقِيَّةٌ",build:function(p){
+  p.appendChild(L.el("h2","","أَيُّ جُزْأَيِ الْفَرَاشَةِ يُشْبِهُ الْآخَرَ؟"));
+  PH.gallery(p,[{id:"bf",name:"فَرَاشَةٌ",emoji:"🦋",src:"img/sy-butterfly.jpg",ratio:0.75,desc:"لِلْفَرَاشَةِ جَنَاحَانِ مُتَشَابِهَانِ؛ لَوْ طَوَيْنَاهَا مِنَ الْوَسَطِ لَانْطَبَقَ الْجَنَاحَانِ."}],0);
+}},
 {label:"🦋 أَطْوِي الْوَرَقَةَ",build:function(p){
   p.appendChild(L.el("h2","","أَطْوِي الْوَرَقَةَ عَلَى الْخَطِّ الْأَحْمَرِ"));
   var w=L.el("div","");w.style.cssText="position:relative;width:100%;aspect-ratio:1;direction:ltr;perspective:900px;background:#f1f5f9;border-radius:16px;overflow:hidden";p.appendChild(w);
