@@ -4,29 +4,41 @@
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sw button{flex:1;min-width:130px}.sw .on{background:#16a34a;color:#fff}.sw .off{background:#fee2e2}
 .res{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}</style></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
 <script>
 L.init({title:"مَاذَا يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ؟",sub:"أُجَرِّبُ الْمَاءَ وَالضَّوْءَ وَأَرَى مَاذَا يَحْدُثُ لِلنَّبْتَةِ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 50 - 51"});
-function plant(water,light,d){
-  var k=d/14,leaf,stem="#16a34a",h=40+(water&&light?70*k:water?30*k:10*k),dr=0;
-  if(water&&light){leaf="#22c55e";}
-  else if(water&&!light){leaf=k<.35?"#86efac":(k<.7?"#fde047":"#ca8a04");stem=k<.5?"#86efac":"#d6b25e";}
-  else {leaf=k<.35?"#4ade80":(k<.7?"#a3a34a":"#92400e");stem=k<.5?"#4ade80":"#92400e";dr=k;}
-  var n=(water&&light)?2+Math.floor(k*4):3,s='<svg viewBox="0 0 200 220"><path d="M60 170h80l-10 44H70z" fill="#c2410c"/><rect x="55" y="162" width="90" height="12" rx="5" fill="#ea580c"/>';
-  var top=170-h;s+='<path d="M100 170Q'+(100+dr*20)+' '+(170-h/2)+' '+(100+dr*40)+' '+top+'" stroke="'+stem+'" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  for(var i=0;i<n;i++){var f=(i+1)/(n+1),y=170-h*f,side=i%2?1:-1,len=(water&&light)?30+14*k:24,dro=dr*18;
-    if(!water&&!light&&k>.85&&i>0)continue;
-    if(water&&!light&&k>.8&&i>1)continue;
-    var x=100+dr*40*f;s+='<ellipse cx="'+(x+side*len*.6)+'" cy="'+(y+dro)+'" rx="'+len*.55+'" ry="'+10+'" fill="'+leaf+'" transform="rotate('+(side*(-20+dr*60))+' '+x+' '+y+')"/>';}
-  return s+'</svg>';
-}
+var PI=Math.PI;
+function Plant3D(cv){var S=G3.scene(cv,{ratio:.95,yaw:.4,pitch:.25,dist:9.5,bg:[.74,.88,.98],target:[0,1.9,0],minD:6,maxD:13,minPitch:-.1,maxPitch:.9}),objs=[];if(S.nogl)return S;
+  function A(g,o){var n=S.add(g,o);objs.push(n);return n;}
+  S.set=function(water,light,d){objs.forEach(function(n){S.remove(n);});objs=[];var k=d/14,lc,sc,h=.5+(water&&light?2.2*k:water?.9*k:.3*k),dr=0;
+    if(water&&light){lc=[.13,.7,.25];sc=[.1,.55,.2];}
+    else if(water&&!light){lc=k<.35?[.55,.9,.5]:(k<.7?[.9,.85,.25]:[.7,.55,.1]);sc=k<.5?[.55,.85,.5]:[.8,.7,.35];}
+    else{lc=k<.35?[.3,.75,.25]:(k<.7?[.62,.62,.25]:[.5,.28,.1]);sc=k<.5?[.3,.7,.25]:[.5,.28,.1];dr=k;}
+    S.bg=light?[.74,.88,.98]:[.16,.18,.26];S.amb=light?.34:.12;S.light=light?[.45,.85,.55]:[.2,.5,.3];
+    A(G3.G.box(5,.06,5),{pos:[0,-.03,0],color:light?[.8,.75,.65]:[.35,.33,.3]});
+    A(G3.G.cyl(.95,.7,1.1,24),{pos:[0,.55,0],color:[.76,.3,.1]});A(G3.G.cyl(1.05,1.05,.18,24),{pos:[0,1.14,0],color:[.85,.38,.14]});
+    A(G3.G.cyl(.88,.88,.06,24),{pos:[0,1.2,0],color:[.3,.2,.12]});
+    var pts=[],i;for(i=0;i<=8;i++){var f=i/8;pts.push([dr*1.1*f*f,1.2+h*f,0]);}
+    A(G3.G.tube(pts,.06+(water&&light?.02*k:0),8),{color:sc});
+    var n=(water&&light)?3+Math.floor(k*5):4;
+    if(!water&&!light&&k>.85)n=2;if(water&&!light&&k>.8)n=2;
+    for(i=0;i<n;i++){var f2=(i+1)/(n+1),y=1.2+h*f2,x=dr*1.1*f2*f2,sd=i%2?1:-1,len=(water&&light)?.5+.25*k:.42,dro=dr*.9;
+      A(G3.G.sphere(1,12,8),{pos:[x+sd*len*.7,y-dro*.3,(i%3-1)*.15],scale:[len,.07,len*.5],rot:[0,0,sd*(.25+dro*.9)],color:lc});}
+    if(water)for(i=0;i<7;i++)A(G3.G.sphere(.06,8,6),{pos:[-1.5+(i%4)*.18,3.8-(i*.45)%2.2,.2],color:[.2,.55,.95]});
+    if(light){A(G3.G.sphere(.5,16,12),{pos:[2.6,4.3,-1],color:[1,.85,.2],emis:.8});A(G3.G.sphere(.85,16,12),{pos:[2.6,4.3,-1],color:[1,.9,.4],alpha:.25,emis:.6});}
+    else A(G3.G.box(4.6,4.4,4.6),{pos:[0,2.2,0],color:[.05,.06,.1],alpha:.35});
+    S.dirty();};
+  S.set(true,true,0);return S;}
+function noGL(p){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
 L.tabs([
 {label:"🌱 تَجْرِبَةُ النَّبْتَةِ",build:function(p){
   p.appendChild(L.el("h2","","أَخْتَارُ الظُّرُوفَ ثُمَّ أُحَرِّكُ الْأَيَّامَ"));
-  var wa=true,li=true,day=0,box=L.el("div","pl"),res=L.el("div","res"),sw=L.el("div","sw"),bw=L.el("button","b",""),bl=L.el("button","b","");
+  var wa=true,li=true,day=0,res=L.el("div","res"),sw=L.el("div","sw"),bw=L.el("button","b",""),bl=L.el("button","b","");
+  var cv=L.el("canvas","cv");var S=Plant3D(cv);if(S.nogl){noGL(p);return;}
   var rg=L.el("input");rg.type="range";rg.min=0;rg.max=14;rg.value=0;rg.style.width="100%";
   var lab=L.el("div","","");lab.style.cssText="text-align:center;font-weight:700";
   function show(){bw.textContent=wa?"💧 أَسْقِي النَّبْتَةَ":"🚫 لَا أَسْقِيهَا";bw.className="b "+(wa?"on":"off");bl.textContent=li?"☀️ فِي الضَّوْءِ":"🌑 فِي الظَّلَامِ";bl.className="b "+(li?"on":"off");
-    box.innerHTML=plant(wa,li,day);lab.textContent="الْيَوْمُ "+day;
+    S.set(wa,li,day);lab.textContent="الْيَوْمُ "+day;
     var t;if(day<6)t="أُحَرِّكُ الْأَيَّامَ لِأَرَى مَاذَا يَحْدُثُ.";
     else if(wa&&li)t="✅ نَمَتِ النَّبْتَةُ نُمُوًّا جَيِّدًا: تَحْتَاجُ إِلَى الْمَاءِ وَالضَّوْءِ.";
     else if(!wa&&li)t="❌ ذَبُلَتِ النَّبْتَةُ وَجَفَّتْ: بِدُونِ مَاءٍ لَا تَعِيشُ.";
@@ -34,7 +46,7 @@ L.tabs([
     else t="❌ ذَبُلَتْ وَجَفَّتْ: لَا مَاءَ وَلَا ضَوْءَ.";
     res.textContent=t;}
   bw.onclick=function(){wa=!wa;show();};bl.onclick=function(){li=!li;show();};rg.oninput=function(){day=+rg.value;show();};
-  sw.appendChild(bw);sw.appendChild(bl);p.appendChild(sw);p.appendChild(box);p.appendChild(lab);p.appendChild(rg);p.appendChild(res);show();
+  sw.appendChild(bw);sw.appendChild(bl);p.appendChild(sw);p.appendChild(cv);p.appendChild(lab);p.appendChild(rg);p.appendChild(res);show();
   p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ لِنُمُوِّهِ إِلَى الْمَاءِ وَالضَّوْءِ. فِي غِيَابِ الضَّوْءِ تَصْفَرُّ أَوْرَاقُ النَّبَاتِ وَتَذْبُلُ ثُمَّ تَتَسَاقَطُ."));
 }},
 {label:"🫘 تَجَارِبُ الْإِنْبَاتِ",build:function(p){

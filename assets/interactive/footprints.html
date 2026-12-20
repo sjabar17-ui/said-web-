@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>سَطْحُ ارْتِكَازِ الْحَيَوَانِ عَلَى الْأَرْضِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
 <script>
 L.init({title:"سَطْحُ ارْتِكَازِ الْحَيَوَانِ عَلَى الْأَرْضِ",sub:"عَلَى أَيِّ جُزْءٍ مِنْ قَدَمِهِ يَقِفُ الْحَيَوَانُ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 32 - 33"});
 var B=[{id:"k",label:"أَخْمَصِيَّةٌ",color:"#b45309"},{id:"a",label:"أُصْبُعِيَّةٌ",color:"#0284c7"},{id:"h",label:"ذَاتُ حَوَافِرَ",color:"#16a34a"}];
@@ -12,7 +13,28 @@ var HORSE=svg('<path d="M10 40q0-30 20-30t20 30q0 12-20 12T10 40z"/><path d="M22
 var CAMEL=svg('<ellipse cx="19" cy="32" rx="9" ry="19"/><ellipse cx="41" cy="32" rx="9" ry="19"/>');
 var RAB=svg('<ellipse cx="30" cy="40" rx="8" ry="15"/><ellipse cx="14" cy="18" rx="3.5" ry="6"/><ellipse cx="23" cy="12" rx="3.5" ry="6"/><ellipse cx="32" cy="12" rx="3.5" ry="6"/><ellipse cx="41" cy="18" rx="3.5" ry="6"/>');
 function it(id,s,n,bin,why){return {id:id,html:'<div style="text-align:center">'+s+'<br>أَثَرُ '+n+'</div>',bin:bin,why:why};}
+var PI=Math.PI;
+function noGL(p){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
+/* أشكال الآثار: قائمة بيضاويات [x,z,rx,rz,دوران] */
+var PR={
+ paw:[[0,.12,.28,.22],[-.4,-.22,.1,.13],[-.14,-.4,.1,.13],[.14,-.4,.1,.13],[.4,-.22,.1,.13]],
+ bear:[[0,.2,.45,.35],[-.62,-.25,.13,.13],[-.32,-.5,.13,.13],[0,-.58,.13,.13],[.32,-.5,.13,.13],[.62,-.25,.13,.13]],
+ cow:[[-.22,0,.17,.42],[.22,0,.17,.42]],
+ horse:[[0,0,.42,.45]],
+ camel:[[-.3,0,.22,.5],[.3,0,.22,.5]],
+ rabbit:[[0,.3,.17,.45],[-.3,-.3,.08,.12],[-.1,-.42,.08,.12],[.1,-.42,.08,.12],[.3,-.3,.08,.12]]};
+var AN3=[["الدُّبِّ","bear","أَخْمَصِيٌّ: يَرْتَكِزُ عَلَى رَاحَةِ الْقَدَمِ."],["الْقِطِّ","paw","أُصْبُعِيٌّ: يَرْتَكِزُ عَلَى أَصَابِعِ الْقَدَمِ."],["الْبَقَرَةِ","cow","ذُو حَوَافِرَ: يَرْتَكِزُ عَلَى حَافِرَيْنِ."],["الْأَرْنَبِ","rabbit","أَخْمَصِيٌّ: يَرْتَكِزُ عَلَى رَاحَةِ الْقَوَائِمِ."],["الْحِصَانِ","horse","ذُو حَوَافِرَ: يَرْتَكِزُ عَلَى حَافِرٍ وَاحِدٍ."],["الْجَمَلِ","camel","ذُو حَوَافِرَ: يَرْتَكِزُ عَلَى حَافِرَيْنِ."],["الْكَلْبِ","paw","أُصْبُعِيٌّ: يَرْتَكِزُ عَلَى أَصَابِعِ الْقَدَمِ."]];
 L.tabs([
+{label:"👣 أَتَتَبَّعُ الْآثَارَ فِي الطِّينِ",build:function(p){
+  p.appendChild(L.el("h2","","أَلْمِسُ أَثَرًا لِأَعْرِفَ صَاحِبَهُ"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var S=G3.scene(cv,{ratio:.9,yaw:.15,pitch:.95,dist:11,bg:[.82,.9,.97],target:[0,0,0],minD:7,maxD:16,minPitch:.4,maxPitch:1.45});if(S.nogl){noGL(p);return;}
+  var inf=L.el("div","learn","المِسْ أَثَرًا.");p.appendChild(inf);var nodes=[];
+  S.add(G3.G.box(8,.2,8),{pos:[0,-.1,0],color:[.55,.4,.27]});
+  AN3.forEach(function(a,k){var col=k%3,row=Math.floor(k/3),cx=(col-1)*2.6,cz=(row-1)*2.6+(k===6?0:0);if(k===6){cx=0;cz=2.6;}
+    for(var t=0;t<2;t++){var ox=(t?.45:-.45),oz=t?-.6:.5;PR[a[1]].forEach(function(e){var n=S.add(G3.G.sphere(1,14,8),{pos:[cx+ox+e[0]*.9*.8,.02,cz+oz+e[1]*.9*.8],scale:[e[2]*.8,.06,e[3]*.8],color:[.22,.14,.08],pick:true,tag:k});nodes.push(n);});}});
+  S.ontap=function(n){nodes.forEach(function(x){x.color=[.22,.14,.08];});if(n&&n.tag!=null){var a=AN3[n.tag];nodes.forEach(function(x){if(x.tag===n.tag)x.color=[.9,.4,.1];});inf.innerHTML="<b>أَثَرُ "+a[0]+"</b><br>"+a[2];}else inf.textContent="المِسْ أَثَرًا.";S.dirty();};
+}},
+
 {label:"👣 أَتَتَبَّعُ الْآثَارَ",build:function(p){
   p.appendChild(L.el("h2","","أَضَعُ كُلَّ أَثَرٍ فِي مَجْمُوعَتِهِ"));
   p.appendChild(L.el("div","learn","الْحَيَوَانَاتُ <b>الْأَخْمَصِيَّةُ</b> تَرْتَكِزُ عَلَى رَاحَةِ أَقْدَامِهَا. <br>الْحَيَوَانَاتُ <b>الْأُصْبُعِيَّةُ</b> تَرْتَكِزُ عَلَى أَصَابِعِ أَقْدَامِهَا. <br>الْحَيَوَانَاتُ <b>ذَاتُ الْحَوَافِرِ</b> تَرْتَكِزُ عَلَى حَوَافِرِ أَقْدَامِهَا."));

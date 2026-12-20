@@ -10,6 +10,7 @@
 .msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}
 </style></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
 <script>
 L.init({title:"التَّكَاثُرُ بِوَاسِطَةِ الْبُذُورِ",sub:"أُرَتِّبُ مَرَاحِلَ حَيَاةِ النَّبَاتِ الْمُزْهِرِ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 54 - 55"});
 function order(p,steps,done){
@@ -26,7 +27,38 @@ function order(p,steps,done){
     msg.textContent=good===steps.length?"🎉 أَحْسَنْتَ! التَّرْتِيبُ صَحِيحٌ.":"أَصَبْتَ فِي "+good+" مِنْ "+steps.length+". أُعِيدُ الْمُحَاوَلَةَ.";};
   var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
 }
+var PI=Math.PI;
+function noGL(p){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
+var STG=["بَذْرَةٌ فِي التُّرْبَةِ","تُنْبِتُ الْبَذْرَةُ: جَذْرٌ وَسَاقٌ صَغِيرٌ","يَنْمُو النَّبَاتُ","تَظْهَرُ الْأَزْهَارُ","تَتَحَوَّلُ الْأَزْهَارُ إِلَى ثِمَارٍ (قُرُونٍ)","فِي الثِّمَارِ بُذُورٌ جَدِيدَةٌ"];
+function Life3D(cv){var S=G3.scene(cv,{ratio:.95,yaw:.5,pitch:.28,dist:9,bg:[.78,.9,.98],target:[0,1.6,0],minD:6,maxD:13,minPitch:-.2,maxPitch:1}),objs=[];if(S.nogl)return S;
+  function A(g,o){var n=S.add(g,o);objs.push(n);return n;}
+  S.set=function(st){objs.forEach(function(n){S.remove(n);});objs=[];
+    A(G3.G.box(4.2,1.2,3),{pos:[0,-.6,0],color:[.42,.27,.15]});A(G3.G.box(4.2,.05,3),{pos:[0,.02,0],color:[.3,.2,.1]});
+    var h=[0,.6,1.8,2.6,2.8,2.8][st],i;
+    if(st===0){A(G3.G.sphere(.22,14,10),{pos:[0,-.25,0],scale:[1.4,.8,.9],color:[.55,.3,.2]});S.dirty();return;}
+    // جذر
+    for(i=0;i<4;i++)A(G3.G.tube([[0,0,0],[(i-1.5)*.3,-.5,(i%2-.5)*.3],[(i-1.5)*.45,-.95,(i%2-.5)*.4]],.03,6),{color:[.9,.85,.7]});
+    var pts=[];for(i=0;i<=8;i++){var f=i/8;pts.push([Math.sin(f*2)*.08,h*f,0]);}
+    A(G3.G.tube(pts,st===1?.05:.07,8),{color:[.2,.65,.25]});
+    if(st===1){A(G3.G.sphere(.3,12,8),{pos:[-.28,h,0],scale:[1,.25,.7],color:[.5,.8,.3]});A(G3.G.sphere(.3,12,8),{pos:[.28,h,0],scale:[1,.25,.7],color:[.5,.8,.3]});}
+    else{var n=st===2?4:6;for(i=0;i<n;i++){var f=(i+1)/(n+1)*.92+.05,sd=i%2?1:-1;A(G3.G.sphere(.5,12,8),{pos:[sd*.42+Math.sin(f*2)*.08,h*f,(i%3-1)*.15],scale:[1,.12,.7],rot:[0,0,sd*.3],color:[.15,.65,.25]});}}
+    if(st===3){for(i=0;i<4;i++){var a=i*1.6;A(G3.G.sphere(.17,10,8),{pos:[Math.cos(a)*.5,h-.1+(i%2)*.25,Math.sin(a)*.5],color:[.98,.98,.98]});A(G3.G.sphere(.08,8,6),{pos:[Math.cos(a)*.5,h-.1+(i%2)*.25,Math.sin(a)*.5],color:[.99,.8,.1]});}}
+    if(st>=4){for(i=0;i<4;i++){var a2=i*1.6,pp=[Math.cos(a2)*.35,h-.3-(i%2)*.4,Math.sin(a2)*.35];
+      if(st===4)A(G3.G.sphere(.12,10,8),{pos:pp,scale:[.6,2.6,.6],rot:[0,0,.35],color:[.3,.75,.2]});
+      else{A(G3.G.sphere(.14,10,8),{pos:pp,scale:[.5,2.6,.5],rot:[0,0,.35],color:[.45,.6,.2],alpha:.55});for(var q=0;q<3;q++)A(G3.G.sphere(.075,8,6),{pos:[pp[0]-.08+0*q,pp[1]-.2+q*.2,pp[2]],scale:[1,1.3,1],color:[.55,.3,.2]});}}}
+    S.dirty();};
+  S.set(0);return S;}
 L.tabs([
+{label:"🌱 أُشَاهِدُ نُمُوَّ النَّبَاتِ",build:function(p){
+  p.appendChild(L.el("h2","","أُحَرِّكُ الشَّرِيطَ وَأُدِيرُ النَّبَاتَ بِإِصْبَعِي"));
+  var cv=L.el("canvas","cv");p.appendChild(cv);var S=Life3D(cv);if(S.nogl){noGL(p);return;}
+  var sl=L.el("input");sl.type="range";sl.min=0;sl.max=5;sl.value=0;sl.style.width="100%";p.appendChild(sl);
+  var big=L.el("div","msg");p.appendChild(big);
+  function upd(){var k=+sl.value;S.set(k);big.innerHTML="<b>"+(k+1)+" ←</b> "+STG[k];}
+  sl.oninput=upd;upd();
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>تُنْبِتُ الْبَذْرَةُ فَيَنْمُو نَبَاتٌ جَدِيدٌ، وَيُزْهِرُ وَتَتَكَوَّنُ الثِّمَارُ وَفِيهَا بُذُورٌ جَدِيدَةٌ. يَسْمَحُ إِنْتَاشُ الْبُذُورِ بِإِعْطَاءِ نَبَاتَاتٍ جَدِيدَةٍ، أَيْ بِتَكَاثُرِ النَّبَاتِ."));
+}},
+
 {label:"🌱 حَيَاةُ الْفَاصُولِيَاءِ",build:function(p){
   p.appendChild(L.el("h2","","أُرَتِّبُ قِصَّةَ حَيَاةِ نَبَاتِ الْفَاصُولِيَاءِ"));
   order(p,[["🫘","بَذْرَةٌ فِي التُّرْبَةِ"],["🌱","تُنْبِتُ الْبَذْرَةُ: جَذْرٌ وَسَاقٌ صَغِيرٌ"],["🌿","يَنْمُو النَّبَاتُ"],["🌼","تَظْهَرُ الْأَزْهَارُ"],["🫛","تَتَحَوَّلُ الْأَزْهَارُ إِلَى ثِمَارٍ (قُرُونٍ)"],["🫘","فِي الثِّمَارِ بُذُورٌ جَدِيدَةٌ"]]);

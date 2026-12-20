@@ -14,20 +14,36 @@
 button.b:disabled{opacity:.4}
 </style></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
 <script>
 L.init({title:"التَّجْمِيعُ بِالْعَشَرَاتِ وَالْمِئَاتِ",sub:"أَصْنَعُ الْأَعْدَادَ بِالْمُكَعَّبَاتِ: أَجْمَعُ وَأَسْتَبْدِلُ",book:"الرِّيَاضِيَّاتُ — الْكِتَابُ ص 18 وَص 19"});
 var COLS=[["h","الْمِئَاتُ (م)","#2563eb"],["t","الْعَشَرَاتُ (ع)","#16a34a"],["u","الْوَحَدَاتُ (و)","#d97706"]];
+var CS=.115,ST=.124;
+function merged(list){var P=[],N=[],I=[];list.forEach(function(q){var g=G3.G.box(CS,CS,CS),o=P.length/3;for(var i=0;i<g.p.length;i+=3)P.push(g.p[i]+q[0],g.p[i+1]+q[1],g.p[i+2]+q[2]);N=N.concat(g.n);g.i.forEach(function(k){I.push(k+o);});});return {p:P,n:N,i:I};}
+var GU=G3.G.box(CS,CS,CS),GT,GH;
+(function(){var l=[],i,j;for(i=0;i<10;i++)l.push([0,i*ST,0]);GT=merged(l);l=[];for(i=0;i<10;i++)for(j=0;j<10;j++)l.push([i*ST,0,j*ST]);GH=merged(l);})();
+var CU=[.96,.62,.04],CT=[.09,.64,.29],CH=[.15,.39,.92];
 function Board(p,cb){var s={h:0,t:0,u:0},host=L.el("div");p.appendChild(host);
-  host.innerHTML='<div class="num" id="nm"></div><div class="cols"></div><div class="row" id="adds"></div><div class="row" id="exs"></div><div class="hint" id="rd"></div>';
-  var cols=host.querySelector(".cols"),cel={};
-  COLS.forEach(function(c){var d=L.el("div","col",'<h3 style="background:'+c[2]+'">'+c[1]+'</h3><div class="n"></div><div class="bl"></div>');cols.appendChild(d);cel[c[0]]=d;});
+  host.innerHTML='<div class="num" id="nm"></div><div class="cols" id="hd"></div><div id="cvh"></div><div class="row" id="adds"></div><div class="row" id="exs"></div><div class="hint" id="rd"></div>';
+  var hd=host.querySelector("#hd"),cel={};
+  COLS.forEach(function(c){var d=L.el("div","col",'<h3 style="background:'+c[2]+'">'+c[1]+'</h3><div class="n"></div>');d.style.minHeight="0";hd.appendChild(d);cel[c[0]]=d;});
+  var cv=L.el("canvas","cv");host.querySelector("#cvh").appendChild(cv);
+  var S=G3.scene(cv,{ratio:.78,yaw:.25,pitch:.5,dist:7.2,bg:[.94,.97,1],target:[0,.9,0],minD:4,maxD:12});
+  if(S.nogl){host.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
   function btn(par,txt,cls,f){var b=L.el("button","b "+(cls||""),txt);b.onclick=f;par.appendChild(b);return b;}
   var ad=host.querySelector("#adds"),ex=host.querySelector("#exs");
   btn(ad,"＋ وَحْدَةٌ","",function(){if(s.u<30){s.u++;upd();}});btn(ad,"＋ عَشَرَةٌ","",function(){if(s.t<30){s.t++;upd();}});btn(ad,"＋ مِئَةٌ","",function(){if(s.h<20){s.h++;upd();}});btn(ad,"مَسْحٌ","warn",function(){s={h:0,t:0,u:0};upd();});
   var e1=btn(ex,"أَسْتَبْدِلُ 10 وَحَدَاتٍ بِعَشَرَةٍ","pri",function(){if(s.u>=10){s.u-=10;s.t++;upd();}}),e2=btn(ex,"أَسْتَبْدِلُ 10 عَشَرَاتٍ بِمِئَةٍ","pri",function(){if(s.t>=10){s.t-=10;s.h++;upd();}});
   var f1=btn(ex,"أَفُكُّ عَشَرَةً إِلَى 10 وَحَدَاتٍ","",function(){if(s.t>=1){s.t--;s.u+=10;upd();}}),f2=btn(ex,"أَفُكُّ مِئَةً إِلَى 10 عَشَرَاتٍ","",function(){if(s.h>=1){s.h--;s.t+=10;upd();}});
   function val(){return s.h*100+s.t*10+s.u;}
-  function upd(){COLS.forEach(function(c){var k=c[0],d=cel[k];d.querySelector(".n").textContent=s[k];var bl=d.querySelector(".bl");bl.innerHTML="";for(var i=0;i<s[k];i++)bl.appendChild(L.el("div",k));});
+  function scene3(){if(S.nogl)return;S.clear();var X={h:1.75,t:0,u:-1.75},i;
+    COLS.forEach(function(c){S.add(G3.G.box(1.55,.05,1.55),{pos:[X[c[0]],-.03,0],color:hex(c[2])});});
+    for(i=0;i<s.h;i++)S.add(GH,{pos:[X.h-.55,i*(CS+.03)+.06,-.55],color:CH});
+    for(i=0;i<s.t;i++)S.add(GT,{pos:[X.t-.62+(i%6)*.25,.06,-.45+Math.floor(i/6)*.25],color:CT});
+    for(i=0;i<s.u;i++)S.add(GU,{pos:[X.u-.5+(i%6)*.2,.06,-.45+Math.floor(i/6)*.2],color:CU});
+    S.cam.target=[0,Math.max(.9,s.h*.07+.3),0];S.dirty();}
+  function hex(h){var n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
+  function upd(){COLS.forEach(function(c){var k=c[0];cel[k].querySelector(".n").textContent=s[k];});scene3();
     host.querySelector("#nm").textContent=val();
     e1.disabled=s.u<10;e2.disabled=s.t<10;f1.disabled=s.t<1;f2.disabled=s.h<1;
     host.querySelector("#rd").innerHTML=val()+" هُوَ "+s.h+" مِئَاتٍ، "+s.t+" عَشَرَاتٍ وَ"+s.u+" وَحَدَاتٍ";cb&&cb(s,val());}

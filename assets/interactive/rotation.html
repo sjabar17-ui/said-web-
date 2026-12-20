@@ -1,61 +1,62 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>جِهَةُ دَوَرَانِ الْأَرْضِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
 <script>
 L.init({title:"جِهَةُ دَوَرَانِ الْأَرْضِ",sub:"ظِلُّ الْعَصَا يَتَحَرَّكُ... فَمَاذَا يَعْنِي ذَلِكَ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 78 وَ79"});
 var _gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(){var c=_gc.apply(this,arguments);try{c.direction='ltr';}catch(e){}return c;};
 function fmt(h){var m=Math.round(h*60),hh=Math.floor(m/60)%24,mm=m%60;return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;}
+var PI=Math.PI;
+function noGL(p){p.appendChild(L.el("div","learn","جِهَازُكَ لَا يَدْعَمُ الْعَرْضَ ثُلَاثِيَّ الْأَبْعَادِ."));}
+function wrapCv(p){var w=L.el("div","");w.style.position="relative";var cv=L.el("canvas","cv");w.appendChild(cv);p.appendChild(w);return cv;}
+function lab3(S,wrap,list){return function(){list.forEach(function(l){l.remove();});list.length=0;};}
 L.tabs([
 {label:"🔩 ظِلُّ الْعَصَا",build:function(p){
-  p.appendChild(L.el("h2","","أُحَرِّكُ الشَّمْسَ وَأُرَاقِبُ الظِّلَّ (نَنْظُرُ مِنْ فَوْقُ)"));
-  var cv=L.el("canvas","cv");p.appendChild(cv);var sl=L.el("input");sl.type="range";sl.min=6;sl.max=18;sl.step=.05;sl.value=8;p.appendChild(sl);
-  var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","▶ شَغِّلِ النَّهَارَ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);var playing=false,trail=[];
-  function draw(){var f=L.fit(cv,.95),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);var h=+sl.value,cx=W/2,cy=H*.56,R=Math.min(W,H)*.35;
-    // أرض
-    c.fillStyle="#bbf7d0";c.strokeStyle="#16a34a";c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.stroke();
-    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.05)+"px CairoS,sans-serif";c.textAlign="center";c.textBaseline="middle";
-    c.fillText("شَمَالٌ",cx,cy-R-H*.04);c.fillText("جَنُوبٌ",cx,cy+R+H*.04);c.fillText("شَرْقٌ",cx+R+W*.01,cy-H*.04);c.fillText("غَرْبٌ",cx-R-W*.01,cy-H*.04);
-    var phi=Math.PI*(h-6)/12,el=.18+1.05*Math.sin(phi),len=Math.min(R*1.05,R*.35/Math.tan(el));
-    // مسار الظل
-    c.fillStyle="rgba(71,85,105,.45)";for(var t=6;t<=18;t+=.5){var ph=Math.PI*(t-6)/12,e2=.18+1.05*Math.sin(ph),l2=Math.min(R*1.05,R*.35/Math.tan(e2));c.beginPath();c.arc(cx-Math.cos(ph)*l2,cy-Math.sin(ph)*l2*-1*-1+0,3,0,7);c.fill();}
-    // الظل
-    var sx=cx-Math.cos(phi)*len,sy=cy-Math.sin(phi)*len; // ظل عكس اتجاه الشمس (الشمس في الجنوب = أسفل الشاشة)
-    sy=cy-Math.sin(phi)*len*1; // شمالا (أعلى)
-    c.strokeStyle="#334155";c.lineWidth=H*.03;c.lineCap="round";c.beginPath();c.moveTo(cx,cy);c.lineTo(sx,sy);c.stroke();
-    // عصا
-    c.fillStyle="#b45309";c.beginPath();c.arc(cx,cy,H*.025,0,7);c.fill();
-    // شمس على الحافة
-    var ux=cx+Math.cos(phi)*R*1.0,uy=cy+Math.sin(phi)*R*1.0;c.font=Math.round(H*.1)+"px sans-serif";c.fillText("☀️",ux,uy);
-    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.055)+"px CairoS,sans-serif";c.fillText("السَّاعَةُ "+fmt(h),cx,H*.045);
-    inf.innerHTML=h<10?"فِي الصَّبَاحِ تَكُونُ الشَّمْسُ فِي جِهَةِ <b>الشَّرْقِ</b> فَيَقَعُ الظِّلُّ جِهَةَ <b>الْغَرْبِ</b>.":h<14?"فِي الظَّهِيرَةِ تَكُونُ الشَّمْسُ عَالِيَةً (فِي الْجَنُوبِ) فَيَكُونُ الظِّلُّ <b>قَصِيرًا</b> جِهَةَ الشَّمَالِ.":"بَعْدَ الظُّهْرِ تَتَّجِهُ الشَّمْسُ نَحْوَ <b>الْغَرْبِ</b> فَيَتَحَرَّكُ الظِّلُّ نَحْوَ <b>الشَّرْقِ</b>.";}
-  sl.oninput=function(){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";draw();};
+  p.appendChild(L.el("h2","","أُحَرِّكُ الشَّمْسَ وَأُرَاقِبُ ظِلَّ الْعَصَا"));
+  var cv=wrapCv(p),wrap=cv.parentNode;wrap.style.overflow='hidden';var S=G3.scene(cv,{ratio:.95,yaw:0,pitch:.55,dist:13,bg:[.72,.87,.98],target:[0,1,0],minD:8,maxD:18,minPitch:.15,maxPitch:1.45});if(S.nogl){noGL(p);return;}
+  var sl=L.el("input");sl.type="range";sl.min=6;sl.max=18;sl.step=.05;sl.value=8;sl.style.width="100%";p.appendChild(sl);
+  var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","▶ شَغِّلِ النَّهَارَ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);var playing=false;
+  S.add(G3.G.cyl(4.2,4.2,.1,48),{pos:[0,-.05,0],color:[.55,.84,.52]});
+  var stick=S.add(G3.G.cyl(.07,.09,1.5,10),{pos:[0,.75,0],color:[.62,.35,.1]});
+  var sun=S.add(G3.G.sphere(.45,18,12),{color:[1,.85,.2],emis:.8}),halo=S.add(G3.G.sphere(.75,18,12),{color:[1,.9,.4],alpha:.3,emis:.6});
+  var sh=S.add(G3.G.box(1,.02,.16),{color:[.15,.2,.25],alpha:.7}),dots=[];
+  for(var t=6;t<=18;t+=.5){var ph=PI*(t-6)/12,el=.18+1.05*Math.sin(ph),len=Math.min(4,1.5/Math.tan(el));dots.push(S.add(G3.G.sphere(.05,6,4),{pos:[-Math.cos(ph)*len,.03,-Math.sin(ph)*len],color:[.3,.35,.4]}));}
+  var labs=[];
+  function upd(){var h=+sl.value,ph=PI*(h-6)/12,el=.18+1.05*Math.sin(ph),R=6.5,len=Math.min(4,1.5/Math.tan(el));
+    sun.pos=[R*Math.cos(el)*Math.cos(ph),R*Math.sin(el),R*Math.cos(el)*Math.sin(ph)];halo.pos=sun.pos.slice();
+    sh.scale=[len,1,1];sh.pos=[-Math.cos(ph)*len/2,.02,-Math.sin(ph)*len/2];sh.rot=[0,PI-ph,0];
+    S.light=[Math.cos(el)*Math.cos(ph),Math.sin(el),Math.cos(el)*Math.sin(ph)];
+    inf.innerHTML=(h<10?"فِي الصَّبَاحِ تَكُونُ الشَّمْسُ فِي جِهَةِ <b>الشَّرْقِ</b> فَيَقَعُ الظِّلُّ جِهَةَ <b>الْغَرْبِ</b>.":h<14?"فِي الظَّهِيرَةِ تَكُونُ الشَّمْسُ عَالِيَةً (فِي الْجَنُوبِ) فَيَكُونُ الظِّلُّ <b>قَصِيرًا</b> جِهَةَ <b>الشَّمَالِ</b>.":"فِي الْمَسَاءِ تَكُونُ الشَّمْسُ فِي جِهَةِ <b>الْغَرْبِ</b> فَيَقَعُ الظِّلُّ جِهَةَ <b>الشَّرْقِ</b>.")+"<br><b>السَّاعَةُ "+fmt(h)+"</b>";S.dirty();}
+  S.onframe=function(){labs.forEach(function(l){l.remove();});labs=[];[["شَمَالٌ",[0,.1,-4.7]],["جَنُوبٌ",[0,.1,4.7]],["شَرْقٌ",[4.5,.1,0]],["غَرْبٌ",[-4.5,.1,0]]].forEach(function(a){var q=S.project(a[1]),l=L.el("div","",a[0]);l.style.cssText="position:absolute;pointer-events:none;font-weight:700;font-size:14px;color:#0f172a;transform:translate(-50%,-50%);left:"+q[0]+"px;top:"+q[1]+"px";wrap.appendChild(l);labs.push(l);});};
+  sl.oninput=function(){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";upd();};
   pl.onclick=function(){playing=!playing;pl.textContent=playing?"⏸ أَوْقِفْ":"▶ شَغِّلِ النَّهَارَ";if(playing&&+sl.value>=18)sl.value=6;};
-  (function loop(){if(!document.body.contains(cv))return;if(playing){sl.value=Math.min(18,+sl.value+.03);if(+sl.value>=18){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";}draw();}requestAnimationFrame(loop);})();
-  draw();window.addEventListener("resize",draw);
+  (function loop(){if(!document.body.contains(cv))return;if(playing){sl.value=Math.min(18,+sl.value+.03);if(+sl.value>=18){playing=false;pl.textContent="▶ شَغِّلِ النَّهَارَ";}upd();}requestAnimationFrame(loop);})();
+  upd();
   p.appendChild(L.el("div","learn","<h2>📌 مَا أَلَاحِظُهُ</h2>تَبْدُو الشَّمْسُ كَأَنَّهَا تَتَحَرَّكُ مِنَ <b>الشَّرْقِ</b> نَحْوَ <b>الْغَرْبِ</b>، وَيَتَحَرَّكُ ظِلُّ الْعَصَا مِنَ <b>الْغَرْبِ</b> نَحْوَ <b>الشَّرْقِ</b>."));
 }},
 {label:"🌍 دَوَرَانُ الْأَرْضِ",build:function(p){
   p.appendChild(L.el("h2","","الْأَرْضُ تَدُورُ حَوْلَ نَفْسِهَا (نَنْظُرُ مِنْ فَوْقِ الْقُطْبِ الشَّمَالِيِّ)"));
-  var cv=L.el("canvas","cv");p.appendChild(cv);var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","⏸ أَوْقِفْ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);
-  var playing=true,ang=Math.PI*.5; // زاوية موضع الجزائر
-  function draw(){var f=L.fit(cv,.8),W=f.w,H=f.h,c=cv.getContext("2d");c.clearRect(0,0,W,H);var cx=W*.5,cy=H*.5,R=Math.min(W,H)*.33;
-    c.fillStyle="#fde68a";c.font=Math.round(H*.16)+"px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("☀️",W*.9,cy);
-    c.strokeStyle="#f59e0b";c.lineWidth=3;for(var i=-2;i<=2;i++){c.beginPath();c.moveTo(W*.8,cy+i*R*.35);c.lineTo(cx+R*1.1,cy+i*R*.35);c.stroke();}
-    c.fillStyle="#1e3a8a";c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.fillStyle="#38bdf8";c.beginPath();c.arc(cx,cy,R,-Math.PI/2,Math.PI/2,true);c.closePath();c.fill();
-    c.fillStyle="#fff";c.font="bold "+Math.round(H*.05)+"px CairoS,sans-serif";c.fillText("لَيْلٌ",cx-R*.5,cy-R*.15);c.fillStyle="#0f172a";c.fillText("نَهَارٌ",cx+R*.5,cy-R*.15);
-    // سهم الدوران (عكس عقارب الساعة من فوق القطب الشمالي = من الغرب إلى الشرق)
-    c.strokeStyle="#dc2626";c.lineWidth=5;c.beginPath();c.arc(cx,cy,R*1.2,.2*Math.PI,-.75*Math.PI,true);c.stroke();
-    var ax=cx+Math.cos(-.75*Math.PI)*R*1.2,ay=cy+Math.sin(-.75*Math.PI)*R*1.2;c.fillStyle="#dc2626";c.beginPath();c.moveTo(ax,ay);c.lineTo(ax+Math.cos(-.75*Math.PI+Math.PI/2)*14+Math.cos(-.75*Math.PI)*-4,ay+Math.sin(-.75*Math.PI+Math.PI/2)*14);c.lineTo(ax+Math.cos(-.75*Math.PI-Math.PI/2)*14,ay+Math.sin(-.75*Math.PI-Math.PI/2)*14);c.closePath();c.fill();
-    // الجزائر
-    var px=cx+Math.cos(ang)*R*.82,py=cy-Math.sin(ang)*R*.82,day=Math.cos(ang)>0;c.fillStyle="#fff";c.strokeStyle="#14532d";c.lineWidth=4;c.beginPath();c.arc(px,py,H*.03,0,7);c.fill();c.stroke();c.fillStyle="#14532d";c.beginPath();c.arc(px,py,H*.013,0,7);c.fill();
-    c.fillStyle=day?"#0f172a":"#fff";c.font="bold "+Math.round(H*.045)+"px CairoS,sans-serif";c.fillText("الْجَزَائِرُ",px+(cx-px)*.38,py+(cy-py)*.38);
-    var hr=((12+(-(ang)+0)/(Math.PI*2)*24)%24+24)%24; // الظهر عندما ang=0 (مواجهة الشمس)
-    var h=(12+(ang/(Math.PI*2))*24);h=((h%24)+24)%24;
-    c.fillStyle="#0f172a";c.font="bold "+Math.round(H*.06)+"px CairoS,sans-serif";c.fillText("السَّاعَةُ فِي الْجَزَائِرِ: "+fmt(h),cx,H*.07);
-    inf.innerHTML=(day?"☀️ الْجَزَائِرُ فِي <b>النَّهَارِ</b> (تُوَاجِهُ الشَّمْسَ).":"🌙 الْجَزَائِرُ فِي <b>اللَّيْلِ</b> (فِي ظِلِّ الْأَرْضِ).")+"<br>الْأَرْضُ تَدُورُ مِنَ <b>الْغَرْبِ</b> نَحْوَ <b>الشَّرْقِ</b>، وَالدَّوْرَةُ الْكَامِلَةُ <b>24 سَاعَةً</b>. الْيَوْمُ = اللَّيْلُ + النَّهَارُ.";}
+  var cv=wrapCv(p),wrap=cv.parentNode;wrap.style.overflow='hidden';var S=G3.scene(cv,{ratio:.85,yaw:0,pitch:1.15,dist:9.5,bg:[.05,.08,.2],target:[0,0,0],minD:7,maxD:16,minPitch:.2,maxPitch:1.5});if(S.nogl){noGL(p);return;}
+  S.light=[1,.05,0];S.amb=.1;
+  var r=L.el("div","row");p.appendChild(r);var pl=L.el("button","b pri","⏸ أَوْقِفْ");r.appendChild(pl);var inf=L.el("div","learn");p.appendChild(inf);
+  var earth=S.group({}),ang=PI*.5,playing=true;
+  S.add(G3.G.sphere(1.6,36,24),{color:[.12,.35,.8],parent:earth});
+  S.add(G3.G.sphere(1.62,12,8),{color:[.2,.2,.2],alpha:.0,parent:earth});
+  // يابسة مبسطة: قلنسوة قطبية وبقعة خضراء
+    var lat=36*PI/180;var alg=S.add(G3.G.sphere(.16,12,8),{pos:[1.62*Math.cos(lat),1.62*Math.sin(lat),0],color:[.05,.5,.2],emis:.15,parent:earth});
+  S.add(G3.G.sphere(.55,14,10),{pos:[1.45*Math.cos(lat)*.9,1.45*Math.sin(lat)*.9-.3,0],color:[.2,.55,.25],parent:earth,scale:[1,1,1]});
+  S.add(G3.G.cyl(.02,.02,4.4,8),{color:[.7,.7,.7],parent:earth});
+  var sun=S.add(G3.G.sphere(.7,16,12),{pos:[7.5,0,0],color:[1,.8,.1],emis:.9});
+  for(var i=-2;i<=2;i++)S.add(G3.G.cyl(.02,.02,4,6),{pos:[5.2,0,i*.7],rot:[0,0,PI/2],color:[1,.8,.2],emis:.8});
+  var pts=[];for(var a=-.3*PI;a<=.9*PI;a+=.1)pts.push([Math.cos(a+.6)*2.3,1.9,-Math.sin(a+.6)*2.3]);
+  S.add(G3.G.tube(pts,.04,6),{color:[.9,.2,.2],emis:.6});
+  var labs=[];
+  function upd(){earth.rot=[0,ang,0];var wx=Math.cos(ang),day=wx>0,h=((12+(ang/(2*PI))*24)%24+24)%24;
+    inf.innerHTML=(day?"☀️ الْجَزَائِرُ فِي <b>النَّهَارِ</b> (تُوَاجِهُ الشَّمْسَ).":"🌙 الْجَزَائِرُ فِي <b>اللَّيْلِ</b> (فِي ظِلِّ الْأَرْضِ).")+"<br>الْأَرْضُ تَدُورُ مِنَ <b>الْغَرْبِ</b> نَحْوَ <b>الشَّرْقِ</b> (عَكْسَ عَقَارِبِ السَّاعَةِ إِذَا نَظَرْنَا مِنْ فَوْقِ الْقُطْبِ الشَّمَالِيِّ).<br><b>السَّاعَةُ فِي الْجَزَائِرِ: "+fmt(h)+"</b>";S.dirty();}
+  S.onframe=function(){labs.forEach(function(l){l.remove();});labs=[];var wp=[1.62*Math.cos(lat)*Math.cos(ang),1.62*Math.sin(lat)+.5,-1.62*Math.cos(lat)*Math.sin(ang)],q=S.project(wp),l=L.el("div","","الْجَزَائِرُ");l.style.cssText="position:absolute;pointer-events:none;font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 4px #000;transform:translate(-50%,-50%);left:"+q[0]+"px;top:"+q[1]+"px";wrap.appendChild(l);labs.push(l);
+    var q2=S.project([7.5,1,0]),l2=L.el("div","","الشَّمْسُ");l2.style.cssText="position:absolute;pointer-events:none;font-weight:700;font-size:14px;color:#fde68a;transform:translate(-50%,-50%);left:"+q2[0]+"px;top:"+q2[1]+"px";wrap.appendChild(l2);labs.push(l2);};
   pl.onclick=function(){playing=!playing;pl.textContent=playing?"⏸ أَوْقِفْ":"▶ شَغِّلْ";};
-  var dn=false,lx=0;cv.addEventListener("pointerdown",function(e){dn=true;lx=e.clientX;try{cv.setPointerCapture(e.pointerId);}catch(_){}});cv.addEventListener("pointermove",function(e){if(!dn)return;ang+=(e.clientX-lx)*.01;lx=e.clientX;draw();});cv.addEventListener("pointerup",function(){dn=false;});
-  (function loop(){if(!document.body.contains(cv))return;if(playing&&!dn){ang+=.008;draw();}requestAnimationFrame(loop);})();draw();window.addEventListener("resize",draw);
+  (function loop(){if(!document.body.contains(cv))return;if(playing){ang+=.008;upd();}requestAnimationFrame(loop);})();upd();
 }},
 {label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
  {q:"الشَّمْسُ تَبْدُو كَأَنَّهَا تَتَحَرَّكُ:",o:["مِنَ الْغَرْبِ نَحْوَ الشَّرْقِ","مِنَ الشَّرْقِ نَحْوَ الْغَرْبِ","مِنَ الشَّمَالِ نَحْوَ الْجَنُوبِ","لَا تَتَحَرَّكُ"],c:1},
