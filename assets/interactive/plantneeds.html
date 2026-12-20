@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>مَاذَا يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ؟</title><link rel="stylesheet" href="lib.css">
+<style>.pl{background:linear-gradient(#e0f2fe,#fef9c3);border-radius:16px;margin:6px 0;text-align:center}.pl svg{width:100%;max-width:300px;height:auto}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sw button{flex:1;min-width:130px}.sw .on{background:#16a34a;color:#fff}.sw .off{background:#fee2e2}
+.res{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}</style></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"مَاذَا يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ؟",sub:"أُجَرِّبُ الْمَاءَ وَالضَّوْءَ وَأَرَى مَاذَا يَحْدُثُ لِلنَّبْتَةِ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 50 - 51"});
+function plant(water,light,d){
+  var k=d/14,leaf,stem="#16a34a",h=40+(water&&light?70*k:water?30*k:10*k),dr=0;
+  if(water&&light){leaf="#22c55e";}
+  else if(water&&!light){leaf=k<.35?"#86efac":(k<.7?"#fde047":"#ca8a04");stem=k<.5?"#86efac":"#d6b25e";}
+  else {leaf=k<.35?"#4ade80":(k<.7?"#a3a34a":"#92400e");stem=k<.5?"#4ade80":"#92400e";dr=k;}
+  var n=(water&&light)?2+Math.floor(k*4):3,s='<svg viewBox="0 0 200 220"><path d="M60 170h80l-10 44H70z" fill="#c2410c"/><rect x="55" y="162" width="90" height="12" rx="5" fill="#ea580c"/>';
+  var top=170-h;s+='<path d="M100 170Q'+(100+dr*20)+' '+(170-h/2)+' '+(100+dr*40)+' '+top+'" stroke="'+stem+'" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  for(var i=0;i<n;i++){var f=(i+1)/(n+1),y=170-h*f,side=i%2?1:-1,len=(water&&light)?30+14*k:24,dro=dr*18;
+    if(!water&&!light&&k>.85&&i>0)continue;
+    if(water&&!light&&k>.8&&i>1)continue;
+    var x=100+dr*40*f;s+='<ellipse cx="'+(x+side*len*.6)+'" cy="'+(y+dro)+'" rx="'+len*.55+'" ry="'+10+'" fill="'+leaf+'" transform="rotate('+(side*(-20+dr*60))+' '+x+' '+y+')"/>';}
+  return s+'</svg>';
+}
+L.tabs([
+{label:"🌱 تَجْرِبَةُ النَّبْتَةِ",build:function(p){
+  p.appendChild(L.el("h2","","أَخْتَارُ الظُّرُوفَ ثُمَّ أُحَرِّكُ الْأَيَّامَ"));
+  var wa=true,li=true,day=0,box=L.el("div","pl"),res=L.el("div","res"),sw=L.el("div","sw"),bw=L.el("button","b",""),bl=L.el("button","b","");
+  var rg=L.el("input");rg.type="range";rg.min=0;rg.max=14;rg.value=0;rg.style.width="100%";
+  var lab=L.el("div","","");lab.style.cssText="text-align:center;font-weight:700";
+  function show(){bw.textContent=wa?"💧 أَسْقِي النَّبْتَةَ":"🚫 لَا أَسْقِيهَا";bw.className="b "+(wa?"on":"off");bl.textContent=li?"☀️ فِي الضَّوْءِ":"🌑 فِي الظَّلَامِ";bl.className="b "+(li?"on":"off");
+    box.innerHTML=plant(wa,li,day);lab.textContent="الْيَوْمُ "+day;
+    var t;if(day<6)t="أُحَرِّكُ الْأَيَّامَ لِأَرَى مَاذَا يَحْدُثُ.";
+    else if(wa&&li)t="✅ نَمَتِ النَّبْتَةُ نُمُوًّا جَيِّدًا: تَحْتَاجُ إِلَى الْمَاءِ وَالضَّوْءِ.";
+    else if(!wa&&li)t="❌ ذَبُلَتِ النَّبْتَةُ وَجَفَّتْ: بِدُونِ مَاءٍ لَا تَعِيشُ.";
+    else if(wa&&!li)t="❌ اصْفَرَّتْ أَوْرَاقُهَا ثُمَّ تَسَاقَطَتْ: بِدُونِ ضَوْءٍ لَا تَعِيشُ.";
+    else t="❌ ذَبُلَتْ وَجَفَّتْ: لَا مَاءَ وَلَا ضَوْءَ.";
+    res.textContent=t;}
+  bw.onclick=function(){wa=!wa;show();};bl.onclick=function(){li=!li;show();};rg.oninput=function(){day=+rg.value;show();};
+  sw.appendChild(bw);sw.appendChild(bl);p.appendChild(sw);p.appendChild(box);p.appendChild(lab);p.appendChild(rg);p.appendChild(res);show();
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ لِنُمُوِّهِ إِلَى الْمَاءِ وَالضَّوْءِ. فِي غِيَابِ الضَّوْءِ تَصْفَرُّ أَوْرَاقُ النَّبَاتِ وَتَذْبُلُ ثُمَّ تَتَسَاقَطُ."));
+}},
+{label:"🫘 تَجَارِبُ الْإِنْبَاتِ",build:function(p){
+  p.appendChild(L.el("h2","","أَقْرَأُ نَتَائِجَ الْمَجْمُوعَاتِ"));
+  p.appendChild(L.el("div","learn","الْمَجْمُوعَةُ 1: بُذُورٌ فِي التُّرْبَةِ تُسْقَى مَرَّةً كُلَّ ثَلَاثَةِ أَيَّامٍ. <br>الْمَجْمُوعَةُ 2: بُذُورٌ فِي التُّرْبَةِ لَا تُسْقَى."));
+  L.sorter(p,{bins:[{id:"y",label:"🌱 أَنْبَتَتْ",color:"#16a34a"},{id:"n",label:"🚫 لَمْ تُنْبِتْ",color:"#dc2626"}],items:[
+   {id:"1",html:"الْمَجْمُوعَةُ 1 (تُسْقَى)",bin:"y",why:"الْبُذُورُ تَحْتَاجُ إِلَى الْمَاءِ لِتُنْبِتَ."},
+   {id:"2",html:"الْمَجْمُوعَةُ 2 (لَا تُسْقَى)",bin:"n",why:"بِدُونِ مَاءٍ لَا تُنْبِتُ الْبُذُورُ."}]});
+  L.quiz(p,[
+   {q:"مَا النَّتِيجَةُ الَّتِي نَسْتَنْتِجُهَا مِنَ الْمَجْمُوعَتَيْنِ 1 وَ 2؟",o:["الْبُذُورُ تَحْتَاجُ إِلَى الْمَاءِ لِتُنْبِتَ","الْبُذُورُ لَا تَحْتَاجُ إِلَى شَيْءٍ","الْبُذُورُ تُنْبِتُ دَائِمًا","الْمَاءُ يَضُرُّ الْبُذُورَ"],c:0},
+   {q:"فِي الْمَجْمُوعَةِ 4 وُضِعَتِ الْبُذُورُ فِي الثَّلَّاجَةِ وَلَمْ تُسْقَ. لِمَاذَا لَا نَسْتَنْتِجُ أَنَّ الْحَرَارَةَ ضَرُورِيَّةٌ؟",o:["لِأَنَّنَا غَيَّرْنَا شَرْطَيْنِ مَعًا: الْحَرَارَةَ وَالْمَاءَ","لِأَنَّ الثَّلَّاجَةَ كَبِيرَةٌ","لِأَنَّ الْبُذُورَ كَثِيرَةٌ","لِأَنَّ التُّرْبَةَ نَظِيفَةٌ"],c:0,why:"لِإِثْبَاتِ ضَرُورَةِ الْحَرَارَةِ نُغَيِّرُ شَرْطًا وَاحِدًا فَقَطْ، وَهُوَ الْحَرَارَةُ."}],"أَخْتَبِرُ فَهْمِي");
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"مَاذَا يَحْتَاجُ النَّبَاتُ الْأَخْضَرُ لِنُمُوِّهِ؟",o:["الْمَاءَ وَالضَّوْءَ","الْمَاءَ فَقَطْ","الظَّلَامَ","الْحَلْوَى"],c:0},
+ {q:"وُضِعَتْ نَبْتَةٌ فِي مَكَانٍ مُظْلِمٍ وَسُقِيَتْ. مَاذَا يَحْدُثُ لِأَوْرَاقِهَا؟",o:["تَبْقَى خَضْرَاءَ جَمِيلَةً","تَصْفَرُّ وَتَذْبُلُ","تَصِيرُ حَمْرَاءَ","تَصِيرُ أَكْبَرَ"],c:1},
+ {q:"نَبْتَةٌ فِي الضَّوْءِ وَلَمْ تُسْقَ. مَاذَا يَحْدُثُ لَهَا؟",o:["تَنْمُو جَيِّدًا","تَذْبُلُ وَتَجِفُّ","لَا يَتَغَيَّرُ شَيْءٌ","تُزْهِرُ"],c:1},
+ {q:"أَيُّ نَبْتَةٍ نَمَتْ نُمُوًّا جَيِّدًا؟",o:["الَّتِي لَا تُسْقَى","الَّتِي فِي الظَّلَامِ","الَّتِي تَأْخُذُ الْمَاءَ وَالضَّوْءَ","الَّتِي لَا مَاءَ لَهَا وَلَا ضَوْءَ"],c:2},
+ {q:"أُرِيدُ إِثْبَاتَ أَنَّ النَّبَاتَ يَحْتَاجُ إِلَى الضَّوْءِ. مَاذَا أُغَيِّرُ؟",o:["الضَّوْءَ فَقَطْ","الضَّوْءَ وَالْمَاءَ مَعًا","نَوْعَ الْأَصِيصِ","لَوْنَ التُّرْبَةِ"],c:0}]);}}
+]);
+L.foot("الْمَاءُ وَالضَّوْءُ شَرْطَانِ لِحَيَاةِ النَّبَاتِ الْأَخْضَرِ.");
+</script></body></html>

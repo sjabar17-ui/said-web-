@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>التَّكَاثُرُ بِوَاسِطَةِ الْبُذُورِ</title><link rel="stylesheet" href="lib.css">
+<style>
+.ord{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.ord .c{display:flex;align-items:center;gap:10px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:9px 12px;font-weight:700;font-size:16px;line-height:1.6;cursor:pointer}
+.ord .c .em{font-size:30px}.ord .c .n{min-width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.ord .c.p{background:#dbeafe;border-color:#2563eb}.ord .c.p .n{background:#2563eb;color:#fff}
+.ord .c.ok{background:#dcfce7;border-color:#16a34a}.ord .c.ok .n{background:#16a34a;color:#fff}
+.ord .c.no{background:#fee2e2;border-color:#dc2626}.ord .c.no .n{background:#dc2626;color:#fff}
+.msg{background:#f1f5f9;border-radius:12px;padding:10px;font-weight:700;line-height:1.9;margin:6px 0}
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+L.init({title:"التَّكَاثُرُ بِوَاسِطَةِ الْبُذُورِ",sub:"أُرَتِّبُ مَرَاحِلَ حَيَاةِ النَّبَاتِ الْمُزْهِرِ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 54 - 55"});
+function order(p,steps,done){
+  var idx=steps.map(function(_,i){return i;}).sort(function(a,b){return Math.sin(a*7.3+steps.length)-Math.sin(b*7.3+steps.length);});
+  if(idx.join()==steps.map(function(_,i){return i;}).join())idx.reverse();
+  var box=L.el("div","ord"),msg=L.el("div","msg","أَلْمَسُ الْبِطَاقَاتِ بِالتَّرْتِيبِ: الْأُولَى ثُمَّ الثَّانِيَةُ..."),pick=[],cards={};
+  p.appendChild(box);p.appendChild(msg);
+  var bt=L.el("button","b","🔄 أُعِيدُ"),bc=L.el("button","b","✅ أَتَحَقَّقُ");
+  function draw(){box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),c=L.el("div","c"+(k>=0?" p":""),'<span class="n">'+(k>=0?(k+1):"")+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+'</span>');
+    c.onclick=function(){var q=pick.indexOf(i);if(q>=0)pick.splice(q,1);else pick.push(i);draw();msg.textContent="";};box.appendChild(c);});}
+  bt.onclick=function(){pick=[];msg.textContent="";draw();};
+  bc.onclick=function(){if(pick.length<steps.length){msg.textContent="أُكْمِلُ تَرْتِيبَ كُلِّ الْبِطَاقَاتِ أَوَّلًا.";return;}
+    var good=0;box.innerHTML="";idx.forEach(function(i){var k=pick.indexOf(i),ok=k===i;if(ok)good++;box.appendChild(L.el("div","c "+(ok?"ok":"no"),'<span class="n">'+(k+1)+'</span><span class="em">'+steps[i][0]+'</span><span>'+steps[i][1]+(ok?"":" — مَكَانُهَا الصَّحِيحُ: "+(i+1))+'</span>'));});
+    msg.textContent=good===steps.length?"🎉 أَحْسَنْتَ! التَّرْتِيبُ صَحِيحٌ.":"أَصَبْتَ فِي "+good+" مِنْ "+steps.length+". أُعِيدُ الْمُحَاوَلَةَ.";};
+  var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
+}
+L.tabs([
+{label:"🌱 حَيَاةُ الْفَاصُولِيَاءِ",build:function(p){
+  p.appendChild(L.el("h2","","أُرَتِّبُ قِصَّةَ حَيَاةِ نَبَاتِ الْفَاصُولِيَاءِ"));
+  order(p,[["🫘","بَذْرَةٌ فِي التُّرْبَةِ"],["🌱","تُنْبِتُ الْبَذْرَةُ: جَذْرٌ وَسَاقٌ صَغِيرٌ"],["🌿","يَنْمُو النَّبَاتُ"],["🌼","تَظْهَرُ الْأَزْهَارُ"],["🫛","تَتَحَوَّلُ الْأَزْهَارُ إِلَى ثِمَارٍ (قُرُونٍ)"],["🫘","فِي الثِّمَارِ بُذُورٌ جَدِيدَةٌ"]]);
+  p.appendChild(L.el("div","learn","<h2>📌 مَا أَتَعَلَّمُهُ</h2>تُنْبِتُ الْبَذْرَةُ فَيَنْمُو نَبَاتٌ جَدِيدٌ، وَيُزْهِرُ وَتَتَكَوَّنُ الثِّمَارُ وَفِيهَا بُذُورٌ جَدِيدَةٌ. يَسْمَحُ إِنْتَاشُ الْبُذُورِ بِإِعْطَاءِ نَبَاتَاتٍ جَدِيدَةٍ، أَيْ بِتَكَاثُرِ النَّبَاتِ."));
+}},
+{label:"🌸 مِنَ الْبُرْعُمِ إِلَى الثَّمَرَةِ",build:function(p){
+  p.appendChild(L.el("h2","","أُرَتِّبُ مَرَاحِلَ التَّكَاثُرِ عِنْدَ شَجَرَةٍ مُثْمِرَةٍ"));
+  order(p,[["🌳","تَتَشَكَّلُ الْبَرَاعِمُ الزَّهْرِيَّةُ"],["🌷","تَتَفَتَّحُ الْبَرَاعِمُ الزَّهْرِيَّةُ"],["🌸","تَظْهَرُ الْأَزْهَارُ"],["🍎","تَنْضَجُ الْأَزْهَارُ وَتَتَحَوَّلُ إِلَى ثِمَارٍ"],["🌰","تَتَشَكَّلُ الْبُذُورُ دَاخِلَ الثِّمَارِ"]]);
+  p.appendChild(L.el("div","learn","نَقْصُ الْبَرَاعِمِ الزَّهْرِيَّةِ يُؤَدِّي إِلَى نَقْصِ الثِّمَارِ، لِأَنَّ الْأَزْهَارَ تَتَحَوَّلُ إِلَى ثِمَارٍ."));
+}},
+{label:"⭐ أَخْتَبِرُ نَفْسِي",build:function(p){L.quiz(p,[
+ {q:"مَاذَا تَتَحَوَّلُ الْأَزْهَارُ إِلَيْهِ؟",o:["جُذُورٍ","ثِمَارٍ","سِيقَانٍ","تُرْبَةٍ"],c:1},
+ {q:"أَيْنَ تُوجَدُ بُذُورُ التُّفَّاحِ؟",o:["دَاخِلَ الثَّمَرَةِ","فِي الْجَذْرِ","فِي الْأَوْرَاقِ","فِي الْمَاءِ"],c:0},
+ {q:"أَكَلَتِ الْعَصَافِيرُ الْبَرَاعِمَ الزَّهْرِيَّةَ لِشَجَرَةٍ. مَاذَا يَحْدُثُ لِثِمَارِهَا؟",o:["تَزْدَادُ","تَقِلُّ","لَا تَتَغَيَّرُ","تَصِيرُ أَكْبَرَ"],c:1},
+ {q:"شَجَرَةُ تُفَّاحٍ فِيهَا 50 تُفَّاحَةً، وَفِي كُلِّ تُفَّاحَةٍ 10 بُذُورٍ تُنْتِشُ كُلُّهَا. كَمْ شَجَرَةً جَدِيدَةً نَحْصُلُ عَلَيْهَا؟",o:["60","500","5","5000"],c:1,why:"50 × 10 = 500 شَجَرَةً."},
+ {q:"مَاذَا نُسَمِّي إِنْتَاجَ نَبَاتَاتٍ جَدِيدَةٍ مِنَ الْبُذُورِ؟",o:["التَّنَفُّسَ","التَّكَاثُرَ","التَّنَقُّلَ","التَّغْذِيَةَ"],c:1}]);}}
+]);
+L.foot("تَكَاثُرُ النَّبَاتِ الْمُزْهِرِ يَكُونُ بِالْبُذُورِ.");
+</script></body></html>
