@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>قِيَاسُ الْأَطْوَالِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script src="tabs3d.js"></script>
+
 <script src="libphoto.js"></script>
 <script>
 L.init({title:"قِيَاسُ الْأَطْوَالِ",sub:"أَقِيسُ طُولَ الْقَلَمِ بِالْمِسْطَرَةِ",book:"الرِّيَاضِيَّاتُ — قِيَاسُ الْأَطْوَالِ"});
 L.tabs([
+{label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.ruler(p);}},
 {label:"📷 صُورَةٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَلْمِسُ أَجْزَاءَ الْمِسْطَرَةِ"));
   PH.gallery(p,[{id:"tp",name:"شَرِيطُ الْقِيَاسِ",emoji:"📐",src:"img/ln-tape.jpg",ratio:0.75,desc:"شَرِيطٌ مُدَرَّجٌ أَقِيسُ بِهِ الْأَطْوَالَ."},

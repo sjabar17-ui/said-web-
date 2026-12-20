@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>أَنْمَاطُ التَّنَقُّلِ عِنْدَ الْحَيَوَانِ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script src="tabs3d.js"></script>
+
 <script src="libphoto.js"></script>
 <script>
 L.init({title:"أَنْمَاطُ التَّنَقُّلِ عِنْدَ الْحَيَوَانِ",sub:"كَيْفَ يَتَنَقَّلُ كُلُّ حَيَوَانٍ فِي وَسَطِ مَعِيشَتِهِ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ الْمَدْرَسِيُّ، الصَّفَحَاتُ 28 - 31"});
 var B=[{id:"s",label:"🌊 يَسْبَحُ",color:"#0284c7"},{id:"f",label:"🪽 يَطِيرُ",color:"#7c3aed"},{id:"j",label:"🦘 يَقْفِزُ",color:"#16a34a"},{id:"r",label:"🏃 يَمْشِي أَوْ يَرْكُضُ",color:"#d97706"},{id:"c",label:"🐊 يَزْحَفُ",color:"#64748b"}];
 
 L.tabs([
+{label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.movers(p);}},
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الْحَيَوَانِ ثُمَّ أَلْمِسُ أَعْضَاءَ تَنَقُّلِهِ"));
   PH.gallery(p,[{id:"fish",name:"السَّمَكَةُ",emoji:"🐟",src:"img/mv-fish.jpg",desc:"تَسْبَحُ بِزَعَانِفِهَا وَجِسْمِهَا الْأَمْلَسِ.",spots:[{x:0.12,y:0.5,n:"الزَّعْنِفَةُ الذَّيْلِيَّةُ",t:"تَدْفَعُ السَّمَكَةَ إِلَى الْأَمَامِ."},{x:0.52,y:0.31,n:"الزَّعْنِفَةُ الظَّهْرِيَّةُ",t:"تُسَاعِدُ السَّمَكَةَ عَلَى الِاتِّزَانِ."},{x:0.64,y:0.56,n:"الزَّعْنِفَةُ الصَّدْرِيَّةُ",t:"تُوَجِّهُ السَّمَكَةَ وَتُوقِفُهَا."},{x:0.4,y:0.5,n:"الْجِسْمُ",t:"جِسْمٌ أَمْلَسُ مِغْزَلِيُّ الشَّكْلِ، يُسَهِّلُ السِّبَاحَةَ.",r:0.05}],sub:"يَسْبَحُ"},

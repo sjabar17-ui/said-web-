@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>أَغْذِيَتِي مُتَنَوِّعَةٌ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script src="tabs3d.js"></script>
+
 <script src="libphoto.js"></script>
 <script>
 L.init({title:"أَغْذِيَتِي مُتَنَوِّعَةٌ",sub:"أَتَعَرَّفُ عَلَى الْمَجْمُوعَاتِ الْغِذَائِيَّةِ السِّتِّ وَأُنَوِّعُ وَجْبَتِي",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 12 إِلَى 13"});
 L.tabs([
+{label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.plate(p);}},
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الْأَغْذِيَةِ"));
   PH.gallery(p,[{id:"sw",name:"حَلْوَى وَمَشْرُوبٌ غَازِيٌّ",emoji:"🍬",src:"img/fd-sweets.jpg",ratio:0.75,desc:"هَلْ تَنْتَمِي إِلَى إِحْدَى الْمَجْمُوعَاتِ الْغِذَائِيَّةِ السِّتِّ؟ أُفَكِّرُ ثُمَّ أَسْأَلُ أُسْتَاذِي."},

@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>النَّبْضُ وَالْجُهْدُ الْعَضَلِيُّ</title><link rel="stylesheet" href="lib.css"></head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script src="tabs3d.js"></script>
+
 <script src="libphoto.js"></script>
 <script>
 L.init({title:"النَّبْضُ وَالْجُهْدُ الْعَضَلِيُّ",sub:"أَعُدُّ دَقَّاتِ قَلْبِي وَأُقَارِنُ بَيْنَ الْجُلُوسِ وَالْمَشْيِ وَالْجَرْيِ",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 18 إِلَى 21"});
 L.tabs([
+{label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.heart(p);}},
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","كَيْفَ أَشْعُرُ بِنَبْضِ قَلْبِي؟"));
   PH.gallery(p,[{id:"ru",name:"الْجَرْيُ",emoji:"🏃",src:"img/pl-run.jpg",ratio:0.75,desc:"عِنْدَ الْجَرْيِ يَزْدَادُ الْجُهْدُ الْعَضَلِيُّ فَتَزْدَادُ دَقَّاتُ الْقَلْبِ."},

@@ -10,6 +10,9 @@
 </style>
 </head><body>
 <script src="lib.js"></script>
+<script src="lib3d.js"></script>
+<script src="tabs3d.js"></script>
+
 <script src="libphoto.js"></script>
 <script>
 L.init({title:"مَاءُ الْحَنَفِيَّةِ",sub:"مِنْ أَيْنَ يَأْتِي مَاءُ الْحَنَفِيَّةِ؟",book:"التَّرْبِيَةُ الْعِلْمِيَّةُ وَالتِّكْنُولُوجِيَّةُ — الْكِتَابُ ص 60 إِلَى 61"});
@@ -28,6 +31,7 @@ function order(p,steps,done){
   var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
 }
 L.tabs([
+{label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.water(p);}},
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الصُّوَرِ وَأَلْمِسُ"));
   PH.gallery(p,[{id:"cl",name:"مَاءٌ صَافٍ",emoji:"🥛",src:"img/wt-clear.jpg",ratio:0.75,desc:"مَاءٌ صَافٍ وَشَفَّافٌ."},
