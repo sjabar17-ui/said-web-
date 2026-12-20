@@ -12,6 +12,7 @@
 <script src="lib.js"></script>
 <script src="lib3d.js"></script>
 <script src="tabs3d.js"></script>
+<script src="journey.js"></script>
 
 <script src="libphoto.js"></script>
 <script>
@@ -31,6 +32,7 @@ function order(p,steps,done){
   var r=L.el("div","");r.style.cssText="display:flex;gap:8px";r.appendChild(bt);r.appendChild(bc);p.appendChild(r);draw();
 }
 L.tabs([
+{label:"💧 أَنَا قَطْرَةُ مَاءٍ",build:function(p){JOURNEY(p,L);}},
 {label:"🧊 ثُلَاثِيُّ الْأَبْعَادِ",build:function(p){T3.water(p);}},
 {label:"📷 صُوَرٌ حَقِيقِيَّةٌ",build:function(p){
   p.appendChild(L.el("h2","","أَنْظُرُ إِلَى الصُّوَرِ وَأَلْمِسُ"));
