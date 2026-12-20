@@ -229,4 +229,21 @@ T3.tbl=function(p){
   sl.oninput=function(){d=+sl.value;upd();};
   upd();S.onframe=function(){S.labels(lab);};
 };
+
+/* ---- فرز ثلاثي الأبعاد عام: T3.sort3d(p,{title,bins:[[id,name,[r,g,b]]],items:[[bin,word]]}) ---- */
+T3.sort3d=function(p,cfg){
+  p.appendChild(L.el("h2","",cfg.title));
+  var S=mk(p,{ratio:.8,yaw:0,pitch:.55,dist:13,bg:[.95,.97,1],target:[0,.8,1],minD:9,maxD:16});if(!S)return;
+  var g=G();S.add(g.box(14,.1,9),{pos:[0,-.05,1.5],color:[.85,.88,.95]});
+  var nb=cfg.bins.length,lab=[],bins={};
+  cfg.bins.forEach(function(b,i){var x=(i-(nb-1)/2)*(7.2/Math.max(2,nb-1)+.9);bins[b[0]]=S.add(g.cyl(1.2,1,1.8,24),{pos:[x,.9,-.8],color:b[2],pick:true,tag:{bin:b[0]}});lab.push([b[1],[x,2.2,-.8],13]);});
+  var its=[],sel=null,ok=0,fly=null,n=cfg.items.length,out=info(p,"أَلْمِسُ كَلِمَةً ثُمَّ الْحَاوِيَةَ الْمُنَاسِبَةَ.");
+  var cols=[[.95,.6,.2],[.6,.4,.9],[.2,.7,.6],[.9,.4,.5],[.4,.6,.95],[.8,.75,.2]];
+  cfg.items.forEach(function(it,i){var per=4,row_=Math.floor(i/per),col=i%per,m=Math.min(per,n-row_*per),x=(col-(m-1)/2)*2.6,z=3+row_*1.6;
+    var nd=S.add(g.sphere(.45,14,10),{pos:[x,.5,z],color:cols[i%cols.length],pick:true,tag:{item:i}});nd.home=[x,.5,z];nd.k=it[0];nd.done=false;nd.w=it[1];its.push(nd);});
+  S.ontap=function(nd){if(!nd||!nd.tag)return;if(nd.tag.item!=null){if(nd.done||fly)return;sel=nd;its.forEach(function(x){x.emis=x===nd?.6:0;});out.innerHTML="اخْتَرْتُ: <b>"+nd.w+"</b>. فِي أَيِّ حَاوِيَةٍ أَضَعُهَا؟";}
+    else if(nd.tag.bin&&sel&&!fly){if(sel.k===nd.tag.bin){fly={n:sel,to:nd.pos.slice(),t:0};sel.emis=0;ok++;out.innerHTML="✅ أَحْسَنْتَ! ("+ok+" / "+n+")"+(ok===n?" <b>أَتْمَمْتَ الْفَرْزَ.</b>":"");sel=null;}else{out.innerHTML="❌ لَيْسَتْ هَذِهِ الْحَاوِيَةَ، أُحَاوِلُ مَرَّةً أُخْرَى.";}}};
+  loop(S,function(){if(fly){fly.t+=.04;var f=Math.min(1,fly.t),a=fly.n.home,b=[fly.to[0],2.2,fly.to[2]];fly.n.pos=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+Math.sin(f*PI)*2,a[2]+(b[2]-a[2])*f];if(f>=1){fly.n.visible=false;fly.n.done=true;fly=null;}}});
+  S.onframe=function(){var l=lab.slice();its.forEach(function(x){if(!x.done&&x.visible)l.push([x.w,[x.pos[0],x.pos[1]+.8,x.pos[2]],14]);});S.labels(l);};
+};
 })();
