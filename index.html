@@ -632,7 +632,7 @@ body.fab-scroll #aiFab,body.fab-scroll #fabMain,body.fab-scroll #qaFab{opacity:.
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.260<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.261<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -3535,7 +3535,7 @@ var NAV_ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 
 function buildNav(role){var o=document.getElementById('bottomNav');if(o)o.remove();var items=NAVS[role];if(!items)return;var nav=document.createElement('nav');nav.id='bottomNav';nav.className=role==='student'?'nv-b':'nv-a';items.forEach(function(it){var b=document.createElement('button');b.className='nv-i';b.dataset.t=it[0];var st=it[3]?' style="background:'+it[3]+';color:'+it[4]+'"':'';b.innerHTML='<span class="nv-t"'+st+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[it[2]]+'</svg></span><span class="nv-l">'+it[1]+'</span>';b.onclick=function(){if(it[0]==='more')openMore(role);else goTo(it[0]);};nav.appendChild(b);});var oldf=document.getElementById('aiFab');if(oldf)oldf.remove();if(role!=='teacher'){var fab=document.createElement('button');fab.id='aiFab';fab.setAttribute('aria-label','الأستاذ سعيد الذكي');fab.innerHTML='<span class="orb"><svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient></defs><path fill="url(#spk)" d="M15 4c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/><path fill="#67E8F9" d="M25 3c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5z"/><circle cx="6" cy="26" r="1.6" fill="#C4B5FD"/></svg></span>';fab.title='اسألني';fab.onclick=function(){goTo('ai');aiFabListen('aiInput',aiSend);};document.body.appendChild(fab);var ot=document.getElementById('aiTip');if(ot)ot.remove();if(role==='student'){var tip=document.createElement('div');tip.id='aiTip';tip.textContent='اسألني عن درسك ✨';document.body.appendChild(tip);setTimeout(function(){tip.remove();},8500);try{aiNudge();}catch(e){}}}
 document.getElementById('app').appendChild(nav);navActive('');}
 function navActive(s){var n=document.getElementById('bottomNav');if(!n)return;[].forEach.call(n.children,function(b){b.classList.toggle('on',b.dataset.t===s);});}
-function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.260';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
+function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.261';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
 if(/[?&]invite=/.test(location.search))GATE_VIEW='r';
 var __goTo=goTo;goTo=function(s){__goTo(s);navActive(s);window.CUR_SCREEN=s;if(s==="student-home"||s==="parent-home"||s==="teacher-home"){renderToday(CURRENT_USER_TYPE);setTimeout(todayExtras,800);setTimeout(todayExtras,2200);}};
 
@@ -11061,6 +11061,66 @@ HOW.push({id:'mt',n:'🔢 الرياضيات',ses:[{n:'حصة الرياضيات
   say:['ما منتصف قطعة المستقيم؟ وكيف نعيّنه؟'],
   ask:[{q:'ما منتصف قطعة المستقيم؟',a:'نقطة من القطعة، بعدها عن كل من طرفيها واحد.'},{q:'بماذا نعيّنه؟',a:'بطيّ شريط ورقي أو باستعمال مسطرة مدرجة.'}],
   ev:'يعيد صياغة التعلم بلغته.',src:'g'}
+ ]});
+HOW.push({id:'mh',n:'🎵 المحفوظات',ses:[{n:'حصة المحفوظات (30 د حسب جدول تبسة، والدليل يذكر 45 د)',from:0}],srcNote:'المصدر: دليل استخدام كتاب اللغة العربية للسنة الثالثة ابتدائي (وزارة التربية الوطنية)، البطاقة الفنية ص 92–93، ومنهجية الحصص ص 36–40. لم أنقل أبيات المحفوظة هنا، فاقرأها من كتابك. صياغة «قل لهم» والأجوبة المتوقعة اقتراح مني على نهج الدليل، فعدّلها بما يناسب أسلوبك. الأزمنة تقديرية: 30 د.',t:'نشيد الأبوة والطفولة',u:'الأخوان',m:'المقطع الأول: القيم الإنسانية',bk:'الدليل ص 92–93 (البطاقة الفنية) وص 40 (حصة المحفوظات) · اقرأ الأبيات من كتاب التلميذ',
+ cmp:'يفهم ما يقرأ ويعيد بناء المعلومة الواردة في النص المكتوب ويستعمل استراتيجية القراءة ويقيّم مضمون النص (الدليل ص 92).',
+ goal:'يقرأ نصوصًا شعرية بسيطة، يفهمها ويحفظها، ويؤدي أداءً منغّمًا مناسبًا للمقام ويتفاعل مع معاني النص.',
+ val:'ينمي قيمه الخلقية والدينية والمدنية المستمدة من الهوية الوطنية.',
+ steps:[
+ {ph:'تهيئة',t:'قبل أن تدخل القسم',m:'3 د',
+  do:['اكتب المقطوعة بخط جميل واضح على ورقة كبيرة أو على السبورة قبل الحصة (الدليل ص 92: يكشف الأستاذ عن النص مكتوبًا بشكل جميل وواضح لإضفاء الجانب الجمالي عليه).','أعدّ قراءتك: صوت واضح، وإيماءات تقرّب المعنى، ونبرة منغّمة.','جهّز شرح الكلمات الصعبة ومترادفاتها.'],src:'g'},
+ {ph:'الانطلاق',t:'استرجاع نص «الأخوان»',m:'3 د',
+  do:['ذكّر التلاميذ بنص الأخوان الذي درسوه، واطلب منهم استرجاع ما جاء فيه.'],
+  ask:[{q:'اذكر بعض الآداب الواجب التحلّي بها.',a:'(إجابات حرة مأخوذة من النص: الإيثار وحب الأخ وعدم الأنانية).'}],
+  ev:'يسترجع ما جاء في النص.',src:'g'},
+ {ph:'بناء التعلمات',t:'تقديم المقطوعة وقراءتك لها',m:'6 د',
+  do:['اكشف عن نص المقطوعة مكتوبًا بشكل جميل (الدليل ص 92).','اقرأ المحفوظة قراءة واضحة تتخللها الإيماءات لتقريب المعنى.','اطلب من مجموعة من التلاميذ أن يتداولوا قراءتها بلغة سليمة.'],
+  say:['افتحوا الكتاب وأنصتوا إليّ، ثم تقرؤون بعدي.'],
+  ev:'ينصت إلى قراءة الأستاذ ويستأنس بالأبيات.',src:'g'},
+ {ph:'بناء التعلمات',t:'شرح المعنى الإجمالي والمفردات',m:'8 د',
+  do:['قدّم شرحًا مبسطًا للمحفوظة وافتح مجال النقاش، وشرح المفردات الصعبة (الدليل ص 92).','راجع المعنى الإجمالي للقطعة بطرح أسئلة (الأسئلة أدناه من الدليل ص 93، وللأستاذ أن يضيف ما يراه مناسبًا).','اطلب من التلاميذ ربط كل كلمة بمرادفها (الدليل ص 93).'],
+  ask:[{q:'كم عدد أفراد أسرتك؟ كيف يتعامل أفراد الأسرة مع بعضهم البعض؟',a:'(إجابات حرة، وتمهد للمعنى الإجمالي).'},{q:'لوالديك عليك حقوق كثيرة، اذكر ما تعرفه منها.',a:'(إجابات حرة: الطاعة والاحترام والبر والدعاء لهما).'},{q:'ما واجبك نحو والديك في كبرهما؟ ومن أوصاك بهما خيرًا؟',a:'الإحسان إليهما ورعايتهما. (اقتراح مني: الله تعالى هو الذي أوصى بهما خيرًا، وللأستاذ أن يعدّل).'},{q:'خاطب الأب ابنه في مطلع المحفوظة، ماذا قال له؟ وماذا يجد الطفل في حضن والده؟',a:'(من نص المحفوظة في كتابك).'},{q:'من رباه على حب الخير والناس؟ وما واجبات الوالدين نحو أبنائهما؟',a:'(من نص المحفوظة في كتابك، وتناقش مع التلاميذ).'},{q:'اختر مرادف كل كلمة ثم اربط: الحزن، أعيش، حفظ، افرح ↔ أحيا، الهمّ، أبشر، صان.',a:'أحيا = أعيش، الهم = الحزن، أبشر = افرح، صان = حفظ (الدليل ص 93).'}],
+  tip:'الدليل ص 92: تعبّر المحفوظة عن العلاقة بين الأب والابن، فاربط شرحها بقيم الأسرة التي تناولها نص «الأخوان».',
+  ev:'يشارك في شرح المفردات ويجيب عن الأسئلة معبرًا عن فهمه.',src:'g'},
+ {ph:'التدريب',t:'التحفيظ بالمحو التدريجي',m:'8 د',
+  do:['الدليل ص 93: يكون التحفيظ عن طريق المحو التدريجي: اقرأ المقطوعة مع التلاميذ، ثم امحُ كلمات أو أبياتًا شيئًا فشيئًا ليكملوها من ذاكرتهم، وكرّر.','اطلب من التلاميذ أداء المحفوظة أداءً جيدًا، وسمّع لمن يريد.'],
+  tip:'الدليل ص 93: يتم الاستظهار في الحصة المقبلة. لا تطلب الحفظ كاملًا في هذه الحصة.',
+  ev:'يقرأ بأداء جيد ويؤدي المحفوظة أداءً سليمًا.',src:'g'},
+ {ph:'خلاصة',t:'ما نفعله في الحصة المقبلة',m:'2 د',
+  say:['في الحصة القادمة سيستظهر كل واحد منكم المحفوظة. أحسنوا القراءة في البيت.'],
+  tip:'الدليل ص 93: «في الحصة المقبلة» يتم الاستظهار والأداء.',src:'g'}
+ ]});
+HOW.push({id:'wr',n:'✍ التعبير الكتابي',ses:[{n:'حصة التعبير الكتابي (60 د حسب جدول تبسة، والدليل يذكر 90 د لحصتين)',from:0}],srcNote:'المصدر: دليل استخدام كتاب اللغة العربية للسنة الثالثة ابتدائي (وزارة التربية الوطنية)، البطاقة الفنية ص 94–95 (قراءة وتعبير كتابي) وص 96–98 (أسبوع الإدماج: أنجز مشروعي)، ومنهجية الحصص ص 36–40. صياغة «قل لهم» والأجوبة المتوقعة اقتراح مني على نهج الدليل، فعدّلها بما يناسب أسلوبك. الأزمنة تقديرية: 60 د.',t:'خطاطة النص السردي: أكتب نهاية للقصة',u:'الأخوان',m:'المقطع الأول: القيم الإنسانية',bk:'الدليل ص 94–95 · كراس الأنشطة ص 7 · أنجز مشروعي ص 96–98',
+ cmp:'ينتج كتابة نصوصًا من أربعة إلى ستة أسطر من مختلف الأنماط مع التركيز على النمط السردي في وضعيات تواصلية دالة (الدليل ص 94).',
+ goal:'يستنتج القيم الأخلاقية في النصوص المقروءة، ويحدد عناصر خطاطة النص السردي (الشخصيات، المكان، الزمان، المشكلة، الحل)، وينظم إنتاجه وفقها (الدليل ص 94).',
+ val:'ينمي قيمه الخلقية والدينية والمدنية المستمدة من مكونات الهوية الوطنية.',
+ steps:[
+ {ph:'تهيئة',t:'قبل أن تدخل القسم',m:'3 د',
+  do:['اقرأ في الدليل ص 94–95 (قراءة وتعبير كتابي) وص 98 (أنجز مشروعي).','جهّز نص كراس الأنشطة ص 7 وجدول عناصر السرد على السبورة (الشخصيات، المكان، الزمان، المشكلة، الحل).','جهّز ورقًا ومعايير تقييم الإنتاج لتعرضها بعد الإنجاز.'],src:'g'},
+ {ph:'الانطلاق',t:'تلخيص النص بأسئلة موجهة',m:'5 د',
+  do:['لخّص نص «أنا لستُ أنانيًا» بأسئلة موجهة (الدليل ص 94).'],
+  ask:[{q:'ما سبب ما حدث مع وسيم؟',a:'أنانيته وهرولته ليختار أحسن اللعب.'},{q:'لو كنتَ مكان حميد هل تتصرف تصرفه نفسه؟ لماذا؟',a:'(إجابات حرة معللة).'}],
+  ev:'يتذكر أهم أحداث النص ومعناه العام ويجيب عن الأسئلة.',src:'g'},
+ {ph:'بناء التعلمات',t:'العودة إلى النص واستخراج القيم',m:'10 د',
+  do:['عُد إلى النص المكتوب ص 10: اقرأه قراءة معبرة، ثم اطلب قراءات فردية من بعض التلاميذ.','اطرح الأسئلة حول القيم الموجودة في النص وركّز عليها (الدليل ص 94).'],
+  ask:[{q:'استخرج العبارة الدالة على حب حميد لأخيه.',a:'(من النص: عبارة المواساة وإهداء الكتاب).'},{q:'قارن بين سلوك وسيم وسلوك حميد: ما الفرق بينهما؟',a:'وسيم أناني متسرّع، وحميد يؤثر أخاه ويواسيه.'},{q:'استخرج من النص القيم الإيجابية وميّزها عن القيم السلبية.',a:'الإيجابية: الإيثار وحب الأخ والمواساة. السلبية: الأنانية.'},{q:'اذكر قيمًا إيجابية أخرى يجب أن نتصف بها ونتعامل مع الآخرين وفقها.',a:'(إجابات حرة: الصدق، التعاون، الاحترام...).'}],
+  ev:'يفهم هدف النص ويعبّر عن رأيه في مضمونه ويستخرج القيم الإيجابية.',src:'g'},
+ {ph:'بناء التعلمات',t:'أقرأ قصة جديدة وأحدد عناصر السرد',m:'12 د',
+  do:['اقرأ النص ص 7 من كراس الأنشطة، ثم اطرح أسئلة الفهم (الدليل ص 95).','اطلب من التلاميذ استخراج المعلومات اللازمة لملء الجدول: الشخصيات، المكان، الزمان، المشكلة، الحل.'],
+  ask:[{q:'من الشخصية الرئيسية في القصة؟ ومن الشخصية المساعدة؟',a:'(من نص كراس الأنشطة ص 7).'},{q:'من الشخصية التي أعجبتك؟ لماذا؟',a:'(إجابات حرة معللة).'},{q:'أين ذهبا؟ ماذا حدث معهما؟ بماذا سمح شهاب لأخته؟',a:'(من النص).'},{q:'ما المشكلة؟ ما الحل؟ ومن ساعد؟',a:'(من النص، والمطلوب أن يحدد التلميذ المشكلة والحل).'}],
+  tip:'الدليل ص 94: خطاطة النص السردي عناصرها: الشخصيات، المكان، الزمان، المشكلة، الحل.',
+  ev:'يحدد الشخصيات والمكان والزمان والمشكلة والحل.',src:'g'},
+ {ph:'التدريب',t:'أنجز الجدول ثم أكتب نهاية القصة',m:'15 د',
+  do:['يضع التلميذ علامة (×) أمام الشخصيات المذكورة، والمكان، والزمان، ثم يختار الإجابة الصحيحة ويشطب الخاطئة (الدليل ص 95: اختيار من متعدد وإكمال ما نقص).','يكتب حلًّا للمشكلة ونهاية للقصة في أسطر قليلة (4 إلى 6 أسطر حسب الكفاءة الختامية).','تجول بين التلاميذ، ولا تصحح الأخطاء الآن، بل دوّنها لتقدّم تغذية راجعة عامة بعد الإنجاز.'],
+  tip:'الدليل ص 94: يُطلب من التلميذ أن ينظم إنتاجه وفق نمط النص السردي.',
+  ev:'يحدد عناصر خطاطة السرد في جدول، ويكتب حلًّا للمشكلة ونهاية للقصة.',src:'g'},
+ {ph:'الاستثمار',t:'عرض الأعمال وتقييمها',m:'12 د',
+  do:['اعرض أعمال المتعلمين وقيّمها بوضع العلامات بالرجوع إلى الشروط المناسبة (الدليل ص 98).','ناقش الإيجابيات في الأعمال وأشِد بها، وتعرّض للسلبيات التي حُدِّدت في البداية لتُتفادى في المشاريع الأخرى.'],
+  tip:'الدليل ص 98: يُجزَّأ المشروع على مدار الأسبوع (يخصص له المعلم الوقت المناسب)، ويُقسَّم التلاميذ إلى مجموعات ثنائية أو رباعية مع بيان نوع العمل وشرح المراحل والوسائل.',
+  ev:'ينجز التمارين إنجازًا صحيحًا ويراقب عمله ويصحح إن أخطأ.',src:'g'},
+ {ph:'خلاصة',t:'القيمة',m:'3 د',
+  say:['ماذا تعلمنا من وسيم؟ وماذا تعلمنا من حميد؟'],
+  tip:'اجعل كل تلميذ يذكر قيمة إيجابية تعلمها ويستعملها في حياته.',src:'g'}
  ]});
 HOW.push({id:'tpl',n:'🆕 ميدان آخر (قالب)',t:'قالب لأي ميدان',u:'أي وحدة',m:'اكتب اسم الميدان والنص',bk:'قالب فارغ يستعين ببنية الدليل الثابتة: الانطلاق ← بناء التعلمات ← التدريب أو الاستثمار ← التقويم',
  cmp:'انقل الكفاءة الختامية من بطاقة الدليل لهذا الميدان.',goal:'انقل الهدف التعلمي من بطاقة الدليل.',
