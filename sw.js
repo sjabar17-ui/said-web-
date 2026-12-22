@@ -10,7 +10,9 @@ self.addEventListener('fetch',e=>{
   // Firebase: always live, never cached
   if(u.hostname.includes('firebase')||u.hostname.includes('googleapis'))return;
   if(r.mode==='navigate'){
-    e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put('./index.html',c));}return res;}).catch(()=>caches.match('./index.html')));
+    // 151.284: لا يُحفظ مكان index.html إلا التطبيق نفسه؛ الدروس والصفحة العامة q.html تُحفظ بعنوانها
+    const isApp=/\/(index\.html)?$/.test(u.pathname);
+    e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(isApp?'./index.html':r,c));}return res;}).catch(()=>isApp?caches.match('./index.html'):caches.match(r).then(h=>h||caches.match('./index.html'))));
     return;
   }
   // other files (icons, scripts, images): cache first, then network
