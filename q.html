@@ -9,7 +9,7 @@ var HIDE_LS=[1,11,12,13,15];
 <meta name="robots" content="noindex">
 <title>الأستاذ سعيد — صفحة الورقة</title>
 <link rel="icon" href="icon-192.png">
-<!-- 151.284: صفحة عامة يفتحها رمز QR المطبوع على الورقة. لا Firebase ولا تسجيل دخول ولا حفظ نتائج ولا بيانات تلاميذ. -->
+<!-- 151.285: بلا زر رجوع، وصفحة الدرس بلا كتلة العنوان. 151.284: صفحة عامة يفتحها رمز QR المطبوع على الورقة. لا Firebase ولا تسجيل دخول ولا حفظ نتائج ولا بيانات تلاميذ. -->
 <style>
 @font-face{font-family:Cairo;src:url(assets/interactive/cairo-Regular.ttf);font-weight:400}
 @font-face{font-family:Cairo;src:url(assets/interactive/cairo-Bold.ttf);font-weight:700}
@@ -23,7 +23,6 @@ body{font-family:Cairo,system-ui,sans-serif;font-size:18px;background:var(--bg);
 [data-theme=dark] .hd{background:#0E3B2E}
 .hd h2{margin:0;font-size:26px;line-height:1.35}
 .hd p{margin:2px 0 0;font-size:18px;opacity:.92}
-.back{background:rgba(255,255,255,.18);color:#fff}
 [data-theme=dark] .bar{background:#0E3B2E}
 .btn{font-family:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 12px;font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .login{background:var(--acc2);color:#1F1300}
@@ -41,7 +40,7 @@ audio{width:100%}
 .foot{text-align:center;font-size:14px;color:var(--mut);padding:8px;flex:none}
 </style></head>
 <body>
-<div class="bar"><button class="btn back" id="bkb" type="button">→ رُجُوعٌ</button><span class="sp"></span>
+<div class="bar"><span class="sp"></span>
 <button class="btn th" id="thb" type="button" aria-label="الوضع الليلي">🌙</button>
 <a class="btn login" href="./index.html">🔑 الدُّخُولُ إِلَى التَّطْبِيقِ</a></div>
 <div class="hd"><h2 id="ttl">الأستاذ سعيد</h2><p id="sub"></p></div>
@@ -53,7 +52,6 @@ if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'
 var b=document.getElementById('thb');
 function ap(){document.documentElement.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️':'🌙';}
 b.onclick=function(){t=t==='dark'?'light':'dark';try{localStorage.setItem('theme',t);}catch(e){}ap();};ap();
-document.getElementById('bkb').onclick=function(){if(history.length>1){history.back();return;}try{window.close();}catch(e){}setTimeout(function(){if(window.closed)return;var n=document.getElementById('bkn');if(!n){n=document.createElement('div');n.id='bkn';n.style.cssText='background:#FEF3C7;color:#78350F;font-size:18px;font-weight:700;text-align:center;padding:8px';n.textContent='لَا تُوجَدُ صَفْحَةٌ سَابِقَةٌ: أَغْلِقْ هَذِهِ الصَّفْحَةَ مِنَ الْمُتَصَفِّحِ.';var h=document.querySelector('.hd');h.parentNode.insertBefore(n,h.nextSibling);setTimeout(function(){n.remove();},4000);}},300);};
 // كل رمز = ورقة واحدة لكل التلاميذ. لا اسم ولا رقم تلميذ في الرابط.
 var P={
  br:{k:'lesson',ti:'أَنْمَاطُ التَّنَفُّسِ عِنْدَ الْحَيَوَانِ',su:'التَّرْبِيَةُ الْعِلْمِيَّةُ',f:'assets/interactive/breathing.html'},
@@ -66,7 +64,7 @@ function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cl
 if(!p){var m=el('main');var c=el('div','card');c.appendChild(el('h1',null,'هَذَا الرَّمْزُ غَيْرُ مَعْرُوفٍ'));c.appendChild(el('p','sub','اِمْسَحِ الرَّمْزَ الْمَطْبُوعَ عَلَى وَرَقَتِكَ مَرَّةً أُخْرَى.'));m.appendChild(c);B.appendChild(m);return;}
 document.title=p.ti+' — الأستاذ سعيد';
 document.getElementById('ttl').textContent=p.ti;document.getElementById('sub').textContent=p.su+(p.bk?' · '+p.bk:'');
-if(p.k==='lesson'){var f=el('iframe','frame');f.src=p.f;f.title=p.ti;f.setAttribute('allow','fullscreen');B.appendChild(f);return;}
+if(p.k==='lesson'){var hd=document.querySelector('.hd');if(hd)hd.remove();var f=el('iframe','frame');f.src=p.f;f.title=p.ti;f.setAttribute('allow','fullscreen');B.appendChild(f);return;}
 var M=el('main');var h=el('div','card');h.appendChild(el('h1',null,'🖼 مَشَاهِدُ النَّصِّ'));
 if(p.sc){var g=el('div','sc');for(var i=1;i<=p.sc;i++){var im=el('img');im.src='assets/scenes/ls-'+i+'.jpg';im.alt='الْمَشْهَدُ '+i;im.loading='lazy';g.appendChild(im);}h.appendChild(g);}
 M.appendChild(h);
