@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.288', 'said-v106'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.289', 'said-v107'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -83,6 +83,7 @@ class Env:
                 return r.continue_()
             ext.append(u)
             if 'gstatic.com/firebasejs' in u:
+                if getattr(pg, 'nofb', 0): return r.abort()
                 js = 'window.__WHO=%s;window.__SEED=%s;%s' % (json.dumps(who), json.dumps(dict(SEED, **(seed or {}))), self.mock) if 'app-compat' in u else ''
                 return r.fulfill(status=200, content_type='application/javascript', body=js)
             return r.fulfill(status=200, body='')
@@ -168,6 +169,10 @@ def t_security(E, R):
     c = pg.evaluate("({a:[].map.call(document.querySelectorAll('#chatMessages audio'),x=>x.getAttribute('src')),t:document.getElementById('chatMessages').innerText})")
     pg.evaluate("goTo('album');loadAlbum()"); pg.wait_for_timeout(500); al = pg.evaluate("document.querySelectorAll('#albumGrid img').length")
     pg.evaluate("goTo('listenRecordings');loadStudentRecordings('7')"); pg.wait_for_timeout(700); rc = pg.evaluate("document.querySelectorAll('#listenList audio').length")
+    im = pg.evaluate("[...document.querySelectorAll('#albumGrid img')].filter(i=>i.src.startsWith('data:image/svg+xml')&&i.naturalWidth>0).length")
+    R.check('صورة ألبوم معطوبة: تظهر صورة بديلة من داخل التطبيق، بلا موقع خارجي', im == 1 and 'via.placeholder' not in s and not [u for u in pg.ext if 'placeholder' in u], im)
+    cdn = re.findall(r'cdn\.jsdelivr\.net/(?:gh|npm)/[^"\'\s)]+', s); free = [u for u in cdn if not re.search(r'@(?:[0-9a-f]{40}|\d+\.\d+\.\d+)/', u)]
+    R.check('كل روابط jsDelivr مثبّتة على إصدار (%d)' % len(cdn), len(cdn) > 25 and not free, free[:3])
     R.check('المحادثة والألبوم والتسجيلات: عُرضت، ولم تُنفَّذ أي شيفرة محقونة', len(c['a']) == 3 and al == 2 and rc == 2 and not pg.evaluate('window.__PWN||0'), {'chat': c['a'], 'album': al, 'rec': rc, 'pwn': pg.evaluate('window.__PWN||0')})
     R.check('الصوت السليم باقٍ، والنص يظهر بلا &quot; حرفية', WAV in c['a'] and 'قال "مرحبا" <b>x</b> & شكرا' in c['t'], c)
     pg.context.close()
@@ -279,7 +284,31 @@ def t_sw(E, R):
     for u, n in (('', 'العنوان الرئيسي'), ('index.html', 'index.html')):
         a = is_app(u); R.check('بلا إنترنت، بعد زيارة درس وصفحة عامة: %s يفتح التطبيق' % n, a is True, [a, pg.title()])
     a = is_app('q.html?s=ls'); R.check('بلا إنترنت: الصفحة العامة تفتح صفحتها هي', a is False and 'مائدة' in re.sub('[\u064b-\u0652]', '', pg.title()), [a, pg.title()])
+    # نمو الكاش (151.289)
+    pg.context.set_offline(False); pg.goto(E.base + 'q.html?s=ls'); pg.wait_for_timeout(800)
+    get = "async L=>{for(const u of L){await fetch(u).then(r=>r.arrayBuffer())}await new Promise(r=>setTimeout(r,1500))}"
+    keys = "async()=>{const o=[];for(const n of await caches.keys())for(const q of await (await caches.open(n)).keys())o.push(q.url);return o}"
+    pg.evaluate(get, ['assets/packs/index.json?v=%d' % i for i in range(1, 7)] + ['ping.txt?v=1', 'ping.txt?v=2', 'ping.txt?v=3']); k = pg.evaluate(keys)
+    a, b = [u for u in k if 'packs/index.json' in u], [u for u in k if 'ping.txt?v' in u]
+    R.check('الكاش: قائمة الحزم تُخزَّن مرة واحدة، والنسخة القديمة من الملف تُحذف', len(a) == 1 and len(b) == 1 and b[0].endswith('v=3'), [a, b])
+    pg.context.set_offline(True)
+    R.check('بلا إنترنت: قائمة الحزم تأتي من الكاش', pg.evaluate("fetch('assets/packs/index.json?v=99').then(r=>r.json()).then(a=>a.length>0).catch(e=>String(e))") is True)
+    pg.context.set_offline(False)
+    pg.evaluate(get, ['ping.txt?i=%d' % i for i in range(270)]); k = pg.evaluate(keys)
+    R.check('الكاش: لا يتجاوز حدّه بعد 270 ملفًا، وغلاف التطبيق باقٍ', len(k) <= 262 and any(u.endswith('/index.html') for u in k), len(k))
+    pg.context.set_offline(True)
+    a = is_app('index.html'); R.check('بلا إنترنت بعد تنظيف الكاش: التطبيق يفتح', a is True, a)
     pg.context.close()
+    # أول فتح بلا إنترنت: مكتبات Firebase غير متاحة
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        pg = E.page(who='out', theme=th); pg.nofb = 1; pg.goto(E.base + 'index.html'); pg.wait_for_timeout(1500)
+        g = pg.evaluate("()=>{const o=document.getElementById('noNet');if(!o)return null;const b=document.getElementById('noNetB').getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {t:o.innerText,top:e&&e.id,sp:!!document.getElementById('splash')}}")
+        R.check('[%s] أول فتح بلا إنترنت: رسالة واضحة فوق كل شيء، وزر يُضغط' % ar, g and 'الْإِنْتَرْنِتِ' in g['t'] and g['top'] == 'noNetB' and not g['sp'], g)
+        if g:
+            pg.nofb = 0; pg.evaluate("dispatchEvent(new Event('online'))"); pg.wait_for_timeout(3000)
+            R.check('[%s] عند عودة الاتصال يفتح التطبيق وحده' % ar, pg.evaluate("!document.getElementById('noNet')&&!!document.getElementById('gate')&&typeof fdb!=='undefined'"))
+        pg.context.close()
+    pg = E.app(); R.check('مع الإنترنت: لا تظهر الرسالة', not pg.query_selector('#noNet') and not pg.errs, pg.errs[:2]); pg.context.close()
 
 # ---------- 7 ----------
 def t_memo(E, R0):
@@ -375,6 +404,16 @@ def memo_theme(E, R, theme):
         f2 = os.path.join(tmp, 'b2.json'); d.value.save_as(f2); back = json.load(open(f2, encoding='utf-8'))
         R.check('مذكرة سليمة كاملة الحقول: استيراد ثم تصدير يعيدها حرفًا بحرف، بصورها وصوتها', back['plans'] == [good] and back['imgs'] == im, [back['plans'], good, list(back['imgs'])])
         R.check('وتظهر كما كُتبت: 5 < 7 و"نعم" و& بلا رموز غريبة، وصورتان وصوت', '5 < 7 و 9 > 3 "نعم"' in t and 'درس "المقارنة" & الترتيب' in t and not re.search(r'&(lt|gt|quot|amp|#39);', t) and n == [2, 1] and not pg.errs, [t[:300], n]); pg.context.close()
+        # 151.289: تسجيل نوعه video/mp4 أو octet-stream (كما يسمّيه بعض الهواتف) يعود عند الاستيراد؛ وفي خانة الصورة يُرفض
+        vid = [('video1', 'data:video/mp4;base64,AAAA'), ('video2', 'data:application/octet-stream;base64,AAAA')]
+        pl = [plan(i, steps=[{'uid': 'u1', 'ph': 'الانطلاق', 't': 'خ', 'm': '5 د', 'do': [], 'aud': 1, 'audn': 'تسجيل', 'nimg': 1}]) for i, _ in vid]
+        im = {i + '_u1_a': v for i, v in vid}
+        pg = start(); msg = load(pg, {'app': 'said-how-my', 'plans': pl, 'imgs': dict(im, video1_u1=vid[0][1], video2_u1=vid[1][1])}); g = pg.evaluate('__T.imgs()')
+        R.check('تسجيل mp4 وoctet-stream يعودان عند الاستيراد، ويُرفضان في خانة الصورة', g == im, [list(g), msg])
+        pg.evaluate("hmOpen('video1')"); pg.wait_for_timeout(300)
+        R.check('ومشغّل التسجيل يظهر في المذكرة', pg.evaluate("[...document.querySelectorAll('#how_card audio')].map(a=>a.getAttribute('src'))") == [vid[0][1]] and not pg.errs, pg.errs[:2]); pg.context.close()
+        pg = start(); load(pg, {'app': 'said-how-my', 'plans': [pl[0]], 'imgs': {'video1_u1_a': inj('data:video/mp4;base64,A', 70)}})
+        R.check('وتسجيل mp4 يحمل شيفرة: يُرفض', pg.evaluate('[Object.keys(__T.imgs()).length,__T.my().plans.length]') == [0, 1] and not pg.evaluate('window.__PWN||0')); pg.context.close()
         # مذكرة منسوخة من كل نموذج جاهز ثم مستوردة
         pg = start(); N = pg.evaluate('__T.how().length')
         for k in range(N): pg.evaluate('k=>hmNew(k)', k)
