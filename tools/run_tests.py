@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.296', 'said-v114'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.297', 'said-v115'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -778,7 +778,7 @@ def t_evlist(E, R):
     BAD = {'b1': {'title': 'نوع غريب', 'date': '2026-12-10', 'type': V('type')}, 'b2': {'title': 'نوع كاسم داخلي', 'date': '2026-12-11', 'type': 'constructor'}, 'b3': {'title': 'تاريخ بوسم', 'date': '2026-12-12' + V('date'), 'type': 'exam'},
            'b4': {'title': 'بلا تاريخ', 'type': 'holiday'}, 'b5': {'title': 'بلا نوع', 'date': '2026-12-13'}, 'b6': {'date': '2026-12-14', 'type': 'other'}, 'b7': {'title': 'تاريخ رقم', 'date': 20261216, 'type': 'activity'}}
     IT = "()=>[...document.querySelectorAll('#eventsList .event-item')].map(e=>[e.className,e.querySelector('.title').textContent,e.querySelector('.date').textContent])"
-    HTML = lambda t, i, n, d, k, who: '<div class="event-item %s"><div><div class="title">%s %s</div><div class="date">📅 %s</div></div>%s</div>' % (t, i, n, d, '<button class="ub r" onclick="deleteEvent(\'%s\')">🗑</button>' % k if who == 't' else '')
+    HTML = lambda t, i, n, d, k, who: '<div class="event-item %s"><div><div class="title">%s %s</div><div class="date">📅 %s</div></div>%s</div>' % (t, i, n, d, '<button class="ub r" data-key="%s" onclick="deleteEvent(this.dataset.key)">🗑</button>' % k if who == 't' else '')
     for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
         c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
         for who, nm in (('t', 'الأستاذ'), ('p7', 'الولي'), ('s7', 'التلميذ')):
@@ -809,7 +809,33 @@ def t_projreg(E, R):
         ev('tfHwApp()'); w(1500); a = ev('__A.pop()||""'); c('زر الواجبات اليومية ما زال يقرأ تسليمات الواجبات (submissions)', 'سُجّل 1 يومًا' in a and 'و1 تأشيرة' in a, a)
         c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg)]
+# ---------- 16 ----------
+def t_evdel(E, R):
+    # مفاتيح يسمح بها Firebase (يمنع . $ # [ ] / فقط). العنوان يدل على الصف
+    BAD = {'علامة مفردة': "k');__H_a=1;('", 'علامة مزدوجة ووسم': 'k"><img src=x onerror=__H_b=1>', 'علامة مرمّزة': 'k&apos;);__H_c=1;(&apos;', 'خليط': 'k\'")<b>;__H_d=1;(', 'شرطة عكسية': 'k\\'}
+    OK = {'عادي': '-OgAbC_x12', 'عادي ثان': 'e2'}; ALL = dict(OK, **BAD)
+    SEED = {'events': {k: {'title': t, 'date': '2026-12-%02d' % (10 + i), 'type': 'other', 'time': 1} for i, (t, k) in enumerate(ALL.items())}}
+    KEYS = "()=>fdb.ref('events').once('value').then(s=>Object.keys(s.val()||{}).sort())"
+    HIT = "()=>Object.keys(window).filter(k=>k.startsWith('__H_')).map(k=>{delete window[k];return k})"
+    PRESS = "t=>{const r=[...document.querySelectorAll('#eventsList .event-item')].filter(e=>e.querySelector('.title').textContent.trim()==='📌 '+t)[0],b=r&&r.querySelector('button');if(!b)return false;b.click();return true}"
+    R.check('لا مفتاح داخل onclick نصًّا في زر حذف المناسبة', func_bodies(E.index, 'loadEvents') and 'onclick="deleteEvent(this.dataset.key)"' in E.index and "deleteEvent(\\'" not in E.index)
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        for who, nm in (('t', 'الأستاذ'), ('p7', 'الولي'), ('s7', 'التلميذ')):
+            pg = E.app(who=who, theme=th, seed=SEED); ev = pg.evaluate; w = pg.wait_for_timeout; ev("goTo('events')"); w(600)
+            x = ev(HIT); n = ev("()=>[document.querySelectorAll('#eventsList .event-item').length,document.querySelectorAll('#eventsList button').length,document.querySelectorAll('#eventsList img').length]")
+            c('%s: فتح القائمة لا ينفّذ شيئًا، %s' % (nm, 'ولكل مناسبة زر حذف واحد' if who == 't' else 'ولا زر حذف'), not x and n == [7, 7 if who == 't' else 0, 0], [x, n])
+            if who != 't':
+                h = ev("document.getElementById('eventsList').innerHTML"); c('%s: لا أثر لزر الحذف ولا للمفاتيح في صفحته' % nm, 'deleteEvent' not in h and 'data-key' not in h and not pg.errs, pg.errs[:2]); pg.context.close(); continue
+            ev("()=>{window.__A=[];const f=deleteEvent;window.deleteEvent=k=>{__A.push(k);return f(k)};window.confirm=()=>false}"); a = ev(KEYS)
+            ok = ev(PRESS, 'عادي'); w(300); c('الأستاذ: إن رفض التأكيد لا يُحذف شيء', ok and a == sorted(ALL.values()) and ev(KEYS) == a, ok)
+            ev("()=>{window.confirm=()=>true;__A=[]}")
+            for t, k in ALL.items():
+                b = ev(KEYS); ok = ev(PRESS, t); w(350); g = ev('__A.splice(0)'); x = ev(HIT)
+                c('حذف مفتاح %s: لا شيفرة تعمل، ويُحذف هو وحده' % (t if t in OK else 'فيه ' + t), ok and not x and g == [k] and ev(KEYS) == [z for z in b if z != k], [ok, x, g])
+            c('الأستاذ: بعد حذف الكل تظهر «لا مناسبات»، بلا أخطاء', 'لا مناسبات' in pg.inner_text('#eventsList') and not pg.errs, pg.errs[:3]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
