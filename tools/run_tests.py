@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.292', 'said-v110'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.293', 'said-v111'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -685,7 +685,70 @@ def t_usage(E, R):
             m = ev("r=>{openMore(r);const x=document.getElementById('moreSheet'),y=x?x.innerText:'';if(x)x.remove();return y}", role); ev('usOpen()'); u = ev("!document.querySelector('.us-w')")
             c('%s: لا عدّ، ولا زر في «المزيد»، ولا تفتح الشاشة' % nm, all(r) and 'عدّاد' not in m and u and not pg.errs, [r, u, pg.errs[:2]]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage)]
+# ---------- 12 ----------
+def t_range(E, R):
+    HOL = "()=>fdb.ref('events').once('value').then(s=>{const v=s.val()||{};return Object.keys(v).map(k=>[k,v[k]]).sort((a,b)=>a[1].date<b[1].date?-1:1)})"
+    SNAP = "()=>fdb.ref().once('value').then(s=>{const v=s.val();delete v.events;return JSON.stringify(v)})"
+    BASE = {'e1': {'title': 'حدث وهمي', 'date': '2026-12-20', 'type': 'other', 'time': 1}, 'x1': {'title': 'امتحان وهمي', 'date': '2026-12-29', 'type': 'exam', 'time': 1},
+            'h1': {'title': 'عطلة قديمة', 'date': '2026-12-28', 'type': 'holiday', 'time': 1}}
+    R.check('الخيار موجود في «تقويم المناسبات»', 'id="evRange"' in E.index and 'evRangeSave=' in E.index)
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(theme=th, now='2026-12-23T10:00:00Z', seed={'events': BASE}); ev = pg.evaluate; w = pg.wait_for_timeout
+        ev("goTo('events')"); w(500); d = pg.query_selector('#evRange'); vis = bool(d) and ev("document.getElementById('evRange').getClientRects().length")
+        c('ظاهر للأستاذ في شاشة المناسبات، ونصه عام', vis and 'عطلة من تاريخ إلى تاريخ' in d.inner_text() and 'قسمي' not in d.inner_text())
+        if not vis: pg.context.close(); continue
+        pg.click('#evRange summary'); n0 = ev(HOL); s0 = ev(SNAP)
+        def day(sel, iso):   # كما يفعل الأستاذ: يفتح منتقي التاريخ وينتقل بين الأشهر ويضغط اليوم
+            pg.click(sel)
+            for _ in range(30):
+                if pg.query_selector('#dpOv [onclick="dpPick(\'%s\')"]' % iso): break
+                cur = ev("(document.querySelector('#dpOv .dp-d').getAttribute('onclick').match(/\\d{4}-\\d\\d/)||[''])[0]"); ev('k=>dpNav(k)', 1 if iso[:7] > cur else -1)
+            pg.click('#dpOv [onclick="dpPick(\'%s\')"]' % iso); w(80)
+        def pre(t, a, b): pg.fill('#evr_title', t); day('#evr_from', a); day('#evr_to', b); pg.click('#evRange [onclick="evRangePreview()"]'); w(250); return pg.inner_text('#evr_out')
+        same = lambda: ev(HOL) == n0
+        # المرفوض
+        pg.click('#evRange [onclick="evRangePreview()"]'); w(150); t = pg.inner_text('#evr_out'); c('بلا عنوان: يُرفض برسالة', 'اكتب عنوان العطلة' in t and same(), t)
+        t = pre('عطلة وهمية', '2027-01-07', '2026-12-24'); c('مدى معكوس (النهاية قبل البداية): يُرفض، ولا زر حفظ', 'قبل تاريخ البداية' in t and not pg.query_selector('#evr_ok') and same(), t)
+        t = pre('عطلة وهمية', '2026-12-01', '2027-01-01'); c('32 يومًا: يُرفض، والرسالة تذكر الحد 31', 'الحد الأعلى 31' in t and not pg.query_selector('#evr_ok') and same(), t)
+        g = ev("['2026-12-01','2026-12-31','2027-01-01'].map((b,i)=>[evRangeDays('2026-12-01',b,{}).err||'',(evRangeDays('2026-12-01',b,{}).add||[]).length])"); c('31 يومًا بالضبط: يُقبل', g[1][0] == '' and g[1][1] == 23 and g[2][0], g)
+        t = pre('عطلة وهمية', '2027-01-01', '2027-01-02'); c('جمعة وسبت وحدهما: لا شيء للحفظ', 'لا شيء للحفظ' in t and not pg.query_selector('#evr_ok') and same(), t)
+        # المعاينة: عبر نهاية شهر وسنة، مع يوم مسجّل ويوم فيه امتحان
+        t = pre('عطلة <b>وهمية</b>', '2026-12-24', '2027-01-07'); L = ev("[...document.querySelectorAll('#evr_out li')].map(e=>e.textContent)")
+        want = ['2026-12-24', '2026-12-27', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']
+        c('المعاينة عبر نهاية الشهر والسنة: 10 أيام بأسمائها وتواريخها، ولم يُحفظ شيء بعد', len(L) == 10 and 'الخميس 24-12-2026' in L[0] and 'الأحد 03-01-2027' in L[5] and 'سيُحفظ 10 أيام' in t and same(), [L, t[:90]])
+        c('المعاينة تذكر الجمعة والسبت (4) واليوم المسجّل من قبل، والعنوان نص لا وسم', '(4 أيام)' in t and 'الاثنين 28-12-2026' in t and '<b>وهمية</b>' in t, t[-260:])
+        day('#evr_to', '2027-01-06'); c('تغيير التاريخ بعد المعاينة يلغيها', not pg.query_selector('#evr_ok') and pg.inner_text('#evr_out').strip() == '')
+        ev('evRangeSave()'); w(200); c('لا حفظ بلا معاينة', same())
+        pre('عطلة وهمية', '2026-12-24', '2027-01-07'); pg.click('#evRange [onclick="evRangeReset()"].btn, #evr_out [onclick="evRangeReset()"]'); w(100); c('«إلغاء» لا يحفظ شيئًا', same() and not pg.query_selector('#evr_ok'))
+        # الحفظ بضغطة، ولو ضُغط الزر مرتين
+        pre('عطلة وهمية', '2026-12-24', '2027-01-07'); ev("()=>{const b=document.getElementById('evr_ok');b.click();b.click();evRangeSave()}"); w(500); al = ev(HOL); new = [v for k, v in al if k not in BASE]
+        c('التأكيد يحفظ الأيام العشرة كلها مرة واحدة', [v['date'] for v in new] == want, [v['date'] for v in new])
+        ev("()=>{document.getElementById('event_title').value='يوم واحد';document.getElementById('event_date').value='2027-02-10';document.getElementById('event_type').value='holiday';window.alert=()=>{};saveEvent()}"); w(400); one = [v for k, v in ev(HOL) if v['date'] == '2027-02-10']
+        ty = lambda v: sorted((k, type(x).__name__) for k, x in v.items())
+        c('الصيغة نفسها التي يحفظها زر المناسبة الواحدة: title وdate وtype وtime', len(one) == 1 and all(ty(v) == ty(one[0]) and v['type'] == 'holiday' and v['title'] == 'عطلة وهمية' for v in new), [new[:1], one])
+        c('المناسبات السابقة لم تتغير، ولا شيء آخر في القاعدة', all(dict(al)[k] == BASE[k] for k in BASE) and ev(SNAP) == s0)
+        c('لا جمعة ولا سبت بين المحفوظ، ولا يوم مكرر', all(time.strptime(v['date'], '%Y-%m-%d').tm_wday not in (4, 5) for v in new) and len({v['date'] for k, v in al if v['type'] == 'holiday'}) == 11)
+        t = pg.inner_text('#eventsList'); c('القائمة تتحدّث، ورسالة النجاح تظهر، والخانات تُفرَّغ', t.count('عطلة وهمية') == 10 and 'حُفظ 10 أيام' in pg.inner_text('#evr_out') and pg.input_value('#evr_from') == pg.input_value('#evr_to') == pg.input_value('#evr_title') == '')
+        t = pre('عطلة وهمية', '2026-12-24', '2027-01-07'); n1 = ev(HOL); c('إعادة المدى نفسه: لا شيء للحفظ ولا تكرار', 'لا شيء للحفظ' in t and not pg.query_selector('#evr_ok') and len(n1) == len(al) + 1, t[:80])
+        # تعذّر الحفظ
+        pre('عطلة وهمية', '2027-03-01', '2027-03-02'); ev("()=>{const o=fdb.ref;window.__o=o;fdb.ref=function(p){const r=o.apply(this,arguments);if(p==='events')r.update=()=>Promise.reject(new Error('x'));return r}}"); pg.click('#evr_ok'); w(300)
+        c('تعذّر الحفظ: رسالة صريحة ولا يُحفظ شيء', 'لم يُحفظ شيء' in pg.inner_text('#evr_out') and ev(HOL) == n1); ev('()=>{fdb.ref=window.__o}')
+        o = ev("()=>[...document.querySelectorAll('#evRange *')].every(e=>{const r=e.getBoundingClientRect();return !r.width||(r.left>=-1&&r.right<=innerWidth+1)})"); c('لا شيء يخرج من عرض الشاشة، ولا أخطاء', o and not pg.errs and not ev('(window.__ERRS||[]).length'), pg.errs[:3])
+        # من يقرأ العطل: دفتر المناداة عند الأستاذ، وبطاقة الولي
+        ev("goTo('attendance')"); w(1200); ev("tfMonSet('2027-01')") if ev("typeof tfMonSet==='function'") else None; w(500); reg = ev("[...document.querySelectorAll('#mfOv [onclick*=tfHol]')].map(e=>[e.getAttribute('onclick'),e.className,e.textContent.trim()])")
+        st = {x[0][7:17]: 'hol' in x[1].split() for x in reg if x[0].startswith("tfHol('")}
+        c('دفتر المناداة يقرأ الأيام المحفوظة عطلًا (3–7 جانفي)، و10 جانفي يوم دراسة', all(st.get('2027-01-0%d' % i) for i in range(3, 8)) and st.get('2027-01-10') is False, st)
+        pg.context.close()
+        seed = {'events': dict(al)}
+        for n, dd, want2 in (('يوم من المدى', '2027-01-04', 0), ('الجمعة داخل المدى', '2027-01-01', 0), ('أول أحد بعده', '2027-01-10', 1)):
+            pg = E.app(who='p7', theme=th, now=dd + 'T10:00:00Z', seed=seed); x = pg.evaluate("()=>!!document.querySelector('#famTaskBox .ft')"); c('بطاقة الولي، %s: %s' % (n, 'ظاهرة' if want2 else 'مخفية'), x == bool(want2)); pg.context.close()
+        for who, nm in (('s7', 'التلميذ'), ('p7', 'الولي')):
+            pg = E.app(who=who, theme=th, seed={'events': BASE}); pg.evaluate("goTo('events')"); pg.wait_for_timeout(400); a = pg.evaluate(HOL)
+            pg.evaluate("()=>{evr_title.value='x';evr_from.value='2027-01-03';evr_to.value='2027-01-04';evRangePreview();evRangeSave()}"); pg.wait_for_timeout(300)
+            c('لا يظهر ل%s ولا يعمل في حسابه' % nm.replace('ال', 'ل', 1), not pg.evaluate("document.getElementById('evRange').getClientRects().length") and pg.evaluate(HOL) == a and not pg.query_selector('#evr_ok') and not pg.errs, pg.errs[:2]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
