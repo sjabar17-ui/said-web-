@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.291', 'said-v109'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.292', 'said-v110'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -614,7 +614,78 @@ def t_family(E, R):
             pg = E.app(who=who, theme=th, now=NOW); x = pg.evaluate("()=>[(document.getElementById('famTaskBox')||{}).innerHTML,document.querySelector('.screen.active').innerText]")
             c('لا تظهر عند ' + n, x[0] == '' and 'المهمة الأسرية' not in STRIP(x[1]) and not pg.errs, [x[0], pg.errs[:3]]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family)]
+# ---------- 11 ----------
+def t_usage(E, R):
+    s = E.index; blk = (re.search(r'<script id="v292js">(.*?)</script>', s, re.S) or [None, ''])[1]
+    R.check('شيفرة العدّاد بلا قاعدة بيانات ولا وسيط ولا شبكة', blk and not re.search(r'fdb|firebase|\.ref\(|fetch|XMLHttp|sendBeacon|WebSocket|pushCall|https?:', blk))
+    R.check('مفتاح التخزين «use_cnt» لا يذكره أي موضع آخر في التطبيق', blk and s.count('use_cnt') == blk.count('use_cnt') == 1, s.count('use_cnt'))
+    HIDE = "()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}"
+    GET = "()=>localStorage.getItem('use_cnt')"; SNAP = "()=>fdb.ref().once('value').then(s=>JSON.stringify(s.val()))"
+    SPY = "window.__W=0;const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k){if(k==='use_cnt')window.__W++;return o.apply(this,arguments)}"
+    CNT = "k=>((JSON.parse(localStorage.getItem('use_cnt')||'{}').c||{})[k]||[0])[0]"
+    SHUT = "()=>{const o=document.getElementById('mfOv');if(o)o.remove();const m=document.getElementById('moreSheet');if(m)m.remove();window.__OVS=[]}"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(theme=th); pg.wait_for_timeout(1500); w = pg.wait_for_timeout; ev = pg.evaluate
+        def more(sel):   # يفتح «المزيد» ويضغط زرًا كما يفعل الأستاذ
+            ev(SHUT); ev("openMore('teacher')"); b = pg.query_selector('#moreSheet ' + sel); b and ev('b=>b.click()', b); w(150); return bool(b)
+        has = more('[onclick="usOpen()"]'); t = pg.inner_text('#mfOv') if pg.query_selector('#mfOv') else ''
+        c('«عدّاد الاستعمال» في «المزيد» ويفتح شاشته', has and 'عدّاد الاستعمال' in t and 'لا يُرسل إلى أي مكان' in t and 'قسمي' not in t, t[:80])
+        if not has: pg.context.close(); continue
+        ev(SHUT); ev("()=>{%s}" % SPY)
+        # كل أزرار «المزيد» الظاهرة: كل ضغطة تُحسب مرة واحدة باسمها
+        n = ev("()=>{openMore('teacher');const r=document.querySelectorAll('#moreSheet .menu-btn:not([data-old])').length;document.getElementById('moreSheet').remove();return r}"); bad = []
+        for k in range(n):
+            ev(SHUT); ev(HIDE); a = ev(GET); ev("()=>{window.CUR_SCREEN='teacher-home';openMore('teacher')}")
+            lab = ev("k=>{const b=document.querySelectorAll('#moreSheet .menu-btn:not([data-old])')[k],l=b.textContent.trim();b.click();return [l,b.getAttribute('onclick')]}", k); w(60); ev(HIDE); z = ev(GET)
+            f = lambda j: sum(v[0] for v in json.loads(j or '{"c":{}}')['c'].values())
+            if f(z) - f(a) != (0 if 'usOpen' in lab[1] else 1): bad.append([lab, f(z) - f(a)])
+        c('كل زر في «المزيد» (%d) يُحسب مرة واحدة' % n, n > 50 and not bad, bad[:4])
+        # عدد صحيح، وبلا كتابة عند كل ضغطة
+        ev(SHUT); ev("goTo('teacher-home')"); ev(HIDE); x0 = [ev(CNT, 'dnOpen'), ev(CNT, 'goTo:events')]; ev('window.__W=0')
+        for _ in range(3): more('[onclick="dnOpen()"]')
+        for _ in range(2): ev(SHUT); ev("goTo('events')"); ev("goTo('events')"); ev("goTo('teacher-home')")
+        w0 = ev('__W'); ev(HIDE); w1 = ev('__W'); x1 = [ev(CNT, 'dnOpen'), ev(CNT, 'goTo:events')]
+        c('ثلاث فتحات للكراس واثنتان للمناسبات: العدد صحيح، وإعادة رسم الشاشة لا تُحسب', [x1[0] - x0[0], x1[1] - x0[1]] == [3, 2], [x0, x1])
+        c('لا كتابة عند الضغط: 0 أثناء خمس فتحات، ثم كتابة واحدة عند إخفاء التطبيق', w0 == 0 and w1 == 1, [w0, w1])
+        # لا أسماء ولا أرقام ولا محتوى
+        ev(SHUT); ev("()=>{const d=document.createElement('div');d.innerHTML='<button onclick=\"viewStudentInfo(\\'7\\')\">تلميذ وهمي</button>';document.body.appendChild(d);d.firstChild.click();d.remove()}"); ev(HIDE); v = json.loads(ev(GET))
+        ok = set(v) == {'since', 'c'} and all(re.fullmatch(r'[A-Za-z]\w*(:[A-Za-z][\w-]*)?', k) and len(q) == 2 and isinstance(q[0], int) and re.fullmatch(r'\d{4}-\d\d-\d\d', q[1]) for k, q in v['c'].items())
+        c('المحفوظ: اسم الشاشة والعدد والتاريخ فقط، ولا اسم تلميذ ولا رقمه', ok and 'وهمي' not in json.dumps(v, ensure_ascii=False) and not any('Student' in k and ':' in k and k[0] == 'v' for k in v['c']), list(v['c'])[:6])
+        # لا شيء على الشبكة ولا في القاعدة
+        ev(SHUT); reqs = []; pg.on('request', lambda r: reqs.append(r.url)); d0 = ev(SNAP); q = ev(CNT, 'dnOpen')
+        ev("()=>{const b=document.createElement('button');b.setAttribute('onclick','0&&dnOpen()');document.body.appendChild(b);b.click();b.remove()}")   # فتح واحد ينتظر الحفظ
+        ev("usOpen()"); w(500); ev(HIDE); rq0 = ev(CNT, 'dnOpen') == q + 1; d1 = ev(SNAP); rq = list(reqs)
+        c('فتح الشاشة والحفظ: لا طلب شبكة، ولا كتابة في القاعدة', rq0 and not rq and d0 == d1 and 'use_cnt' not in d1, [rq0, rq[:3]])
+        L = ev("()=>[...document.querySelectorAll('.us-r span')].map(e=>parseInt(e.textContent))")
+        c('القائمة مرتبة من الأكثر إلى الأقل، وفيها ما لم يُفتح بعد', len(L) > 40 and L == sorted(L, reverse=True) and ev("document.querySelectorAll('.us-n span').length") > 0, L[:6])
+        o = ev("()=>[...document.querySelectorAll('.us-w *')].every(e=>{const r=e.getBoundingClientRect();return !r.width||(r.left>=-1&&r.right<=innerWidth+1)})"); c('لا شيء يخرج من عرض الشاشة', o)
+        pg.emulate_media(media='print'); pr = ev("getComputedStyle(document.querySelector('.us-w')).display"); pg.emulate_media(media='screen'); c('لا تُطبع: الشاشة مخفية عند الطباعة', pr == 'none', pr)
+        # التصدير
+        ev(SHUT); ev("howOpen()"); w(500); ev("hmNew(-1)"); w(300)
+        with pg.expect_download() as d: ev('navigator.canShare=undefined;hmExport()')
+        a = open(d.value.path(), encoding='utf-8').read(); ev(SHUT)
+        with pg.expect_download() as d: ev('backupAll();0')
+        b = open(d.value.path(), encoding='utf-8').read()
+        c('لا يدخل في نسخة «مذكرتي» ولا في النسخة الاحتياطية', len(a) > 50 and len(b) > 50 and not any(k in f for f in (a, b) for k in ('use_cnt', 'goTo:', 'tfTab:')), [len(a), len(b)])
+        # يبقى بعد إعادة الفتح، ثم التصفير
+        ev(HIDE); v0 = ev(GET); pg.reload(); pg.wait_for_function("typeof CURRENT_USER_TYPE==='string'&&CURRENT_USER_TYPE==='teacher'"); w(1800); c('يبقى بعد إغلاق التطبيق وفتحه', ev(GET) == v0)
+        ev('usOpen()'); ev("document.querySelector('.us-w [onclick*=usReset]').click()"); c('«تصفير» يسأل أولًا، والإلغاء لا يمحو شيئًا', ev(GET) == v0)
+        ev("window.confirm=()=>true;document.querySelector('.us-w [onclick*=usReset]').click()"); v = json.loads(ev(GET)); t = pg.inner_text('.us-w')
+        c('التصفير بعد التأكيد يمحو كل الأرقام، والشاشة تتحدّث', v['c'] == {} and v['since'] == ev("todayStr()") and not pg.query_selector('.us-r') and 'لا شيء بعد' in t, t[:80])
+        if th == 'light': more('[onclick="dnOpen()"]'); w(21000); c('يُحفظ وحده بعد 20 ثانية دون إخفاء التطبيق', ev(CNT, 'dnOpen') == 1)
+        c('لا أخطاء', not pg.errs and not ev('(window.__ERRS||[]).length'), pg.errs[:3]); pg.context.close()
+        for who, role, nm in (('s7', 'student', 'التلميذ'), ('p7', 'parent', 'الولي')):
+            pg = E.app(who=who, theme=th); ev = pg.evaluate; OLD = '{"since":"2026-12-01","c":{"dnOpen":[4,"2026-12-02"]}}'; r = []
+            for old in (None, OLD):   # هاتف جديد، ثم هاتف فيه عدّاد أستاذ
+                if old: ev("o=>localStorage.setItem('use_cnt',o)", old)
+                for i in ('events', 'schedule', 'honor', role + '-home'): ev('i=>goTo(i)', i); pg.wait_for_timeout(80)
+                ev("()=>{const d=document.createElement('div');d.innerHTML='<button onclick=\"dnOpen&&0\"></button><button onclick=\"void(0)||(function(){})(dnOpen)\"></button><button onclick=\"if(0)dnOpen()\"></button>';document.body.appendChild(d);[...d.children].forEach(b=>b.click());d.remove()}")
+                ev(HIDE); r.append(ev(GET) == old)
+            m = ev("r=>{openMore(r);const x=document.getElementById('moreSheet'),y=x?x.innerText:'';if(x)x.remove();return y}", role); ev('usOpen()'); u = ev("!document.querySelector('.us-w')")
+            c('%s: لا عدّ، ولا زر في «المزيد»، ولا تفتح الشاشة' % nm, all(r) and 'عدّاد' not in m and u and not pg.errs, [r, u, pg.errs[:2]]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
