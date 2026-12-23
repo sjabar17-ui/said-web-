@@ -69,9 +69,10 @@ class Env:
     def close(self):
         if self._b: self._b.close(); self._pw.stop()
         self.srv.shutdown()
-    def page(self, who='t', theme='light', hook=False, sw=False, scale=1, width=390, seed=None):
+    def page(self, who='t', theme='light', hook=False, sw=False, scale=1, width=390, seed=None, now=None):
         ctx = self.browser().new_context(viewport={'width': width, 'height': 844}, device_scale_factor=scale, color_scheme=theme,
                                          accept_downloads=True, service_workers='allow' if sw else 'block')
+        if now: ctx.clock.set_fixed_time(now)                      # تاريخ ثابت: لا تتغير النتيجة بيوم التشغيل
         ctx.add_init_script("try{if(!localStorage.getItem('theme'))localStorage.setItem('theme','%s')}catch(e){}" % theme)
         ext = []
         def route(r):
@@ -572,13 +573,16 @@ def unvowelled(t):   # كلمة عربية من ثلاثة أحرف فأكثر �
 
 def t_family(E, R):
     s = E.index; m = re.search(r'var TIP=\{(.*?)\};', s); tip = dict(re.findall(r"(\w+):'([^']+)'", m.group(1))) if m else {}
-    blk = (re.search(r'<script id="v291js">(.*?)</script>', s, re.S) or [None, ''])[1]
-    R.check('الشيفرة للعرض فقط: لا قاعدة بيانات ولا شبكة ولا حفظ في الهاتف', blk and not re.search(r'fdb|firebase|fetch\(|localStorage|sendBeacon|XMLHttp', blk))
+    blk = (re.search(r'<script id="v291js">(.*?)</script>', s, re.S) or [None, ''])[1].replace('(window.__ERRS=window.__ERRS||[]).push', '')   # سجل الأخطاء المحلي ليس كتابة
+    R.check('الشيفرة للعرض فقط: تقرأ «events» وحدها، ولا كتابة ولا شبكة ولا حفظ في الهاتف', blk and set(re.findall(r'\.ref\(([^)]*)\)', blk)) <= {"'events'"} and not re.search(r'\.(set|update|push|remove|transaction)\(|firebase|fetch\(|localStorage|sendBeacon|XMLHttp', blk))
+    R.check('«أين يقف ابني»: العنوان «نشاط يفيد ابنك»، ولا أثر للقديم', '💡 نشاط يفيد ابنك (' in s and 'نشاط هذا الأسبوع في البيت' not in s)
+    NOW = '2026-12-02T09:00:00Z'                                             # أربعاء عادي
+    hol = lambda *D: {'events': {'h%d' % i: {'title': 'عطلة وهمية', 'date': d, 'type': 'holiday', 'time': 1} for i, d in enumerate(D)}}
     SHOW = "()=>{const b=document.getElementById('famTaskBox');return b&&b.getClientRects().length?b.innerText:''}"
     SNAP = "()=>fdb.ref().once('value').then(s=>JSON.stringify(s.val()))"
     for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
         c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
-        pg = E.app(who='p7', theme=th); t = pg.evaluate(SHOW)
+        pg = E.app(who='p7', theme=th, now=NOW); t = pg.evaluate(SHOW)
         c('البطاقة ظاهرة في صفحة الولي فور الدخول، وفيها المهمة و«خمس دقائق»', 'المهمة الأسرية' in STRIP(t) and 'خمس دقائق تكفي' in STRIP(t), t)
         if not t: pg.context.close(); continue
         c('كل كلماتها مشكولة، ولا «قسمي»', not unvowelled(t) and 'قسمي' not in STRIP(t), unvowelled(t))
@@ -592,8 +596,22 @@ def t_family(E, R):
         c('بعد الرجوع إلى الصفحة: بطاقة واحدة، ولا كتابة في القاعدة', len(pg.query_selector_all('#famTaskBox .ft')) == 1 and pg.evaluate(SHOW) == t and pg.evaluate(SNAP) == d0 and d0)
         o = pg.evaluate("()=>{const r=document.querySelector('#famTaskBox .ft').getBoundingClientRect();return [r.left,r.right,innerWidth,document.documentElement.scrollWidth]}")
         c('داخل عرض الشاشة، ولا أخطاء', o[0] >= 0 and o[1] <= o[2] and o[3] <= o[2] and not pg.errs, [o, pg.errs[:3]]); pg.context.close()
+        # العطل: من «تقويم المناسبات»، ونهاية السنة: من نهاية الفصل الثالث في التطبيق. كل التواريخ هنا وهمية
+        H = ('2026-12-02', '2026-12-03', '2026-12-06'); end = (re.search(r"'الفصل الثالث','(\d{4}-\d\d-\d\d)'", s) or [0, ''])[1]; nxt = time.strftime('%Y-%m-%d', time.gmtime(time.mktime(time.strptime(end, '%Y-%m-%d')) + 36 * 3600))
+        for n, day, seed, want in (('يوم عطلة مسجّل: لا بطاقة', '2026-12-02', hol(*H), 0), ('الجمعة بين يومي عطلة: لا بطاقة', '2026-12-04', hol(*H), 0), ('السبت بين يومي عطلة: لا بطاقة', '2026-12-05', hol(*H), 0),
+                                   ('أول يوم بعد العطلة: ترجع البطاقة', '2026-12-07', hol(*H), 1), ('جمعة بعد خميس عطلة والأحد دراسة: البطاقة ظاهرة', '2026-12-04', hol('2026-12-03'), 1),
+                                   ('امتحان في التقويم ليس عطلة: البطاقة ظاهرة', '2026-12-02', {'events': {'e': {'title': 'امتحان وهمي', 'date': '2026-12-02', 'type': 'exam', 'time': 1}}}, 1),
+                                   ('آخر يوم في الفصل الثالث: البطاقة ظاهرة', end, {}, 1), ('بعد نهاية الفصل الثالث: لا بطاقة', nxt, {}, 0)):
+            pg = E.app(who='p7', theme=th, now=day + 'T09:00:00Z', seed=seed); x = pg.evaluate(SHOW); home = pg.evaluate("()=>!!document.querySelector('#screen-parent-home.active #pvTiles>*')")
+            c(n, home and bool(x) == bool(want) and not pg.errs, [day, x, pg.errs[:3]]); pg.context.close()
+        # معاينة الأستاذ
+        for n, seed, want in (('معاينة الأستاذ «كما يراه الولي»: البطاقة نفسها، ولا كتابة في القاعدة', {}, 1), ('معاينة الأستاذ في العطلة: لا بطاقة، بل سبب غيابها', hol(*H), 0)):
+            pg = E.app(theme=th, now=NOW, seed=seed); d0 = pg.evaluate(SNAP); x = ''
+            pg.evaluate('parPreview()'); pg.wait_for_timeout(300); b = pg.query_selector('#mfOv [onclick*=pvFam]')
+            if b: b.click(); pg.wait_for_timeout(500); x = pg.evaluate("()=>(document.querySelector('#mfOv .ft')||{}).innerText||''"); why = pg.inner_text('#mfOv .vbody')
+            c(n, bool(b) and (x.split() == t.split() if want else (not x and 'عطلة مسجّلة' in why)) and pg.evaluate(SNAP) == d0 and pg.evaluate('CURRENT_USER_TYPE+(window.__PV_AS||"")') == 'teacher' and not pg.errs, ['الزر موجود' if b else 'لا زر', x, pg.errs[:3]]); pg.context.close()
         for who, n in (('s7', 'التلميذ'), ('t', 'الأستاذ')):
-            pg = E.app(who=who, theme=th); x = pg.evaluate("()=>[(document.getElementById('famTaskBox')||{}).innerHTML,document.querySelector('.screen.active').innerText]")
+            pg = E.app(who=who, theme=th, now=NOW); x = pg.evaluate("()=>[(document.getElementById('famTaskBox')||{}).innerHTML,document.querySelector('.screen.active').innerText]")
             c('لا تظهر عند ' + n, x[0] == '' and 'المهمة الأسرية' not in STRIP(x[1]) and not pg.errs, [x[0], pg.errs[:3]]); pg.context.close()
 
 TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family)]

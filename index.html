@@ -835,7 +835,7 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
         <button class="btn green" onclick="changeParentPhoto()" style="margin-top:12px;width:auto;padding:8px 20px;font-size:13px">📷 تغيير صورتي</button>
       </div>
       <div id="todayBox_parent"></div>
-      <div id="famTaskBox"></div>
+      <div id="famTaskBox" class="ft-w"></div>
       <div id="parentExtras"></div>
       <div class="grid-menu">
         <button class="menu-btn gradient-blue" onclick="goTo('ai')"><span class="circle-icon"><svg class="svg-icon"><use href="#i-ai"/></svg></span>الأستاذ سعيد الذكي</button>
@@ -4150,8 +4150,8 @@ function parGo(sc){var o=document.getElementById('mfOv');if(o)o.remove();goTo(sc
 function parTiles(it,intro){var h='<div class="card"><p style="font-size:14px;line-height:1.9;margin:0">'+intro+'</p></div>';it.forEach(function(x){h+='<button class="pubbtn" onclick="'+x[0]+'"><span>'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>';});return h;}
 function parHub(){var ov=mfOverlay('الأولياء (مرآة تطبيقهم)'),b=ov.querySelector('.vbody');b.style.direction='rtl';b.innerHTML=parTiles([["monOpenNt()",'⭐','نجوم ابني ووحوشه','جوائز الوحوش التي تسلّمها'],["parFile()",'📊','ملف ابني','الغيابات: ما تسجّله يراه الولي'],["recvOpen()",'🏫','يوم الاستقبال','انشر اليوم وسجّل حضور الأولياء'],["parGo('studentsList')",'💬','تواصل مع الأستاذ','رسائل الأسر وإخطارات الغياب'],["parGo('notesRep')",'📝','ملاحظات وتقارير للأولياء','يراها الولي وحده'],["parGo('invites')",'✉️','دعوات الأسر','روابط تفعيل حسابات الأولياء'],["parPreview()",'👁','معاينة كما يراه ولي تلميذ','اختر تلميذًا وانظر تطبيق وليّه بالضبط']],'هذه <b>نفس أيقونات الولي</b>: ما تسجّله أو تنشره هنا يظهر في تطبيق وليّ التلميذ في الأيقونة المقابلة. وزر «المعاينة» يريك تطبيق أي ولي كما يراه.');}
 function parFile(){var ov=mfOverlay('ملف ابني: الغيابات'),b=ov.querySelector('.vbody');b.style.direction='rtl';b.innerHTML=parTiles([["parGo('attendance')",'🗓️','غيابات','تسجيل الحضور اليومي'],["parPreview('pvTrack')",'👁','معاينة ملف تلميذ','كما يراه وليّه']],'الغيابات فقط تظهر في «ملف ابني» عند الولي. التقييم والسلوك يبقيان عندك في القائمة الرئيسية.');}
-function parPreview(which){var ov=mfOverlay('معاينة كما يراه ولي التلميذ'),b=ov.querySelector('.vbody');b.style.direction='rtl';var opts='',k;Object.keys(STUDENT_LIST).sort(function(x,y){return x-y;}).forEach(function(n){opts+='<option value="'+n+'">'+n+' - '+esc(STUDENT_NAMES[n]||'')+'</option>';});b.innerHTML='<div class="card"><p style="font-size:13px;line-height:1.9;margin:0 0 8px">اختر تلميذًا ثم أيقونة، فتفتح له كما يراها <b>وليّه</b> (للعرض فقط، لا يتغيّر شيء).</p><select class="inp" id="pp_stu">'+opts+'</select></div>'+[['pvStars','⭐','نجوم ابني ووحوشه'],['pvTrack','📊','ملف ابني'],['pvRecv','🏫','يوم الاستقبال']].map(function(x){return '<button class="pubbtn" onclick="parView(\''+x[0]+'\')"><span>'+x[1]+'</span><b>'+x[2]+'</b></button>';}).join('');var sel=document.getElementById('pp_stu');if(window.__PPN&&sel)sel.value=window.__PPN;if(which)b.insertAdjacentHTML('beforeend','<p style="font-size:12px;color:var(--sub);margin:6px 4px">اضغط «'+({pvTrack:'ملف ابني'}[which]||'')+'» بعد اختيار التلميذ.</p>');}
-function parView(which){var sel=document.getElementById('pp_stu'),n=sel&&sel.value;if(!n)return;window.__PPN=n;var old=CURRENT_USER_NUM,f={pvToday:pvToday,pvDone:pvDone,pvStars:pvStars,pvTrack:pvTrack,pvRecv:window.pvRecv}[which];if(!f)return;CURRENT_USER_NUM=n;window.__PV_AS=(STUDENT_NAMES[n]||('رقم '+n));try{f();}finally{CURRENT_USER_NUM=old;window.__PV_AS=null;}}
+function parPreview(which){var ov=mfOverlay('معاينة كما يراه ولي التلميذ'),b=ov.querySelector('.vbody');b.style.direction='rtl';var opts='',k;Object.keys(STUDENT_LIST).sort(function(x,y){return x-y;}).forEach(function(n){opts+='<option value="'+n+'">'+n+' - '+esc(STUDENT_NAMES[n]||'')+'</option>';});b.innerHTML='<div class="card"><p style="font-size:13px;line-height:1.9;margin:0 0 8px">اختر تلميذًا ثم أيقونة، فتفتح له كما يراها <b>وليّه</b> (للعرض فقط، لا يتغيّر شيء).</p><select class="inp" id="pp_stu">'+opts+'</select></div>'+[['pvStars','⭐','نجوم ابني ووحوشه'],['pvTrack','📊','ملف ابني'],['pvRecv','🏫','يوم الاستقبال'],['pvFam','🏡','المهمة الأسرية']].map(function(x){return '<button class="pubbtn" onclick="parView(\''+x[0]+'\')"><span>'+x[1]+'</span><b>'+x[2]+'</b></button>';}).join('');var sel=document.getElementById('pp_stu');if(window.__PPN&&sel)sel.value=window.__PPN;if(which)b.insertAdjacentHTML('beforeend','<p style="font-size:12px;color:var(--sub);margin:6px 4px">اضغط «'+({pvTrack:'ملف ابني'}[which]||'')+'» بعد اختيار التلميذ.</p>');}
+function parView(which){var sel=document.getElementById('pp_stu'),n=sel&&sel.value;if(!n)return;window.__PPN=n;var old=CURRENT_USER_NUM,f={pvToday:pvToday,pvDone:pvDone,pvStars:pvStars,pvTrack:pvTrack,pvRecv:window.pvRecv,pvFam:window.pvFam}[which];if(!f)return;CURRENT_USER_NUM=n;window.__PV_AS=(STUDENT_NAMES[n]||('رقم '+n));try{f();}finally{CURRENT_USER_NUM=old;window.__PV_AS=null;}}
 
 
 // ===== حجم الملفات: عدّاد المساحة =====
@@ -13669,7 +13669,7 @@ var DOM=[
  {k:'mus',t:'تربية موسيقية',g:2,S:[['music',null]]},
  {k:'art',t:'تربية تشكيلية',g:3,S:[['art',null]]}];
 var GC=['#F6D8CE','#BFD9EE','#F4C6D2','#CDE8C8'];
-var TERMS=[['t1','الفصل الأول','2026-12-10'],['t2','الفصل الثاني','2027-03-11'],['t3','الفصل الثالث','2027-05-27']];
+var TERMS=[['t1','الفصل الأول','2026-12-10'],['t2','الفصل الثاني','2027-03-11'],['t3','الفصل الثالث','2027-05-27']];window.__YEAR_END=TERMS[2][2];
 var R={t:'t1',dates:null,ov:null,u:0,cd:null,pop:null};
 function months(){var a=[],y=2026,m=8,i;for(i=0;i<10;i++){a.push(y+'-'+('0'+(m+1)).slice(-2));m++;if(m>11){m=0;y++;}}return a;}
 var MON=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -15602,7 +15602,7 @@ window.rvPar=function(){var ov=mfOverlay('🌿 أين يقف ابني؟'),b=ov.q
   var h='<div class="card"><b>🧩 أوراق تدريب حلّها: '+np+'</b> · 🌳 أتقن '+g+' سؤالًا بعد أن أخطأ فيه</div>',worst=null,wm=0;
   SB.forEach(function(s){var o=per[s[0]],st=!o.p&&!o.m?['⚪','لم يبدأ بعد']:(o.m>=5?['🟠','في طور الاكتساب']:['🟢','يسير جيدًا']);if(o.m>wm){wm=o.m;worst=s[0];}
    h+='<div class="card" style="padding:8px 12px"><div style="display:flex;justify-content:space-between"><b>'+s[3]+' '+s[1]+'</b><span>'+st[0]+' '+st[1]+'</span></div>'+(o.p?'<div style="font-size:12.5px;color:var(--sub)">أوراق محلولة: '+o.p+' · أفضل نتيجة: '+o.best+'%</div>':'')+(o.m?'<div style="font-size:12.5px;color:var(--sub)">أسئلة ما زالت تحتاج متابعة: '+o.m+'</div>':'')+'</div>';});
-  if(worst)h+='<div class="card" style="background:#F0FDFA"><b>💡 نشاط هذا الأسبوع في البيت ('+E(sb(worst)[1])+')</b><p style="margin:6px 0 0;font-size:14px;line-height:1.9">'+E(TIP[worst])+' خمس دقائق تكفي، وبدون ضغط.</p></div>';
+  if(worst)h+='<div class="card" style="background:#F0FDFA"><b>💡 نشاط يفيد ابنك ('+E(sb(worst)[1])+')</b><p style="margin:6px 0 0;font-size:14px;line-height:1.9">'+E(TIP[worst])+' خمس دقائق تكفي، وبدون ضغط.</p></div>';
   h+='<p style="font-size:12px;color:var(--sub)">هذه صورة تقريبية من تدريب التطبيق فقط، وليست نتيجة الاختبار الرسمي.</p>';b.innerHTML=h;}).catch(function(){b.innerHTML='<div class="card"><p>⚠️ تعذّر التحميل.</p></div>';});};
 /* ===== 151.103 — وضع الاختبار الهادئ + تحدّي القسم ===== */
 var MOODS=[['😟','قلِق'],['😐','عادي'],['🙂','مرتاح'],['😄','متحمّس']],CAL=null;
@@ -19163,14 +19163,15 @@ window.itOpen=openList;
 var __g=goTo;goTo=function(s){if(s==='interactive'){openList();return;}return __g.apply(this,arguments);};
 }catch(e){try{console.log('interactive',e);}catch(_){}}})();
 </script>
-<!-- 151.291: المهمة الأسرية الأسبوعية في صفحة الولي: للعرض فقط، بلا حقول ولا قاعدة بيانات. النصوص هي نصوص «نشاط هذا الأسبوع في البيت» (TIP) نفسها، مشكولة. -->
+<!-- 151.291: المهمة الأسرية الأسبوعية في صفحة الولي: للعرض فقط، بلا حقول ولا كتابة. النصوص هي نصوص «نشاط يفيد ابنك» (TIP) نفسها، مشكولة.
+     لا تظهر في العطل المسجّلة في «تقويم المناسبات» (events، نوع «عطلة»، قراءة فقط)، ولا بعد نهاية الفصل الثالث (__YEAR_END). -->
 <style id="v291css">
-#famTaskBox:empty{display:none}
-#famTaskBox .ft{margin:9px 0;padding:10px 14px}
-#famTaskBox .ft b{display:block;font-size:16px;line-height:1.9}
-#famTaskBox .ft i{display:inline-block;font-style:normal;font-weight:800;font-size:13px;line-height:1.9;background:var(--ftc);color:#fff;border-radius:999px;padding:0 12px;margin:2px 0 4px}
-#famTaskBox .ft p{margin:0;font-size:15px;line-height:1.85;color:inherit!important}
-#famTaskBox .ft p.ft-e{font-size:13px;color:var(--sub)!important}
+.ft-w:empty{display:none}
+.ft-w .ft{margin:9px 0;padding:10px 14px}
+.ft-w .ft b{display:block;font-size:16px;line-height:1.9}
+.ft-w .ft i{display:inline-block;font-style:normal;font-weight:800;font-size:13px;line-height:1.9;background:var(--ftc);color:#fff;border-radius:999px;padding:0 12px;margin:2px 0 4px}
+.ft-w .ft p{margin:0;font-size:15px;line-height:1.85;color:inherit!important}
+.ft-w .ft p.ft-e{font-size:13px;color:var(--sub)!important}
 </style>
 <script id="v291js">
 (function(){try{
@@ -19182,10 +19183,20 @@ var FT=[
 ['science','🔬','الْعُلُومُ وَالتِّكْنُولُوجِيَا','#15803D','جَرِّبْ مَعَهُ تَجْرِبَةً بَسِيطَةً مِنَ الدَّرْسِ فِي الْبَيْتِ، وَاطْلُبْ مِنْهُ أَنْ يَتَوَقَّعَ ثُمَّ يُلَاحِظَ.']];
 /* الأسبوع يبدأ يوم الأحد، ومن 20-09-2026 كبقية التطبيق */
 function week(d){return Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)-new Date('2026-09-20T12:00:00'))/6048e5)+1;}
-window.famTaskOf=function(d){var w=week(d||new Date());return w<1?null:FT[(w-1)%FT.length];};
-window.famTask=function(){var b=document.getElementById('famTaskBox');if(!b)return;
- var t=(typeof CURRENT_USER_TYPE!=='undefined'&&CURRENT_USER_TYPE==='parent')?famTaskOf():null;
- b.innerHTML=t?'<div class="card ft" style="--ftc:'+t[3]+'"><b>🏡 الْمُهِمَّةُ الْأُسَرِيَّةُ مَعَ ابْنِكَ هَذَا الْأُسْبُوعَ</b><i>'+t[1]+' '+t[2]+'</i><p>'+t[4]+'</p><p class="ft-e">خَمْسُ دَقَائِقَ تَكْفِي، وَبِدُونِ ضَغْطٍ.</p></div>':'';};
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function add(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);}
+/* الجمعة والسبت بين يومي عطلة (الخميس قبلهما والأحد بعدهما) من العطلة أيضًا */
+function off(d,H){if(H[iso(d)])return true;var w=d.getDay();return w===5?!!(H[iso(add(d,-1))]&&H[iso(add(d,2))]):w===6?!!(H[iso(add(d,-2))]&&H[iso(add(d,1))]):false;}
+window.famTaskOf=function(d,H){d=d||new Date();var w=week(d),e=window.__YEAR_END;return w<1||(e&&iso(d)>e)||off(d,H||{})?null:FT[(w-1)%FT.length];};
+function hol(){return fdb.ref('events').once('value').then(function(sn){var v=sn.val()||{},o={};Object.keys(v).forEach(function(k){if(v[k]&&v[k].type==='holiday'&&v[k].date)o[v[k].date]=1;});return o;});}
+function card(t){return t?'<div class="card ft" style="--ftc:'+t[3]+'"><b>🏡 الْمُهِمَّةُ الْأُسَرِيَّةُ مَعَ ابْنِكَ هَذَا الْأُسْبُوعَ</b><i>'+t[1]+' '+t[2]+'</i><p>'+t[4]+'</p><p class="ft-e">خَمْسُ دَقَائِقَ تَكْفِي، وَبِدُونِ ضَغْطٍ.</p></div>':'';}
+function isP(){return typeof CURRENT_USER_TYPE!=='undefined'&&CURRENT_USER_TYPE==='parent';}
+window.famTask=function(){var b=document.getElementById('famTaskBox');if(!b)return;if(!isP()){b.innerHTML='';return;}
+ /* لا تُرسم قبل معرفة العطل، حتى لا تظهر ثم تختفي */
+ hol().then(function(H){b.innerHTML=isP()?card(famTaskOf(null,H)):'';}).catch(function(){});};
+/* معاينة الأستاذ: «معاينة كما يراه ولي التلميذ» */
+window.pvFam=function(){var b=pvOv('المهمة الأسرية');b.innerHTML='<div class="loading">جارٍ التحميل...</div>';
+ hol().then(function(H){b.innerHTML='<div class="ft-w">'+(card(famTaskOf(null,H))||'<div class="card"><p>لا تظهر البطاقة للولي اليوم: عطلة مسجّلة في «تقويم المناسبات»، أو يوم خارج السنة الدراسية.</p></div>')+'</div>';}).catch(function(){b.innerHTML='<div class="card"><p>⚠️ تعذّر التحميل.</p></div>';});};
 var ph=window.parentHomeV2;
 if(typeof ph==='function')window.parentHomeV2=function(){var r=ph.apply(this,arguments);try{famTask();}catch(e){}return r;};
 famTask(); /* إن رُسمت صفحة الولي قبل وصول هذا السكربت */
