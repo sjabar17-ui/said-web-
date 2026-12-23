@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.295', 'said-v113'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.296', 'said-v114'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -770,7 +770,46 @@ def t_evadd(E, R):
                 n = [x for x in ev(GET) if x['title'] == 'امتحان وهمي']; c('الأستاذ: الإضافة من النموذج تعمل كما كانت', len(n) == 1 and n[0]['date'] == '2027-01-12' and n[0]['type'] == 'exam', n)
             c('%s: لا أخطاء' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd)]
+# ---------- 14 ----------
+def t_evlist(E, R):
+    V = lambda n: 'x"><img src=x onerror=__H_%s=1>' % n
+    OK = {'n1': {'title': 'عطلة وهمية', 'date': '2026-12-28', 'type': 'holiday', 'time': 1}, 'n2': {'title': 'امتحان وهمي', 'date': '2026-12-01', 'type': 'exam', 'time': 1},
+          'n3': {'title': 'نشاط وهمي', 'date': '2027-01-12', 'type': 'activity', 'time': 1}, 'n4': {'title': 'أخرى وهمية', 'date': '2026-12-15', 'type': 'other', 'time': 1}}
+    BAD = {'b1': {'title': 'نوع غريب', 'date': '2026-12-10', 'type': V('type')}, 'b2': {'title': 'نوع كاسم داخلي', 'date': '2026-12-11', 'type': 'constructor'}, 'b3': {'title': 'تاريخ بوسم', 'date': '2026-12-12' + V('date'), 'type': 'exam'},
+           'b4': {'title': 'بلا تاريخ', 'type': 'holiday'}, 'b5': {'title': 'بلا نوع', 'date': '2026-12-13'}, 'b6': {'date': '2026-12-14', 'type': 'other'}, 'b7': {'title': 'تاريخ رقم', 'date': 20261216, 'type': 'activity'}}
+    IT = "()=>[...document.querySelectorAll('#eventsList .event-item')].map(e=>[e.className,e.querySelector('.title').textContent,e.querySelector('.date').textContent])"
+    HTML = lambda t, i, n, d, k, who: '<div class="event-item %s"><div><div class="title">%s %s</div><div class="date">📅 %s</div></div>%s</div>' % (t, i, n, d, '<button class="ub r" onclick="deleteEvent(\'%s\')">🗑</button>' % k if who == 't' else '')
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        for who, nm in (('t', 'الأستاذ'), ('p7', 'الولي'), ('s7', 'التلميذ')):
+            pg = E.app(who=who, theme=th, seed={'events': OK}); pg.evaluate("goTo('events')"); pg.wait_for_timeout(500); h = pg.evaluate("document.getElementById('eventsList').innerHTML")
+            w = ''.join(HTML(*x, who) for x in (('exam', '📝', 'امتحان وهمي', '2026-12-01', 'n2'), ('other', '📌', 'أخرى وهمية', '2026-12-15', 'n4'), ('holiday', '🎉', 'عطلة وهمية', '2026-12-28', 'n1'), ('activity', '🎨', 'نشاط وهمي', '2027-01-12', 'n3')))
+            c('%s: المناسبات السليمة كما كانت حرفًا بحرف' % nm, h == w and not pg.errs, h[:200]); pg.context.close()
+            pg = E.app(who=who, theme=th, seed={'events': dict(OK, **BAD)}); pg.evaluate("goTo('events')"); pg.wait_for_timeout(700); L = pg.evaluate(IT); d = {x[1].split(' ', 1)[-1].strip(): x for x in L}
+            c('%s: نوع أو تاريخ يحمل وسمًا لا يُنفَّذ ولا يُرسم' % nm, len(L) == 11 and not pg.evaluate("Object.keys(window).filter(k=>k.startsWith('__H_')).length") and not pg.query_selector('#eventsList img'), len(L))
+            c('%s: النوع الغريب أو الناقص يُعامل «أخرى»، ولا يبقى إلا الأنواع الأربعة' % nm, L and {x[0] for x in L} <= {'event-item ' + t for t in ('holiday', 'exam', 'activity', 'other')} and all(d.get(k, ['', ''])[0] == 'event-item other' and '📌' in d[k][1] for k in ('نوع غريب', 'نوع كاسم داخلي', 'بلا نوع')), [x[0][:40] for x in L])
+            c('%s: مناسبة بلا تاريخ لا تعطّل القائمة، وتأتي في آخرها' % nm, len(L) == 11 and [x[2] for x in L[-3:]] == ['📅 —'] * 3 and [x[2][3:] for x in L[:-3]] == sorted(x[2][3:] for x in L[:-3]) and (len(pg.query_selector_all('#eventsList button')) == (11 if who == 't' else 0)) and not pg.errs, [x[2] for x in L] + pg.errs[:2]); pg.context.close()
+
+# ---------- 15 ----------
+def t_projreg(E, R):
+    up = lambda **k: dict({'fname': 'x.jpg', 'ftype': 'image/jpeg', 'size': 9, 'time': 5}, **k)
+    SD = {'nb_up': {'7': {'u1': up(proj='p1', self={'y': 2, 't': 5}, time=1), 'u2': up(proj='p1', self={'y': 4, 't': 5}, pg={'m': 8}, time=2), 'u3': up(ref='z', title='ليس مشروعًا')}, '8': {'u4': up(ref='z')}},
+          'homework': {'math': {'h1': {'date': '2026-12-02', 'title': 'واجب وهمي'}}}, 'submissions': {'8': {'math_h1': {'type': 'image/png', 'data': PNG, 'subj': 'math', 'time': 3}}},
+          'roster': {'7': {'name': 'تلميذ وهمي'}, '8': {'name': 'تلميذة وهمية'}}}
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(theme=th, seed=SD, now='2026-12-10T10:00:00Z'); ev = pg.evaluate; w = pg.wait_for_timeout; ev("window.__A=[];window.alert=t=>{__A.push(t)};0")
+        ev("tfOpen();tfTab('prj')"); w(900); ev("tfPjV('prj')"); w(400); ev("tfPj('p1')"); w(700)
+        ROW = "()=>{const o={};document.querySelectorAll('#tfBody table tr').forEach(r=>{const t=[...r.cells].map(x=>x.innerText);if(t[0]&&/^[78]$/.test(t[0].trim()))o[t[0].trim()]=t[2]});return o}"; r = ev(ROW)
+        c('عمود «من التطبيق» يعرض مشروع التلميذ: عدد الصور وتقييمه لنفسه والعلامة', all(k in r.get('7', '') for k in ('✓ 2 صور', 'تقييمه: 4/5', 'العلامة: 8/10')), r)
+        c('من لم يسلّم مشروعًا: «—»، ولو سلّم ملفًا أو واجبًا آخر', r.get('8', '').strip() == '—', r)
+        ev("tfPj('p2')"); w(500); c('مشروع آخر لم يسلّمه أحد: العمود «—»', {x.strip() for x in ev(ROW).values()} == {'—'}, ev(ROW))
+        ev("tfPj('p1')"); w(400); ev("tfPjAuto('p1')"); w(500); a = ev('__A.pop()'); s = ev("()=>[...document.querySelectorAll('#tfBody table tr')].filter(r=>r.cells[0]&&/^[78]$/.test(r.cells[0].innerText.trim())).map(r=>r.querySelector('select').value)")
+        c('زر «خذ أنجز» يسجّل من سلّم المشروع وحده', 'لـ 1 تلميذ' in a and s == ['أنجز', ''], [a, s])
+        ev('tfHwApp()'); w(1500); a = ev('__A.pop()||""'); c('زر الواجبات اليومية ما زال يقرأ تسليمات الواجبات (submissions)', 'سُجّل 1 يومًا' in a and 'و1 تأشيرة' in a, a)
+        c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
