@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.289', 'said-v107'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.290', 'said-v108'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -478,7 +478,94 @@ def t_remedy(E, R):
         msg = [x for k in ('s7', 'p7') for x in seen[k][0].split('\n') if W in x]
         c('ولا كلمة سلبية فيما يصلهما، ولا أخطاء', msg and not re.search(NEG, ' '.join(msg)) and not any(x[3] for x in seen.values()), [msg, [x[3] for x in seen.values()]])
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy)]
+# ---------- 9 ----------
+# 151.290: قيم ومفاتيح يكتبها حساب تلميذ أو ولي أو زائر. كل حقل له علامة: إن نُفّذت شيفرته صار window.__H_<العلامة> = 1
+KEY_SPOTS = {'loadStudentRecordings': 1, 'recStars': 1, 'loadMyRecordings': 1, 'gradeLoad': 1, 'nbUpRow': 1, 'loadSub': 1, 'pwDecorate': 1, 'vxFbHtml': 1, 'vxFbOpen': 1}
+def t_inject(E, R):
+    V = lambda n: 'x"><img src=x onerror=__H_%s=1>' % n                                 # قيمة
+    K1, K2 = (lambda n: 'k"><img src=x onerror=__H_%s=1>' % n), (lambda n: "k');__H_%s=1;('" % n)   # مفتاحان: الأول يكسر HTML، والثاني يكسر onclick عند الضغط
+    now = int(time.time() * 1000); s = E.index
+    gd = re.findall(r'getDocument\(\{(.{0,24})', s)
+    R.check('كل مواضع فتح PDF الستة بلا eval (isEvalSupported:false)', len(gd) == 6 and s.count('getDocument(') == 6 and all(x.startswith('isEvalSupported:false,') for x in gd), gd)
+    bad = [(f, m) for f in KEY_SPOTS for b in func_bodies(s, f) for m in re.findall(r"""on\w+="[^"]{0,60}\\''\+(?:item\.key|x\.k|k|n|u|num)\+'""", b)]
+    R.check('لا مفتاح داخل onclick نصًّا في الدوال التسع', all(func_bodies(s, f) for f in KEY_SPOTS) and not bad, bad)
+    rec = lambda **k: dict({'type': 'oral', 'title': 'تسجيل', 'time': now, 'duration': 3, 'audio': WAV}, **k)
+    sub = lambda **k: dict({'type': 'image/png', 'data': PNG, 'subj': 'math', 'time': now}, **k)
+    up = lambda **k: dict({'fname': 'ملف.jpg', 'ftype': 'image/jpeg', 'size': 9, 'time': now}, **k)
+    SD = {'student_info': {'7': {'birth': V('birth'), 'phone': V('phone') + '0555 12-34', 'blood': V('blood'), 'father': 'أب وهمي'}, '8': {'birth': '2018-03-04', 'phone': '+213 555 12 34', 'blood': 'O+'}},
+          'adm': {'7': {'m_rev_w1': {'lv': V('lv'), 'ten': V('ten')}}, '8': {'m_rev_w1': {'lv': 'أ', 'ten': 9.5, 'mas': 1}}},
+          'recordings': {'7': {K1('rec1'): rec(), K2('rec2'): rec(), 'r1': rec(title='سليم'), 'r2': rec(stars=V('stars'))}},
+          'submissions': {'7': {K1('sub1'): sub(), K2('sub2'): sub(), K2('sub3'): sub(type='application/pdf'), 'math_ok': sub(), 'math_pdf': sub(type='application/pdf', data='data:text/html,<script>opener.__H_blob=1</script>'),
+                                'math_g': sub(grade=V('grade'), gradedAt=now), 'pj': sub(dis=1, proj='p1', self={'y': V('py'), 't': V('pt')}, pg={'m': V('pg')}), 'q_math_z1': {'type': 'mcq', 'autoScore': V('auto'), 'subj': 'math', 'time': now}}},
+          'nb_up': {'7': {K1('nb1'): up(), K2('nb2'): up(), 'u1': up(text='جواب سليم'), 'u2': up(fb={'g': V('fbg'), 'text': 'x', 'time': V('fbt') + "');__H_fbt2=1;('"}, ref='z', title='مقيَّم'),
+                          'u3': up(proj='p1', self={'y': V('sy'), 't': V('st'), 'c': [1]}, pg={'m': V('pm'), 'y': [1]})}},
+          'resets': {K1('rs1'): {'n': 'خبيث', 't': now}, K2('rs2'): {'n': 'خبيث', 't': now}, 'ولي وهمي': {'n': 'ولي وهمي', 't': now}},
+          'login': {'p_ولي وهمي': {'n': '7'}, 'p_' + K2('rs2'): {'n': '7'}},
+          'lesson_done': {'7': {'L1_q': {'0': {'s': V('qs'), 'n': V('qn'), 'l': 1, 't': now}}}}, 'tlib': {'L1': {'title': 'درس', 'cat': 'todayact', 'qzr': {'stat': 'pub'}}},
+          'quizzes': {'math': {'z1': {'title': 'تدريب', 'mcq': [{'q': '؟', 'o': ['أ', 'ب'], 'c': 0}], 'time': now}}}, 'settings': {'proj': {'on': {'p1': {'m': 'solo', 't': 1}}}},
+          'clip_log': {'7': {K1('cl1'): {'ok': 1, 'n': 1}, 'c1': {'ok': V('cok'), 'n': V('cn')}}}, 'rv_log': {'7': {'g': V('rg'), 'c': V('rc'), 'm': {}, 'p': {'a': {'s': 'math', 'gm': 1, 'sc': 1}}}},
+          'dstreak': {'7': {'c': 2, 'l': '2026-1-' + V('dl')}}, 'requests': {'7': {'status': 'pending'}, K2('rq'): {'status': 'pending'}}, 'chats': {K1('ch'): {'p': {'a': {'from': 'parent', 'type': 'text', 'text': 'x', 'time': 9}}}, '7': {'p': {'a': {'from': 'parent', 'type': 'text', 'text': 'x', 'time': 9}}}},
+          'absence_notices': {K2('ab'): {time.strftime('%Y-%m-%d'): 1}}, 'notif': {'7': {'sub': now, 'nbu': now}}}
+    HIT = "Object.keys(window).filter(k=>k.indexOf('__H_')===0).map(k=>{delete window[k];return k.slice(4)}).sort()"   # تُمحى بعد القراءة: كل شاشة تُحاسَب وحدها
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(theme=th, seed=SD); db = lambda p: pg.evaluate("p=>fdb.ref(p).once('value').then(s=>s.val())", p)
+        pops = []; pg.context.on('page', lambda x: pops.append(x))
+        def go(js, w=700): pg.at = js[:40]; pg.evaluate(js); pg.wait_for_timeout(w)
+        def press(sel):   # يضغط كل زر يحمل شيفرة: المفتاح الذي يكسر onclick لا يعمل إلا بالضغط
+            pg.evaluate("s=>[...document.querySelectorAll(s+' [onclick]')].filter(b=>b.outerHTML.includes('__H_')).forEach(b=>{try{b.click()}catch(e){}})", sel); pg.wait_for_timeout(500)
+        new = lambda: pg.evaluate(HIT)
+        shut = "(()=>{const o=document.getElementById('mfOv');if(o)o.remove()})()"
+        # 1) معلومات التلميذ
+        go("goTo('viewPersonalInfo');viewStudentInfo('7')"); h = pg.evaluate("(a=>a&&a.getAttribute('href'))(document.querySelector('#infoDisplay a'))"); x = new()
+        go("viewStudentInfo('8')"); t = pg.inner_text('#infoDisplay'); h8 = pg.evaluate("(a=>a&&a.getAttribute('href'))(document.querySelector('#infoDisplay a'))")
+        c('معلومات التلميذ: الميلاد والهاتف والدم لا تُنفَّذ، ورابط الهاتف أرقام و+ فقط', not x and re.fullmatch(r'tel:[0-9+]*', h or '') and h8 == 'tel:+2135551234' and '2018-03-04' in t and 'O+' in t, [x, h, h8])
+        # 2) نتائج «أدمج مكتسباتي»
+        go('admOpen();admRes()'); x = new(); c('نتائج «أدمج مكتسباتي»: لا يُنفَّذ شيء، والنتيجة السليمة ظاهرة', not x and 'أ · 9.5' in pg.inner_text('#mfOv'), x); pg.evaluate(shut)
+        # 3) التسجيلات
+        go("goTo('listenRecordings');loadStudentRecordings('7')"); press('#listenList'); x = new(); n = len(pg.query_selector_all('#listenList audio'))
+        go("loadStudentRecordings('7')"); pg.evaluate("document.querySelectorAll('#listenList .recording-item')[0].querySelectorAll('[onclick*=recRate]')[2].click()"); pg.wait_for_timeout(400)
+        c('التسجيلات: لا يُنفَّذ شيء، والسليمان ظاهران، والنجوم تُحفظ', not x and n == 2 and 3 in [(v or {}).get('stars') for v in (db('recordings/7') or {}).values()], [x, n])
+        # 4) شاشة التقييم
+        go("goTo('grading');gradeLoad()", 900); press('#gradeList'); a = pg.evaluate("[...document.querySelectorAll('#gradeList [onclick*=vxFbOpen]')].length"); m = pg.evaluate("document.querySelectorAll('#gradeList [onclick*=gradeSave]').length"); x = new()
+        pg.evaluate("()=>{const b=[...document.querySelectorAll('#gradeList .ai-b')].find(e=>e.querySelector('img'));b.querySelector('[id^=g_]').value='8';b.querySelector('[onclick*=gradeSave]').click()}"); pg.wait_for_timeout(500); g = db('submissions/7/math_ok/grade')
+        c('شاشة التقييم (الحلول والملفات): لا يُنفَّذ شيء، والسليم ظاهر، والعلامة تُحفظ', not x and a == 2 and m == 2 and g == 8, [x, a, m, g])
+        pg.evaluate("()=>{const o=document.getElementById('mfOv');if(o)o.remove();[...document.querySelectorAll('#gradeList .mf-row')].find(r=>r.innerText.includes('جواب سليم')).querySelector('[onclick*=vxFbOpen]').click()}"); pg.wait_for_timeout(400)
+        ok = 'جواب سليم' in pg.inner_text('#mfOv'); pg.fill('#vx_t', 'أحسنت'); pg.evaluate("document.querySelector('#mfOv [onclick*=vxFbSend]').click()"); pg.wait_for_timeout(500); x = new()
+        c('تقييم ملف التلميذ: يفتح ويُحفظ، ولا يُنفَّذ شيء', ok and not x and (db('nb_fb/7/u1') or {}).get('text') == 'أحسنت', [ok, x]); pg.evaluate(shut)
+        go("vxFbOpen('7','u2')", 300); x = new(); c('علامة محفوظة في ملف التلميذ لا تُنفَّذ', not x, x); pg.evaluate(shut)
+        # 5) ملف يدّعي أنه PDF وهو صفحة HTML
+        go("goTo('grading');gradeLoad()", 900); pg.evaluate("[...document.querySelectorAll('#gradeList [onclick*=openPdf]')].find(b=>!b.outerHTML.includes('__H_')).click()"); pg.wait_for_timeout(1500); x = new()
+        c('ملف «PDF» محتواه صفحة HTML: لا تعمل شيفرته', pops and not x, [x, len(pops)]); [q.close() for q in pops]
+        # 6) الوارد
+        go('inboxOpen()', 500); n = 0
+        for ch in ('sub', 'nbu'):
+            pg.evaluate("ch=>document.querySelector('#mfOv [data-ib=toggle][data-ch='+ch+']').click()", ch); pg.wait_for_timeout(500); press('#ibpanel'); n += len(pg.query_selector_all('#ibpanel [data-ib=gsave], #ibpanel [data-ib=ndis]'))
+        x = new(); c('الوارد (الحلول والملفات): لا يُنفَّذ شيء، والسليم ظاهر', not x and n >= 2, [x, n]); pg.evaluate(shut)
+        # 7) طلبات كلمة السر
+        pg.evaluate("window.__TMP=[];window.pwTemp=function(n,k){__TMP.push([n,k])};0"); go("goTo('invites')", 1800); t = pg.inner_text('#pwReq') if pg.query_selector('#pwReq') else ''
+        pg.evaluate("[...document.querySelectorAll('#pwReq [onclick*=pwTemp]')].forEach(b=>b.click())"); pg.wait_for_timeout(200); tm = pg.evaluate('__TMP'); press('#pwReq'); pg.evaluate("(b=>b&&b.click())(document.querySelector('#pwReq [onclick*=pwDrop]'))"); pg.wait_for_timeout(500); x = new(); left = db('resets') or {}
+        c('طلبات «نسيت كلمة السر»: لا يُنفَّذ شيء، والاسم العربي ظاهر ويُقبل ويُتجاهل', not x and '(1)' in t and tm == [['7', 'ولي وهمي']] and 'ولي وهمي' not in left, [x, t[:120], tm, list(left)])
+        # 8) مواضع أخرى من النوع نفسه
+        for n, js in (('نتائج التدريب', "pubQuizzes();setTimeout(()=>pubQuizRes('math','z1'),300)"), ('نتائج الكويز', "qzRes('L1')"), ('تسليمات المشاريع', "pjOpen();setTimeout(()=>document.querySelector('[data-pjt=subs]').click(),300)"), ('تقييم المشروع', "document.querySelector('[data-pjev]').click()"),
+                      ('جدول التلاميذ', "goTo('students')"), ('تشخيص الاستعداد', 'rvDiag()'), ('سلسلة التلاميذ', 'stkOpen()'), ('طلبات الدخول القديمة', "goTo('students');loadStudentsList()"),
+                      ('قائمة المحادثات', "goTo('studentsList')"), ('إخطارات الغياب', 'ntAbsToday()')):
+            try: go(js, 1000)
+            except Exception as e: c(n + ': تُفتح', False, str(e)[:200]); continue
+            sel = '#mfOv' if pg.query_selector('#mfOv') else '.screen.active'
+            press(sel)
+            x = new(); c(n + ': لا يُنفَّذ شيء', not x, x)
+            if n != 'تسليمات المشاريع': pg.evaluate(shut)
+        go("goTo('vclip')", 500); pg.evaluate("()=>{if(!document.getElementById('vc_body')){const d=document.createElement('div');d.id='vc_body';document.body.appendChild(d)}clResults()}"); pg.wait_for_timeout(500); x = new(); c('نتائج «جرّب»: لا يُنفَّذ شيء', not x, x)
+        go("tfOpen();tfTab('prj')", 900); go("tfPjV('prj');tfPj('p1')", 700); x = new(); c('ملف الأستاذ، المشاريع: لا يُنفَّذ شيء، والتسليم ظاهر', not x and '✓ 1 صور' in pg.inner_text('#tfBody'), x)
+        c('لا أخطاء عند الأستاذ', not pg.errs, pg.errs[:4]); pg.context.close()
+        # الولي والتلميذ
+        pg = E.app(who='p7', theme=th, seed=SD); go("goTo('parent-home')", 900); go('pvDone()', 700); pg.evaluate("[...document.querySelectorAll('#mfOv .vbody [onclick*=aiSpeakRaw]')].forEach(b=>{try{b.click()}catch(e){}})"); pg.wait_for_timeout(200); d = 'ما سلّمه' in pg.inner_text('body') or bool(pg.query_selector('#mfOv')); go('rvPar()', 600)
+        x = new(); c('الولي: علامات ابنه وتقييماته وتدريبه لا تُنفَّذ', d and not x and not pg.errs, [x, pg.errs[:3]]); pg.context.close()
+        pg = E.app(who='s7', theme=th, seed=SD); go("goTo('recorder');loadMyRecordings()", 700); press('#recordingsList'); n = len(pg.query_selector_all('#recordingsList audio'))
+        x = new(); c('التلميذ: تسجيلاته لا تُنفَّذ، والسليمان ظاهران', not x and n == 2 and not pg.errs, [x, n, pg.errs[:3]]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
