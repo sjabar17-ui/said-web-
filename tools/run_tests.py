@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""اختبارات تطبيق «الأستاذ سعيد». التشغيل من أي مكان:  python3 tools/run_tests.py
+   مجموعة واحدة أو أكثر:  python3 tools/run_tests.py 2 5
+   فحص نسخة أخرى:         python3 tools/run_tests.py --root /path/to/copy
+   لا اتصال بالإنترنت، ولا بيانات حقيقية، ولا كتابة داخل المستودع."""
+import sys; sys.dont_write_bytecode = True
+import os, re, json, time, shutil, tempfile, threading, functools, subprocess, traceback, http.server, urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
+MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
+MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
+REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
+SITE = 'https://sjabar17-ui.github.io/said-web-/q.html?s='
+QR_EXPECTED = ['br', 't-ls']               # كل رموز QR المدمجة في index.html
+QR_SHEETS = {'s_w_rev3': 'br', 'x_a_hw102': None, 'm_w_tq': None}   # ورقة ← مفتاحها (None = بلا رمز)
+QR_BOARDS = {0: 't-ls', 7: 't-ls', 12: 't-ls'}                      # سبورات «حول مائدة الطعام»
+Q_PAGES = {'br': 'lesson', 't-ls': 'teacher', 'ls': 'audio'}
+STRICT_FUNCS = ['loadChat', 'loadMyRecordings', 'loadStudentRecordings', 'loadTeacherNotesList', 'loadVoiceNotes',
+                'loadAlbum', 'gradeLoad', 'loadReadingTexts', 'loadSub', 'pjView', 'nbInline']
+MAX_RAW_SRC = 8                            # مواضع src الخام المعروفة خارج الدوال الـ11 (كلها في how*/hm*)
+
+# ===== بيانات وهمية بالكامل =====
+PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+def inj(prefix, n): return prefix + '" onerror="window.__PWN=%d" onloadstart="window.__PWN=%d" x="' % (n, n)
+SEED = {
+    'roster': {'7': {'name': 'تلميذ وهمي', 'short': 'وهمي'}, '8': {'name': 'تلميذ وهمي ثان', 'short': 'وهمي 2'}},
+    'chats': {'7': {'p': {'a': {'from': 'parent', 'who': 'parent', 'type': 'audio', 'audio': inj(WAV, 1), 'time': 1},
+                          'b': {'from': 'parent', 'who': 'parent', 'type': 'audio', 'audio': WAV, 'time': 2},
+                          'c': {'from': 'parent', 'who': 'parent', 'type': 'audio', 'audio': 'javascript:window.__PWN=2', 'time': 3},
+                          'd': {'from': 'parent', 'who': 'parent', 'type': 'text', 'text': 'قال "مرحبا" <b>x</b> & شكرا', 'time': 4}},
+                    's': {'a': {'from': 'student', 'who': 'student', 'type': 'text', 'text': 'سؤال وهمي', 'time': 1}}}},
+    'album': {'k1': {'url': inj(PNG, 3), 'title': 'صورة خبيثة', 'time': 1}, 'k2': {'url': PNG, 'title': 'صورة عادية', 'time': 2}},
+    'recordings': {'7': {'r1': {'audio': inj(WAV, 4), 'time': 1, 'type': 'oral', 'title': 'خبيث'},
+                         'r2': {'audio': WAV, 'time': 2, 'type': 'oral', 'title': 'عادي'}}},
+    'voice_notes': {'7': {'v1': {'audio': WAV, 'title': 'ملاحظة وهمية', 'time': 1}}},
+    'events': {'e1': {'title': 'حدث وهمي', 'date': '2026-12-20', 'type': 'other', 'time': 1}},
+}
+
+class Env:
+    """خادم محلي + متصفح. نسخة index.html المقدَّمة للمتصفح يُضاف إليها سطر كشف في الذاكرة فقط (الملف لا يُمس)."""
+    HOOK = 'window.howModel='
+    def __init__(self, root):
+        self.root = root
+        self.index = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+        qp = os.path.join(root, 'q.html')
+        self.q = open(qp, encoding='utf-8').read() if os.path.exists(qp) else ''
+        self.mock = open(os.path.join(HERE, 'mock_firebase.js'), encoding='utf-8').read()
+        class H(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a): pass
+        class S(http.server.ThreadingHTTPServer):
+            daemon_threads = True
+            def handle_error(self, *a): pass
+        self.srv = S(('127.0.0.1', 0), functools.partial(H, directory=root))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = 'http://127.0.0.1:%d/' % self.srv.server_address[1]
+        self._pw = self._b = None
+    def browser(self):
+        if not self._b:
+            from playwright.sync_api import sync_playwright
+            self._pw = sync_playwright().start()
+            exe = next((p for p in map(shutil.which, ('google-chrome', 'chromium', 'chromium-browser')) if p), None)
+            self._b = self._pw.chromium.launch(executable_path=exe, args=['--no-sandbox'])
+        return self._b
+    def close(self):
+        if self._b: self._b.close(); self._pw.stop()
+        self.srv.shutdown()
+    def page(self, who='t', theme='light', hook=False, sw=False, scale=1, width=390):
+        ctx = self.browser().new_context(viewport={'width': width, 'height': 844}, device_scale_factor=scale, color_scheme=theme,
+                                         accept_downloads=True, service_workers='allow' if sw else 'block')
+        ctx.add_init_script("try{if(!localStorage.getItem('theme'))localStorage.setItem('theme','%s')}catch(e){}" % theme)
+        ext = []
+        def route(r):
+            u = r.request.url
+            if u.startswith(self.base):
+                if hook and urllib.parse.urlparse(u).path in ('/', '/index.html'):
+                    body = self.index.replace(self.HOOK, 'window.__T={how:function(){return HOW},my:function(){return HMY},st:function(){return ST},imgs:function(){return HOWIMG}};' + self.HOOK, 1)
+                    return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
+                return r.continue_()
+            ext.append(u)
+            if 'gstatic.com/firebasejs' in u:
+                js = 'window.__WHO=%s;window.__SEED=%s;%s' % (json.dumps(who), json.dumps(SEED), self.mock) if 'app-compat' in u else ''
+                return r.fulfill(status=200, content_type='application/javascript', body=js)
+            return r.fulfill(status=200, body='')
+        ctx.route('**/*', route)
+        pg = ctx.new_page(); pg.errs = []; pg.ext = ext; pg.at = 'التحميل'
+        pg.on('pageerror', lambda e: pg.errs.append('%s: %s' % (pg.at, str(e)[:160])))
+        pg.on('dialog', lambda d: d.dismiss())
+        return pg
+    def app(self, **k):
+        pg = self.page(**k); pg.goto(self.base + 'index.html')
+        pg.wait_for_function("typeof CURRENT_USER_TYPE==='string'&&CURRENT_USER_TYPE!=='anon'", timeout=30000)
+        pg.wait_for_timeout(1800); pg.evaluate('window.print=function(){}')
+        return pg
+
+class Report:
+    def __init__(self): self.rows = []
+    def check(self, name, ok, detail=''):
+        self.rows.append(('ok' if ok else 'fail', name, detail))
+        print('   %s %s%s' % ('✅' if ok else '❌', name, '' if ok or not detail else '\n        ← ' + str(detail)[:600]), flush=True)
+    def warn(self, name, detail=''):
+        self.rows.append(('warn', name, detail)); print('   ⚠️  %s%s' % (name, '\n        ← ' + detail if detail else ''), flush=True)
+
+def scripts(html):
+    return [b for a, b in re.findall(r'<script([^>]*)>(.*?)</script>', html, re.S) if 'src=' not in a and 'json' not in a and b.strip()]
+
+# ---------- 1 ----------
+def t_syntax(E, R):
+    # vm.Script يقرأ الشيفرة كما يقرؤها المتصفح (سكربت عادي)، دون تشغيلها
+    js = "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=[];JSON.parse(d).forEach((s,i)=>{try{new (require('vm').Script)(s)}catch(e){o.push('#'+(i+1)+' '+e.message)}});console.log(JSON.stringify(o))})"
+    def run(L): return json.loads(subprocess.run(['node', '-e', js], input=json.dumps(L), capture_output=True, text=True, check=True).stdout)
+    R.check('الفاحص نفسه يكشف سكربتًا مكسورًا', len(run(['var a=1;', 'function(){'])) == 1)
+    for n, html in (('index.html', E.index), ('q.html', E.q)):
+        L = scripts(html); bad = run(L)
+        R.check('%s: %d سكربت بلا خطأ صياغة' % (n, len(L)), L and not bad, bad)
+    bad = run([open(os.path.join(E.root, 'sw.js'), encoding='utf-8').read()]); R.check('sw.js بلا خطأ صياغة', not bad, bad)
+
+# ---------- 2 ----------
+def func_bodies(s, name):
+    """نصوص كل تعريفات الدالة، بمطابقة الأقواس مع تخطي النصوص والتعليقات والتعابير النمطية."""
+    out = []
+    for m in re.finditer(r'(?:function\s+%s\s*\(|\b%s\s*=\s*function\s*\w*\()' % (name, name), s):
+        i = s.index('{', m.end()); d = 0; k = i; prev = ''
+        while k < len(s):
+            c = s[k]
+            if c in '"\'`':
+                q = c; k += 1
+                while s[k] != q: k += 2 if s[k] == '\\' else 1
+            elif s.startswith('//', k): k = s.index('\n', k)
+            elif s.startswith('/*', k): k = s.index('*/', k) + 1
+            elif c == '/' and (prev in '(,=:[!&|?{};+' or prev == ''):
+                k += 1; cls = False
+                while cls or s[k] != '/':
+                    if s[k] == '\\': k += 1
+                    elif s[k] == '[': cls = True
+                    elif s[k] == ']': cls = False
+                    k += 1
+            elif c == '{': d += 1
+            elif c == '}':
+                d -= 1
+                if not d: break
+            if not c.isspace(): prev = s[min(k, len(s) - 1)]
+            k += 1
+        out.append(s[m.start():k + 1])
+    return out
+SRC = re.compile(r"""src=(?:\\?["'])["']\s*\+\s*([^+]{1,60})""")
+def raw_src(code): return [e for e in SRC.findall(code) if not re.match(r'(escU|safeU|esc|E|hmEs)\(', e)]
+def t_security(E, R):
+    s = E.index
+    for f in ('esc', 'escU', 'safeU', 'safeH'): R.check('الدالة %s موجودة' % f, re.search(r'function %s\(' % f, s))
+    for f in STRICT_FUNCS:
+        B = func_bodies(s, f); raw = [x for b in B for x in raw_src(b)]
+        R.check('%s: لا src خام، وتستعمل safeU' % f, B and not raw and any('safeU(' in b for b in B), 'تعريفات: %d، خام: %s' % (len(B), raw))
+    raw = raw_src(s); R.check('لا موضع src خام جديد في التطبيق (المعروف %d)' % MAX_RAW_SRC, len(raw) <= MAX_RAW_SRC, raw)
+    pg = E.app()
+    r = pg.evaluate("""()=>({q:esc('"\\'<>&'),js:safeU('javascript:1','aud'),jsi:safeU('javascript:1','img').indexOf('javascript'),
+      inj:safeU('data:image/png;base64,A" onerror="x','img'),ok:safeU('https://a.b/c?x=1','aud'),h:safeH(' JavaScript:1'),h2:safeH('https://a.b/')})""")
+    R.check('esc تحوّل " و\' و< و> و&', r['q'] == '&quot;&#39;&lt;&gt;&amp;', r['q'])
+    R.check('safeU ترفض javascript: وتعطّل علامة التنصيص وتقبل https:', r['js'] == '' and r['jsi'] < 0 and '"' not in r['inj'] and r['ok'].startswith('https://'), r)
+    R.check('safeH ترفض javascript: وتقبل https:', r['h'] == '#' and r['h2'] == 'https://a.b/', r)
+    pg.evaluate("CURRENT_CHAT='7';CURRENT_CH='p';goTo('chat');loadChat()"); pg.wait_for_timeout(500)
+    c = pg.evaluate("({a:[].map.call(document.querySelectorAll('#chatMessages audio'),x=>x.getAttribute('src')),t:document.getElementById('chatMessages').innerText})")
+    pg.evaluate("goTo('album');loadAlbum()"); pg.wait_for_timeout(500); al = pg.evaluate("document.querySelectorAll('#albumGrid img').length")
+    pg.evaluate("goTo('listenRecordings');loadStudentRecordings('7')"); pg.wait_for_timeout(700); rc = pg.evaluate("document.querySelectorAll('#listenList audio').length")
+    R.check('المحادثة والألبوم والتسجيلات: عُرضت، ولم تُنفَّذ أي شيفرة محقونة', len(c['a']) == 3 and al == 2 and rc == 2 and not pg.evaluate('window.__PWN||0'), {'chat': c['a'], 'album': al, 'rec': rc, 'pwn': pg.evaluate('window.__PWN||0')})
+    R.check('الصوت السليم باقٍ، والنص يظهر بلا &quot; حرفية', WAV in c['a'] and 'قال "مرحبا" <b>x</b> & شكرا' in c['t'], c)
+    pg.context.close()
+    for v, n in (('" autofocus onfocus="window.__PWN=5" x="', 'رابط دعوة خبيث لا يكسر الحقل'), ('K7Q2M9', 'رابط دعوة عادي يملأ الحقل')):
+        pg = E.page(who='out'); pg.goto(E.base + 'index.html?invite=' + urllib.parse.quote(v)); pg.wait_for_timeout(2500)
+        g = pg.evaluate("(e=>({v:e&&e.value,f:e&&e.hasAttribute('onfocus'),p:window.__PWN||0}))(document.getElementById('rg_inv'))")
+        R.check(n, g['v'] == v and not g['f'] and not g['p'], g); pg.context.close()
+
+# ---------- 3 ----------
+def t_how(E, R):
+    if E.index.count(E.HOOK) != 1: return R.check('نقطة الكشف window.howModel= موجودة مرة واحدة', False)
+    pg = E.app(hook=True); pg.evaluate('howOpen()'); pg.wait_for_timeout(500); pg.evaluate("hmChoose('std')"); pg.wait_for_timeout(200)
+    M = pg.evaluate('__T.how().map(m=>({id:m.id,n:m.steps.length}))'); done = 0; bad = []
+    for i, m in enumerate(M):
+        pg.at = 'النموذج ' + m['id']
+        r = pg.evaluate("""async([i,n])=>{const bad=[];let ok=0;const w=()=>new Promise(r=>setTimeout(r,0));howModel(i);await w();
+          for(let k=0;k<n;k++){try{howGo(k);await w();const b=document.getElementById('tfBody'),t=document.createElement('div');t.innerHTML=(k+1)+'. '+__T.how()[i].steps[k].t;
+            const x=b?b.textContent:'';if(x.includes(t.textContent)&&!/undefined|\\[object Object\\]|NaN/.test(x))ok++;else bad.push('خطوة '+(k+1));}catch(e){bad.push('خطوة '+(k+1)+' '+e.message);}}
+          return [ok,bad];}""", [i, m['n']])
+        done += r[0]; bad += ['%s %s' % (m['id'], x) for x in r[1]]
+    tot = sum(m['n'] for m in M)
+    R.check('عدد النماذج %d (المرجع %d على الأقل)' % (len(M), MIN_MODELS), len(M) >= MIN_MODELS)
+    R.check('عدد الخطوات %d (المرجع %d على الأقل)' % (tot, MIN_STEPS), tot >= MIN_STEPS)
+    R.check('رُسمت %d من %d خطوة وعنوانها ظاهر' % (done, tot), done == tot, bad[:10])
+    ids = [m['id'] for m in M]; R.check('معرّفات النماذج غير مكررة', len(set(ids)) == len(ids), ids)
+    pg.wait_for_timeout(300); R.check('لا أخطاء أثناء الرسم', not pg.errs, pg.errs[:5]); pg.context.close()
+
+# ---------- 4 ----------
+def t_screens(E, R):
+    for who, role, ar in (('t', 'teacher', 'الأستاذ'), ('s7', 'student', 'التلميذ'), ('p7', 'parent', 'الولي')):
+        for th, tar in (('light', 'فاتح'), ('dark', 'داكن')):
+            pg = E.app(who=who, theme=th)
+            got = pg.evaluate("[CURRENT_USER_TYPE,document.documentElement.getAttribute('data-theme')]")
+            ids = pg.evaluate("[...document.querySelectorAll('.screen')].map(s=>s.id.slice(7))"); shut = []
+            for i in ids:
+                pg.at = 'شاشة ' + i
+                try:
+                    pg.evaluate('i=>goTo(i)', i); pg.wait_for_timeout(120)
+                    if (role, i) in REDIRECTS: ok = pg.evaluate("()=>{const o=document.getElementById('mfOv'),r=!!o&&o.innerText.trim().length>20;if(o)o.remove();return r}")
+                    else: ok = pg.evaluate("i=>document.getElementById('screen-'+i).classList.contains('active')", i)
+                    if not ok: shut.append(i)
+                except Exception as e: pg.errs.append('%s: %s' % (pg.at, str(e)[:160]))
+            n = 0
+            try:
+                n = pg.evaluate("r=>{goTo(r+'-home');openMore(r);return document.querySelectorAll('#moreSheet .menu-btn').length}", role)
+                for k in range(n):
+                    pg.at = 'المزيد، الزر %d' % (k + 1)
+                    pg.evaluate("([r,k])=>{if(!document.getElementById('moreSheet'))openMore(r);document.querySelectorAll('#moreSheet .menu-btn')[k].click()}", [role, k]); pg.wait_for_timeout(200)
+                    pg.evaluate("r=>{const m=document.getElementById('moreSheet');if(m)m.remove();const o=document.getElementById('mfOv');if(o)o.remove();goTo(r+'-home')}", role)
+            except Exception as e: pg.errs.append('%s: %s' % (pg.at, str(e)[:160]))
+            pg.wait_for_timeout(500)
+            R.check('%s، %s: بلا أخطاء (الشاشات %d، أزرار «المزيد» %d)' % (ar, tar, len(ids), n),
+                    got == [role, th] and len(ids) >= MIN_SCREENS and n and not pg.errs and not shut, {'دور/وضع': got, 'لم تُفتح': shut, 'أخطاء': pg.errs[:5]})
+            pg.context.close()
+
+# ---------- 5 ----------
+def decode(img):
+    import cv2
+    return cv2.QRCodeDetector().detectAndDecode(img)[0]
+def qr_svgs(html):
+    """كل رموز QR المدمجة: يُعاد رسمها نقطة نقطة من مسار SVG ثم تُقرأ."""
+    import cv2, numpy as np
+    out = []
+    for w, d in re.findall(r'<svg [^>]*viewBox="0 0 (\d+) \d+"[^>]*shape-rendering="crispEdges"[^>]*>.*?<path d="([^"]+)"', html):
+        a = np.full((int(w), int(w)), 255, np.uint8)
+        for x, y in re.findall(r'M(\d+) (\d+)h1v1h-1z', d): a[int(y), int(x)] = 0
+        out.append(decode(cv2.resize(a, None, fx=10, fy=10, interpolation=cv2.INTER_NEAREST)))
+    return out
+def t_qr(E, R):
+    import cv2, numpy as np
+    got = qr_svgs(E.index); want = [SITE + k for k in QR_EXPECTED]
+    R.check('رموز QR المدمجة (%d) تُقرأ وتطابق المتوقع' % len(got), sorted(got) == sorted(want), got)
+    for th in ('light', 'dark'):
+        pg = E.app(theme=th, scale=4, width=820); bad = []
+        def shot(js, key, name):
+            pg.evaluate(js); pg.wait_for_timeout(500); pg.emulate_media(media='print')
+            q = pg.query_selector('#dnPrintRoot .qrbox')
+            v = decode(cv2.imdecode(np.frombuffer(q.screenshot(), np.uint8), 1)) if q else None
+            if not pg.query_selector('#dnPrintRoot') or v != (SITE + key if key else None): bad.append('%s ← %r' % (name, v))
+            pg.emulate_media(media='screen'); pg.evaluate("document.getElementById('dnPrintRoot')?.remove();document.body.classList.remove('dnp')")
+        for i, k in QR_SHEETS.items(): shot("admPrint('%s')" % i, k, i)
+        pg.evaluate('howOpen()'); pg.wait_for_timeout(400)
+        for i, k in QR_BOARDS.items(): shot('howBdPrint(%d)' % i, k, 'سبورة %d' % (i + 1))
+        R.check('الأوراق (%d) والسبورات (%d) المرسومة، %s: الرمز صحيح حيث يجب، وغائب حيث يجب' % (len(QR_SHEETS), len(QR_BOARDS), th), not bad and not pg.errs, bad + pg.errs); pg.context.close()
+    for key in list(Q_PAGES) + ['zzz', 'constructor']:
+        bad = []; known = key in Q_PAGES
+        for th in ('light', 'dark'):
+            pg = E.page(who='out', theme=th); miss = []
+            pg.on('response', lambda r: r.status >= 400 and miss.append(r.url)); pg.goto(E.base + 'q.html?s=' + key); pg.wait_for_timeout(1500)
+            r = pg.evaluate("""async()=>{const A=[...document.querySelectorAll('audio')];return {th:document.documentElement.getAttribute('data-theme'),unk:document.body.innerText.replace(/[\\u064B-\\u0652]/g,'').includes('هذا الرمز غير معروف'),
+              fr:document.querySelectorAll('iframe').length,au:A.length,login:!!document.querySelector('a.login[href="./index.html"]'),fb:typeof firebase,x:document.documentElement.scrollWidth>innerWidth,
+              st:(await Promise.all(A.map(a=>fetch(a.src,{method:'HEAD'}).then(r=>r.status)))).filter(s=>s!==200).length,keys:Object.keys(localStorage).filter(k=>k!=='theme')}}""")
+            shape = {'lesson': r['fr'] == 1, 'teacher': r['au'] > 0, 'audio': r['au'] > 0}.get(Q_PAGES.get(key), r['fr'] == 0 and r['au'] == 0)
+            if pg.errs or pg.ext or miss or r['unk'] == known or not shape or not r['login'] or r['fb'] != 'undefined' or r['st'] or r['keys'] or r['x'] or r['th'] != th:
+                bad.append({'وضع': th, 'أخطاء': pg.errs, 'خارجي': pg.ext[:3], '404': miss[:3], 'نتيجة': r})
+            pg.context.close()
+        R.check('q.html?s=%s: %s (الوضعان)' % (key, 'تعمل بلا أخطاء ولا اتصال خارجي' if known else 'تعرض «هذا الرمز غير معروف»'), not bad, bad)
+
+# ---------- 6 ----------
+def t_sw(E, R):
+    pg = E.page(who='out', sw=True); pg.goto(E.base + 'ping.txt')
+    pg.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)"); pg.wait_for_timeout(1500)
+    for u in ('index.html', 'q.html?s=ls', 'q.html?s=br', 'assets/interactive/breathing.html'): pg.goto(E.base + u); pg.wait_for_timeout(1500)
+    R.check('عامل الخدمة يتحكم في الصفحة', pg.evaluate('!!navigator.serviceWorker.controller'))
+    pg.context.set_offline(True)
+    def is_app(u):
+        try: pg.goto(E.base + u); pg.wait_for_timeout(1200); return pg.evaluate("!!document.getElementById('gate')&&!!document.getElementById('app')")
+        except Exception as e: return str(e)[:120]
+    for u, n in (('', 'العنوان الرئيسي'), ('index.html', 'index.html')):
+        a = is_app(u); R.check('بلا إنترنت، بعد زيارة درس وصفحة عامة: %s يفتح التطبيق' % n, a is True, [a, pg.title()])
+    a = is_app('q.html?s=ls'); R.check('بلا إنترنت: الصفحة العامة تفتح صفحتها هي', a is False and 'مائدة' in re.sub('[\u064b-\u0652]', '', pg.title()), [a, pg.title()])
+    pg.context.close()
+
+# ---------- 7 ----------
+def t_memo(E, R):
+    tmp = tempfile.mkdtemp(prefix='said-test-')
+    try:
+        import base64
+        png = os.path.join(tmp, 'a.png'); open(png, 'wb').write(base64.b64decode(PNG.split(',')[1]))
+        def start():
+            pg = E.app(hook=True); pg.evaluate('howOpen()'); pg.wait_for_timeout(500); return pg
+        def load(pg, data, name='x.json'):
+            f = os.path.join(tmp, name); open(f, 'w', encoding='utf-8').write(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+            pg.evaluate('__T.st().hMyMsg="";howHome()'); pg.wait_for_timeout(200); pg.set_input_files('input[onchange="hmImport(this)"]', f)
+            pg.wait_for_function('__T.st().hMyMsg', timeout=8000); pg.wait_for_timeout(300); return pg.evaluate('__T.st().hMyMsg')
+        state = "({p:__T.my().plans,i:__T.imgs()})"
+        # مذكرة تُبنى من الواجهة نفسها، ثم صورة تُضاف إلى خطوتها الثانية
+        pg = start(); pg.evaluate('hmNew(-1)'); pg.wait_for_timeout(300)
+        pid = pg.evaluate('__T.my().plans[0].id'); pg.evaluate("p=>{hmOpen(p);howGo(1)}", pid); pg.wait_for_timeout(300)
+        pg.set_input_files('input[onchange="hmQuickImg(this)"]', png); pg.wait_for_function('Object.keys(__T.imgs()).length>0', timeout=8000); pg.wait_for_timeout(300)
+        pg.evaluate('howHome()'); pg.wait_for_timeout(300)
+        with pg.expect_download() as d: pg.evaluate('navigator.canShare=undefined;hmExport()')
+        f = os.path.join(tmp, 'backup.json'); d.value.save_as(f); data = json.load(open(f, encoding='utf-8')); before = pg.evaluate(state)
+        R.check('التصدير: ملف JSON فيه المذكرة وصورتها', data.get('app') == 'said-how-my' and len(data['plans']) == 1 and len(data['imgs']) == 1, {k: str(v)[:80] for k, v in data.items()})
+        msg = load(pg, open(f, encoding='utf-8').read()); R.check('استيراد الملف نفسه مرتين لا يكرر المذكرة', pg.evaluate('__T.my().plans.length') == 1, msg)
+        R.check('لا أخطاء (الهاتف الأول)', not pg.errs, pg.errs); pg.context.close()
+        # «هاتف جديد»: تخزين فارغ
+        pg = start(); empty = pg.evaluate('__T.my().plans.length') == 0; load(pg, open(f, encoding='utf-8').read()); after = pg.evaluate(state)
+        R.check('الاستيراد في هاتف جديد يعيد المذكرة نفسها', empty and after['p'] == before['p'], [before['p'], after['p']])
+        R.check('والصورة نفسها', after['i'] == data['imgs'] and data['imgs'], list(after['i']))
+        pg.reload(); pg.wait_for_function("CURRENT_USER_TYPE==='teacher'", timeout=30000); pg.wait_for_timeout(1500); pg.evaluate('howOpen()'); pg.wait_for_timeout(300)
+        pg.evaluate("p=>{hmOpen(p);howGo(1)}", pid); pg.wait_for_timeout(800)
+        src = next(iter(data['imgs'].values()))
+        R.check('وتبقى المذكرة والصورة معروضة بعد إعادة فتح التطبيق', pg.evaluate("s=>[...document.querySelectorAll('#how_card img')].some(i=>i.getAttribute('src')===s)", src)); pg.context.close()
+        # استيراد ملفات خبيثة أو غير صالحة
+        def plan(i, **k): return dict({'id': i, 'name': 'خطة وهمية', 'dur': 45, 'steps': [{'ph': 'الانطلاق', 't': 'خطوة', 'm': '5 د', 'do': [], 'uid': 'u1', 'nimg': 1}]}, **k)
+        pg = start(); bad = {'evil1_u1_0': 'javascript:window.__PWN=1', 'evil1_u1_1': 'data:image/svg+xml,<svg onload="window.__PWN=1"/>', 'evil1_u1_2': 'data:text/html,x', 'evil1_u1_3': ' data:image/svg+xml;base64,AA', 'evil1_u1_4': PNG}
+        load(pg, {'app': 'said-how-my', 'v': 1, 'plans': [plan('evil1')], 'imgs': bad}); g = pg.evaluate('Object.keys(__T.imgs())')
+        R.check('الاستيراد يرفض javascript: وSVG وtext/html ويقبل PNG', g == ['evil1_u1_4'], g)
+        msg = load(pg, {'app': 'other', 'plans': [plan('evil2')]}); m2 = load(pg, 'ليس JSON')
+        load(pg, {'app': 'said-how-my', 'plans': [plan("a');alert(1)//"), {'id': 'evil3'}]}); R.check('يرفض ملفًا غريبًا أو تالفًا أو معرّفًا مشبوهًا', pg.evaluate('__T.my().plans.length') == 1, [msg, m2])
+        R.check('لا أخطاء عند الاستيراد', not pg.errs, pg.errs); pg.context.close()
+        # عيوب معروفة: تُعرض تحذيرًا إلى أن تُصلح في index.html
+        holes = []
+        for name, pl, im in (('صورة قيمتها تحوي علامة "', plan('evil4'), {'evil4_u1': inj('data:image/png;base64,A', 9)}),
+                             ('وسم HTML في عنوان خطوة', plan('evil5', steps=[{'ph': 'x', 't': '<img src=x onerror="window.__PWN=9">', 'm': '5 د', 'do': [], 'uid': 'u1'}]), {})):
+            pg = start(); load(pg, {'app': 'said-how-my', 'plans': [pl], 'imgs': im}); pg.evaluate("p=>{hmOpen(p);howGo(0)}", pl['id']); pg.wait_for_timeout(700)
+            if pg.evaluate('window.__PWN||0'): holes.append(name)
+            pg.context.close()
+        if holes: R.warn('ثغرة معروفة: ملف «مذكرتي» خبيث يشغّل شيفرة بعد استيراده وفتحه', '، '.join(holes))
+        else: R.check('ملف «مذكرتي» خبيث لا يشغّل شيفرة عند فتحه', True)
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo)]
+
+def main():
+    a = sys.argv[1:]; root = os.path.dirname(HERE)
+    if '--root' in a: i = a.index('--root'); root = os.path.abspath(a[i + 1]); del a[i:i + 2]
+    pick = {int(x) for x in a} or set(range(1, len(TESTS) + 1)); E = Env(root); t0 = time.time(); res = []
+    v = re.search(r'الإصدار (151\.\d+|[\d.]+)', E.index); print('اختبارات التطبيق — الإصدار %s' % (v.group(1) if v else '؟'))
+    for i, (n, f) in enumerate(TESTS, 1):
+        if i not in pick: continue
+        print('\n%d) %s' % (i, n), flush=True); R = Report()
+        try: f(E, R)
+        except Exception: R.check('توقف الاختبار قبل نهايته', False, traceback.format_exc()[-600:])
+        res.append((i, n, R.rows))
+    E.close(); c = lambda k, L=None: sum(1 for r in (L if L is not None else [x for _, _, q in res for x in q]) if r[0] == k)
+    print('\n' + '=' * 46 + '\nالملخص (%d ثانية)' % (time.time() - t0))
+    for i, n, q in res: print(' %s %d) %s: %d/%d%s' % ('❌' if c('fail', q) else '✅', i, n, c('ok', q), c('ok', q) + c('fail', q), '  ⚠️ %d' % c('warn', q) if c('warn', q) else ''))
+    F = c('fail'); print('\n%s المجموعات: %d/%d · الفحوص: نجح %d، فشل %d، تحذيرات %d' % ('❌' if F else '✅', sum(1 for _, _, q in res if not c('fail', q)), len(res), c('ok'), F, c('warn')))
+    return 1 if F else 0
+
+if __name__ == '__main__': sys.exit(main())
