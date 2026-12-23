@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.287', 'said-v105'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.288', 'said-v106'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -69,7 +69,7 @@ class Env:
     def close(self):
         if self._b: self._b.close(); self._pw.stop()
         self.srv.shutdown()
-    def page(self, who='t', theme='light', hook=False, sw=False, scale=1, width=390):
+    def page(self, who='t', theme='light', hook=False, sw=False, scale=1, width=390, seed=None):
         ctx = self.browser().new_context(viewport={'width': width, 'height': 844}, device_scale_factor=scale, color_scheme=theme,
                                          accept_downloads=True, service_workers='allow' if sw else 'block')
         ctx.add_init_script("try{if(!localStorage.getItem('theme'))localStorage.setItem('theme','%s')}catch(e){}" % theme)
@@ -83,7 +83,7 @@ class Env:
                 return r.continue_()
             ext.append(u)
             if 'gstatic.com/firebasejs' in u:
-                js = 'window.__WHO=%s;window.__SEED=%s;%s' % (json.dumps(who), json.dumps(SEED), self.mock) if 'app-compat' in u else ''
+                js = 'window.__WHO=%s;window.__SEED=%s;%s' % (json.dumps(who), json.dumps(dict(SEED, **(seed or {}))), self.mock) if 'app-compat' in u else ''
                 return r.fulfill(status=200, content_type='application/javascript', body=js)
             return r.fulfill(status=200, body='')
         ctx.route('**/*', route)
@@ -384,7 +384,62 @@ def memo_theme(E, R, theme):
         pg = start(); msg = load(pg, open(f3, encoding='utf-8').read()); R.check('نسخ من كل النماذج الجاهزة (%d): تصدير ثم استيراد بلا أي نقص' % N, pg.evaluate('__T.my().plans') == src3['plans'] and len(src3['plans']) == N and 'قصصت' not in msg, msg); pg.context.close()
     finally: shutil.rmtree(tmp, ignore_errors=True)
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo)]
+# ---------- 8 ----------
+NEG = r'معالج|متعث|ضعيف|ضعف|غير مكتسب|في طور|الدعم|صعوب|نقص'     # لا تصل إلى التلميذ أو وليه
+def t_remedy(E, R):
+    for theme, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(theme=theme); fb = lambda: pg.evaluate("fdb.ref('feedback').once('value').then(s=>s.val())")
+        pg.evaluate("tfOpen();tfTab('les')"); pg.wait_for_timeout(800)
+        key = lambda l: pg.evaluate("l=>{const b=[...document.querySelectorAll('#tfBody tr')].filter(r=>r.innerText.includes('رياضيات')&&r.innerText.includes(l)).map(r=>[...r.querySelectorAll('button')].find(b=>/tfLesSt/.test(b.getAttribute('onclick')||'')))[0];return b.getAttribute('onclick').split(\"'\")[1]}", l)
+        def les(l, st):
+            k = key(l); pg.evaluate('k=>tfLesSt(k)', k); pg.wait_for_timeout(300)
+            for n, v in st.items(): pg.evaluate('([k,n,v])=>tfLesSet(k,n,v)', [k, n, v]); pg.wait_for_timeout(150)
+        les('الجمع بالاحتفاظ', {'8': 'مكتسب'})
+        c('تلميذ «مكتسب»: لا اقتراح', not pg.query_selector('.rm-box'))
+        les('الجمع بالاحتفاظ', {'7': 'غير مكتسب'})
+        if not pg.query_selector('.rm-box'): c('تلميذ «غير مكتسب» في الجمع بالاحتفاظ: يظهر الاقتراح', False); pg.context.close(); continue
+        pg.click('.rm-box button'); pg.wait_for_timeout(400); t = pg.inner_text('.rm-box')
+        c('تلميذ «غير مكتسب» في الجمع بالاحتفاظ: تُقترح ورقة الأسبوع 6 له وحده', 'الأسبوع 6' in t and 'تلميذ وهمي ثان' not in t and len(pg.query_selector_all('.rm-r')) == 1, t)
+        pg.click('.rm-see'); pg.wait_for_timeout(400)
+        c('المعاينة تعرض الورقة نفسها، ولم يُرسل شيء قبل الموافقة', 'الجمع' in pg.inner_text('#rmOv .ad-wrap') and len(pg.query_selector_all('#rmOv .ad-act')) == 3 and not fb(), fb())
+        allv = "fdb.ref('').once('value').then(s=>s.val())"; b0 = pg.evaluate(allv)
+        pg.evaluate("()=>{const b=document.getElementById('rmYes');b.click();b.click();tfRmSend('r7_x_m_hw106')}"); pg.wait_for_timeout(600); d = fb() or {}
+        v = list((d.get('7') or {}).values())
+        c('بعد الموافقة: رسالة واحدة، للتلميذ 7 وحده، ولو ضُغط الزر مرات', list(d) == ['7'] and len(v) == 1, d)
+        c('بالحقول الموجودة أصلًا، وبلا أي وصف سلبي', v and set(v[0]) == {'time', 'subject', 'strong', 'work', 'goal'} and not re.search(NEG, json.dumps(v, ensure_ascii=False)), v)
+        b1 = pg.evaluate(allv); ch = sorted(k for k in set(b0) | set(b1) if b0.get(k) != b1.get(k))
+        c('الإرسال يغيّر feedback وإشعار التلميذ وحدهما، ولا شيء غيرهما في القاعدة', set(ch) <= {'feedback', 'notif'} and 'feedback' in ch and set(b1.get('notif') or {}) <= {'7'}, ch)
+        pg.evaluate("document.getElementById('rmOv').remove()"); pg.wait_for_timeout(200)
+        c('الورقة تُعلَّم «أُرسل» عند الأستاذ', bool(pg.query_selector('.rm-sent')))
+        les('التقويم التشخيصي', {'7': 'في طور الاكتساب'}); pg.wait_for_timeout(200)
+        c('درس بلا ورقة: يقولها صراحة ولا يخترع نشاطًا', 'لا توجد في التطبيق ورقة' in pg.inner_text('.rm-box') and not pg.query_selector('.rm-see'), pg.inner_text('.rm-box'))
+        # الشبكة
+        pg.evaluate("tfTab('grid')"); pg.wait_for_timeout(400); pg.evaluate("tfSub('رياضيات')"); pg.wait_for_timeout(300); pg.evaluate("tfWk('9')"); pg.wait_for_timeout(400)
+        for _ in range(3): pg.evaluate("tfCell('8',2)"); pg.wait_for_timeout(250)
+        t = pg.inner_text('.rm-box') if pg.query_selector('.rm-box') else ''
+        c('الشبكة: ✗ في الهندسة، الأسبوع 9: ورقة عن «منتصف قطعة مستقيم»', 'منتصف قطعة مستقيم' in t and 'الأسبوع 9' in t and pg.query_selector('.rm-see'), t)
+        pg.evaluate("tfRmSee('r8_m_rev_w3')"); pg.wait_for_timeout(300); g = pg.inner_text('#rmTxt')
+        c('ورقة عنوانها «أسبوع الدعم»: يصل اسمها بلا هذه العبارة', 'مراجعة: القياس والعلاقات' in g and not re.search(NEG, g), g); pg.evaluate("document.getElementById('rmOv').remove()")
+        pg.evaluate("tfCell('8',2)"); pg.wait_for_timeout(300); pg.evaluate("tfSub('لغة عربية')"); pg.wait_for_timeout(300); pg.evaluate("tfCell('8',0)"); pg.wait_for_timeout(200); pg.evaluate("tfCell('8',0)"); pg.wait_for_timeout(300)
+        c('مادة غير الرياضيات: لا اقتراح', not pg.query_selector('.rm-box'))
+        L = pg.evaluate("()=>[...new Set((ADM_PLAN_LOG||[]).concat(ADM_PLAN||[]).filter(x=>x[1]==='رياضيات').map(x=>x[2]))].length")
+        c('لا أخطاء عند الأستاذ (دروس الرياضيات في الخطة: %d)' % L, not pg.errs and L > 25, pg.errs[:3]); pg.context.close()
+        # ما يراه التلميذ ووليه، ومن لم يُرسَل إليه
+        seen = {}
+        for who, js in (('s7', "goTo('feedback')"), ('p7', 'pvFb()'), ('s8', "goTo('feedback')"), ('p8', 'pvFb()')):
+            pg = E.app(who=who, theme=theme, seed={'feedback': d}); home = pg.inner_text('body'); pg.evaluate(js); pg.wait_for_timeout(700)
+            seen[who] = [pg.inner_text('body'), len(pg.query_selector_all('.rm-go')), home, pg.errs]
+            if who == 's7':
+                if seen[who][1]: pg.click('.rm-go'); pg.wait_for_timeout(600)
+                c('التلميذ 7: زر يفتح الورقة نفسها', 'واجب — الرياضيات (الأسبوع 6)' in (pg.inner_text('#mfOv') if pg.query_selector('#mfOv') else '') and len(pg.query_selector_all('#mfOv .ad-act')) == 3 and not pg.errs, pg.errs)
+            pg.context.close()
+        W = 'الأسبوع 6'
+        c('التلميذ 7 ووليه يريان الرسالة، والتلميذ 8 ووليه لا يريانها', W in seen['s7'][0] and W in seen['p7'][0] and W not in seen['s8'][0] and W not in seen['p8'][0], {k: x[0][:200] for k, x in seen.items()})
+        msg = [x for k in ('s7', 'p7') for x in seen[k][0].split('\n') if W in x]
+        c('ولا كلمة سلبية فيما يصلهما، ولا أخطاء', msg and not re.search(NEG, ' '.join(msg)) and not any(x[3] for x in seen.values()), [msg, [x[3] for x in seen.values()]])
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
