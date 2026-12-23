@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.293', 'said-v111'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.294', 'said-v112'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -748,7 +748,27 @@ def t_range(E, R):
             pg.evaluate("()=>{evr_title.value='x';evr_from.value='2027-01-03';evr_to.value='2027-01-04';evRangePreview();evRangeSave()}"); pg.wait_for_timeout(300)
             c('لا يظهر ل%s ولا يعمل في حسابه' % nm.replace('ال', 'ل', 1), not pg.evaluate("document.getElementById('evRange').getClientRects().length") and pg.evaluate(HOL) == a and not pg.query_selector('#evr_ok') and not pg.errs, pg.errs[:2]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range)]
+# ---------- 13 ----------
+def t_evadd(E, R):
+    SEED = {'events': {'e1': {'title': 'نشاط وهمي', 'date': '2026-12-20', 'type': 'activity', 'time': 1}, 'e2': {'title': 'عطلة وهمية', 'date': '2026-12-28', 'type': 'holiday', 'time': 1}}}
+    VIS = "()=>['#event_title','#event_date','#event_type','#screen-events [onclick=\"saveEvent()\"]','#evRange'].map(q=>{const e=document.querySelector(q);return !!e&&e.getClientRects().length>0})"
+    GET = "()=>fdb.ref('events').once('value').then(s=>Object.values(s.val()||{}))"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        for who, nm in (('t', 'الأستاذ'), ('p7', 'الولي'), ('s7', 'التلميذ')):
+            pg = E.app(who=who, theme=th, seed=SEED); ev = pg.evaluate; ev("goTo('events')"); pg.wait_for_timeout(600); v = ev(VIS); t = who == 't'
+            if t: c('الأستاذ: حقول الإضافة الثلاثة وزر الحفظ و«عطلة من تاريخ إلى تاريخ» ظاهرة', all(v), v)
+            else:
+                k = ev("()=>[...document.querySelectorAll('#screen-events :is(input,select,textarea,button,summary)')].filter(e=>e.getClientRects().length).length")
+                c('%s: لا حقل ولا زر إضافة في الشاشة' % nm, not any(v) and k == 0, [v, k])
+            L = ev("()=>[...document.querySelectorAll('#eventsList .event-item')].filter(e=>e.getClientRects().length).map(e=>e.innerText)")
+            c('%s: قائمة المناسبات ظاهرة كاملة%s' % (nm, '، ومعها زر الحذف' if t else '، بلا زر حذف'), len(L) == 2 and 'نشاط وهمي' in L[0] and 'عطلة وهمية' in L[1] and len(pg.query_selector_all('#eventsList button')) == (2 if t else 0), L)
+            if t:
+                ev("()=>{window.alert=()=>{};event_title.value='امتحان وهمي';event_date.value='2027-01-12';event_type.value='exam'}"); pg.click('#screen-events [onclick="saveEvent()"]'); pg.wait_for_timeout(400)
+                n = [x for x in ev(GET) if x['title'] == 'امتحان وهمي']; c('الأستاذ: الإضافة من النموذج تعمل كما كانت', len(n) == 1 and n[0]['date'] == '2027-01-12' and n[0]['type'] == 'exam', n)
+            c('%s: لا أخطاء' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
