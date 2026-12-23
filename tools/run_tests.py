@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.290', 'said-v108'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.291', 'said-v109'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -565,7 +565,38 @@ def t_inject(E, R):
         pg = E.app(who='s7', theme=th, seed=SD); go("goTo('recorder');loadMyRecordings()", 700); press('#recordingsList'); n = len(pg.query_selector_all('#recordingsList audio'))
         x = new(); c('التلميذ: تسجيلاته لا تُنفَّذ، والسليمان ظاهران', not x and n == 2 and not pg.errs, [x, n, pg.errs[:3]]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject)]
+# ---------- 10 ----------
+STRIP = lambda t: re.sub('[\u064b-\u0652\u0640]', '', t)
+def unvowelled(t):   # كلمة عربية من ثلاثة أحرف فأكثر وليس فيها إلا حركة أو لا شيء = غير مشكولة
+    return [w for w in re.findall('[\u0621-\u0652]+', t) if len(STRIP(w)) >= 3 and len(re.findall('[\u064b-\u0652]', w)) < 2]
+
+def t_family(E, R):
+    s = E.index; m = re.search(r'var TIP=\{(.*?)\};', s); tip = dict(re.findall(r"(\w+):'([^']+)'", m.group(1))) if m else {}
+    blk = (re.search(r'<script id="v291js">(.*?)</script>', s, re.S) or [None, ''])[1]
+    R.check('الشيفرة للعرض فقط: لا قاعدة بيانات ولا شبكة ولا حفظ في الهاتف', blk and not re.search(r'fdb|firebase|fetch\(|localStorage|sendBeacon|XMLHttp', blk))
+    SHOW = "()=>{const b=document.getElementById('famTaskBox');return b&&b.getClientRects().length?b.innerText:''}"
+    SNAP = "()=>fdb.ref().once('value').then(s=>JSON.stringify(s.val()))"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(who='p7', theme=th); t = pg.evaluate(SHOW)
+        c('البطاقة ظاهرة في صفحة الولي فور الدخول، وفيها المهمة و«خمس دقائق»', 'المهمة الأسرية' in STRIP(t) and 'خمس دقائق تكفي' in STRIP(t), t)
+        if not t: pg.context.close(); continue
+        c('كل كلماتها مشكولة، ولا «قسمي»', not unvowelled(t) and 'قسمي' not in STRIP(t), unvowelled(t))
+        c('بلا حقل ولا زر ولا رابط', pg.evaluate("!document.querySelector('#famTaskBox :is(input,textarea,select,button,a,[onclick],[contenteditable])')"))
+        L = pg.evaluate("[...Array(11).keys()].map(i=>famTaskOf(new Date(2026,8,20+7*i,0,5)))"); keys = [x[0] for x in L]
+        c('خمس مواد تتناوب أسبوعيًا ثم تتكرر', len(set(keys[:5])) == 5 and keys[5:10] == keys[:5] and keys[10] == keys[0], keys)
+        c('النصوص هي نصوص التطبيق نفسها حرفًا بحرف (بعد نزع التشكيل)، وكلها مشكولة', len(tip) == 5 and all(STRIP(x[4]).lstrip('ا') == STRIP(tip.get(x[0], '')).lstrip('ا') and not unvowelled(x[2] + ' ' + x[4]) for x in L[:5]), [(x[0], STRIP(x[4]), tip.get(x[0])) for x in L[:5]])
+        W = pg.evaluate("[[2026,9,3,23,55],[2026,9,4,0,5],[2026,9,10,23,55],[2026,8,19,12,0]].map(a=>(famTaskOf(new Date(...a))||[null])[0])")
+        c('تتبدّل ليلة الأحد لا قبلها، ولا تظهر قبل 20-09-2026', W[0] != W[1] and W[1] == W[2] and W[3] is None, W)
+        d0 = pg.evaluate(SNAP); pg.evaluate("goTo('chat')"); pg.wait_for_timeout(300); pg.evaluate("goTo('parent-home')"); pg.wait_for_timeout(600); pg.evaluate("document.querySelector('#famTaskBox .ft').click()"); pg.wait_for_timeout(300)
+        c('بعد الرجوع إلى الصفحة: بطاقة واحدة، ولا كتابة في القاعدة', len(pg.query_selector_all('#famTaskBox .ft')) == 1 and pg.evaluate(SHOW) == t and pg.evaluate(SNAP) == d0 and d0)
+        o = pg.evaluate("()=>{const r=document.querySelector('#famTaskBox .ft').getBoundingClientRect();return [r.left,r.right,innerWidth,document.documentElement.scrollWidth]}")
+        c('داخل عرض الشاشة، ولا أخطاء', o[0] >= 0 and o[1] <= o[2] and o[3] <= o[2] and not pg.errs, [o, pg.errs[:3]]); pg.context.close()
+        for who, n in (('s7', 'التلميذ'), ('t', 'الأستاذ')):
+            pg = E.app(who=who, theme=th); x = pg.evaluate("()=>[(document.getElementById('famTaskBox')||{}).innerHTML,document.querySelector('.screen.active').innerText]")
+            c('لا تظهر عند ' + n, x[0] == '' and 'المهمة الأسرية' not in STRIP(x[1]) and not pg.errs, [x[0], pg.errs[:3]]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
