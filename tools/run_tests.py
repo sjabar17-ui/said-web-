@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.302', 'said-v120'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.303', 'said-v121'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1095,14 +1095,15 @@ def lum_gap(a, b):
     x, y = sorted((L(a), L(b))); return (y + .05) / (x + .05)
 
 # ---------- 21 ----------
-def t_marks(E, R):
-    CL = {'u': 100, 'max': 10, 'd': {'t1': {'7': {'num': 8, 'mah': 7, 'note': 'ملاحظة أصلية'}, '8': {'num': 6, 'ora': 5, 'rea': 9}}, 't2': {'8': {'geo': 4}}, '_adm': {'t2': {'act': 'أصل إجراء'}}, '_rpt': {'t2': {'dif': 'أصل'}}}}
-    # نموذج Firebase في الاختبار: دون إنترنت تبقى الكتابة في ذاكرة الصفحة وحدها، وتُرسل عند عودته ما دامت الصفحة مفتوحة، ولا تجيب القراءة
-    PRE = """()=>{window.__A=[];window.alert=m=>__A.push(String(m));window.confirm=()=>true;window.__MODE='';window.__W=[];const HOLD=[];window.__R0=fdb.ref;
+# نموذج Firebase في الاختبار: دون إنترنت تبقى الكتابة في ذاكرة الصفحة وحدها، وتُرسل عند عودته ما دامت الصفحة مفتوحة، ولا تجيب القراءة
+MARKS_PRE = """()=>{window.__A=[];window.alert=m=>__A.push(String(m));window.confirm=()=>true;window.__MODE='';window.__W=[];const HOLD=[];window.__R0=fdb.ref;
       window.addEventListener('online',()=>HOLD.splice(0).forEach(f=>f()));
       fdb.ref=function(p){const r=__R0.apply(this,arguments),o=r.once,tr=(p||'').startsWith('tfile/tres');
         if(tr)r.once=function(){if(__MODE==='fail')return Promise.reject(new Error('net'));if(__MODE==='hang')return new Promise(()=>{});if(!navigator.onLine)return new Promise(s=>HOLD.push(()=>s(o.apply(r,arguments))));return o.apply(r,arguments)};
         ['set','update','remove'].forEach(m=>{const f=r[m];if(tr)r[m]=function(v){if(__MODE==='deny')return Promise.reject({code:'PERMISSION_DENIED'});__W.push([m,m==='update'?Object.keys(v).sort():p]);const c=v===undefined?v:JSON.parse(JSON.stringify(v));if(!navigator.onLine)return new Promise(s=>HOLD.push(()=>s(f.call(r,c))));return f.call(r,c)}});return r}}"""
+def t_marks(E, R):
+    CL = {'u': 100, 'max': 10, 'd': {'t1': {'7': {'num': 8, 'mah': 7, 'note': 'ملاحظة أصلية'}, '8': {'num': 6, 'ora': 5, 'rea': 9}}, 't2': {'8': {'geo': 4}}, '_adm': {'t2': {'act': 'أصل إجراء'}}, '_rpt': {'t2': {'dif': 'أصل'}}}}
+    PRE = MARKS_PRE
     DBJ = "()=>__R0.call(fdb,'tfile/tres').once('value').then(s=>s.val())"
     now = '2026-12-15T09:00:00Z'
     def flat(o, p=''):
@@ -1185,7 +1186,55 @@ def t_marks(E, R):
         # 8) الشكل
         pg = start(mode='fail'); o = pg.evaluate("()=>{const e=document.querySelector('#mfOv .tr-s1');if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left>=0&&r.right<=innerWidth,s.backgroundColor,s.color]}"); c('الشريط داخل الشاشة ونصه مقروء', bool(o) and o[0] and lum_gap(o[1], o[2]) > 4.5, o); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks)]
+# ---------- 22 ----------
+def t_marknum(E, R):
+    CL = {'u': 100, 'max': 10, 'd': {'t1': {'7': {'num': 8, 'mah': 7, 'pav': 6, 'note': 'ملاحظة 95'}, '8': {'num': 6, 'mah': 1}}, 't2': {'8': {'geo': 4}}}}
+    DBJ = "()=>__R0.call(fdb,'tfile/tres').once('value').then(s=>s.val())"; now = '2026-12-15T09:00:00Z'
+    OUT = {'#tr_pr': 'طباعة النتائج', '#tr_ex': 'التصدير', '#ce_pr': 'طباعة التقويم المستمر', '#an_pr': 'طباعة التحليل', '#adm_pr': 'نموذج الإدارة', '#rpt_pr': 'تقرير الإنجاز', '#an_pfa': 'بطاقات الكل'}
+    SPY = "()=>{window.__P=0;window.print=()=>{__P++};const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){__P++;return}return c.call(this)}}"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(cloud=CL, mode='', local=None):
+            pg = E.app(theme=th, seed={'tfile': {'tres': cloud}}, now=now); pg.evaluate("o=>Object.keys(o||{}).forEach(k=>localStorage.setItem(k,JSON.stringify(o[k])))", local); pg.evaluate(MARKS_PRE); pg.evaluate(SPY)
+            pg.evaluate("m=>{__MODE=m;window.__C=[];window.__YES=true;window.confirm=t=>{__C.push(String(t));return __YES}}", mode); pg.evaluate("trOpen()"); pg.wait_for_timeout(400); return pg
+        def ty(pg, q, v): r = pg.evaluate("([q,v])=>{__A=[];__W=[];const i=document.querySelector(q);if(!i)return 'لا خانة';i.focus();i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}));const s=i.value;i.blur();return s}", [q, v]); pg.wait_for_timeout(700); return r
+        db = lambda pg: pg.evaluate(DBJ)['d']['t1']['7']; al = lambda pg: ' '.join(pg.evaluate('__A'))
+        opn = lambda pg, b: (pg.evaluate("b=>document.querySelector(b).click()", b), pg.wait_for_timeout(500))
+        # 1 و2) الأرقام العربية، والحروف، وما فوق الحد: في الشاشات الثلاث
+        for scr, b, q, k, old in (('النتائج', None, '#mfOv input[data-n="7"][data-k="num"]', 'num', 8), ('التقويم المستمر', '#tr_ce', '#mfOv input[data-n="7"][data-k="mah"]', 'mah', 7), ('التحليل: المعدل السابق', '#tr_an', 'input[data-pav="7"]', 'pav', 6)):
+            pg = start(); b and opn(pg, b); bad = []
+            for v, w in (('٧', 7), ('٩٫٥', 9.5), ('۶', 6), ('5,5', 5.5), ('٨،٢٥', 8.25), (' 4 ', 4), ('10', 10), ('0', 0), ('\u200f٣', 3)):
+                f = ty(pg, q, v); g = db(pg).get(k); (g == w and float(f) == w and not al(pg)) or bad.append([v, f, g, al(pg)])
+            c('%s: ٧ مثل 7، والفاصلة العربية والفرنسية مثل النقطة' % scr, not bad, bad)
+            ty(pg, q, str(old)); bad = []
+            for v in ('abc', 'ثمانية', '8.5.5', '7/10', '-3', '95', '٩٥', '10.01', '11', '8ب', '1e1', '.', '+5'):
+                f = ty(pg, q, v); (db(pg).get(k) == old and f == str(old) and not pg.evaluate('__W') and 'لم تُقبل' in al(pg) and 'من 0 إلى 10' in al(pg) and 'العلامة القديمة: %d' % old in al(pg)) or bad.append([v, f, db(pg).get(k), al(pg)])
+            c('%s: الحروف وما فوق الحد تُرفض مع تنبيه، وتبقى العلامة القديمة بلا كتابة' % scr, not bad, bad)
+            f = ty(pg, q, ''); c('%s: إفراغ الخانة ما زال يمسح العلامة، بلا تنبيه' % scr, k not in db(pg) and f == '' and not al(pg), [db(pg), f, al(pg)])
+            f = ty(pg, q, '95'); c('%s: قيمة مرفوضة في خانة فارغة: تبقى فارغة' % scr, k not in db(pg) and f == '' and 'بقيت الخانة فارغة' in al(pg), [db(pg), f, al(pg)]); c('%s: لا أخطاء' % scr, not pg.errs, pg.errs[:3]); pg.context.close()
+        # 3) «النقطة من»
+        pg = start(); mx = lambda: pg.evaluate("()=>document.getElementById('tr_mx').value"); pg.evaluate("__YES=false"); ty(pg, '#tr_mx', '20'); t = ' '.join(pg.evaluate('__C'))
+        c('«النقطة من»: يطلب تأكيدًا يقول إن العلامات لا تتحوّل وكم عددها', 'من 10 إلى 20' in t and 'لا تتحوّل' in t and 'الفصول الثلاثة' in t and 'المكتوبة: 5' in t, t)
+        c('«النقطة من»، إلغاء: لا شيء يتغير، والقائمة ترجع إلى 10', mx() == '10' and pg.evaluate(DBJ) == CL and not pg.evaluate('__W'), [mx(), pg.evaluate(DBJ)])
+        pg.evaluate("__YES=true"); ty(pg, '#tr_mx', '20'); d = pg.evaluate(DBJ); c('«النقطة من»، موافقة: تصير 20 والعلامات كما هي', mx() == '20' and d['max'] == 20 and d['d'] == CL['d'], d)
+        f = ty(pg, '#mfOv input[data-n="7"][data-k="num"]', '١٥'); g = ty(pg, '#mfOv input[data-n="8"][data-k="num"]', '21'); c('من 20: تُقبل ١٥ وتُرفض 21', f == '15' and db(pg)['num'] == 15 and g == '6' and 'من 0 إلى 20' in al(pg), [f, g, al(pg)])
+        pg.evaluate("__C=[]"); ty(pg, '#tr_mx', '10'); t = ' '.join(pg.evaluate('__C')); c('الرجوع إلى 10: يذكر عدد العلامات فوق 10، ولا يغيّرها', 'فوق 10: 1' in t and db(pg)['num'] == 15 and pg.evaluate(DBJ)['max'] == 10, [t, db(pg)]); c('«النقطة من»: لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # 4) الطباعة والتصدير قبل وصول العلامات
+        LOC = {'tr_d': CL['d'], 'tr_u': 100, 'tr_max': 10}; pg = start(mode='fail', local=LOC)
+        def tryall():
+            o = {}
+            for b, L in ((None, ['#tr_pr', '#tr_ex']), ('#tr_ce', ['#ce_pr']), ('#tr_an', ['#an_pr', '#adm_pr', '#an_pfa', '#rpt_pr'])):
+                b and opn(pg, b)
+                for q in L:
+                    pg.evaluate("()=>{__P=0;__A=[]}"); e = pg.evaluate("q=>{const b=document.querySelector('#mfOv '+q);if(!b)return null;const d=b.disabled;b.click();b.onclick&&d&&b.onclick();return d}", q); pg.wait_for_timeout(10500 if q == '#rpt_pr' and e is False else 500); o[q] = [e, pg.evaluate('__P'), al(pg)]; pg.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                b and (pg.evaluate("ovBack()"), pg.wait_for_timeout(200))
+            return o
+        o = tryall(); c('قبل وصول العلامات: 7 أزرار طباعة وتصدير متوقفة، ولا يخرج شيء ولو استُدعيت', all(o[q][0] is True and o[q][1] == 0 and 'لم تصل العلامات' in o[q][2] for q in OUT), {OUT[q]: o[q] for q in OUT if not (o[q][0] is True and o[q][1] == 0)})
+        pg.evaluate("__MODE=''"); pg.evaluate("()=>{const b=document.querySelector('#mfOv .tr-st button[data-x=re]');b&&b.click()}"); pg.wait_for_timeout(500); o = tryall()
+        c('بعد وصولها: الأزرار كلها تعمل', all(o[q][0] is False and o[q][1] >= 1 for q in OUT), {OUT[q]: o[q] for q in OUT if not (o[q][0] is False and o[q][1] >= 1)}); c('الطباعة: لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); pg.evaluate("()=>{__P=0;document.getElementById('tr_pr').click()}"); pg.wait_for_timeout(300); c('انقطع الإنترنت بعد وصول العلامات: الطباعة تبقى متاحة', pg.evaluate('__P') == 1); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
