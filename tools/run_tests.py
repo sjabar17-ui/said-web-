@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.304', 'said-v122'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.305', 'said-v123'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1261,7 +1261,70 @@ def t_rptback(E, R):
         pg = E.app(theme=th, seed=SD, now='2026-12-15T09:00:00Z'); pg.evaluate("remOpen()"); pg.wait_for_timeout(600); a = pg.evaluate("()=>{const o=document.getElementById('mfOv');return [o&&o.getAttribute('data-t'),o?o.querySelector('.vbody').innerText.length>50:false]}"); pg.evaluate("remOpen('dom')"); pg.wait_for_timeout(600); b = pg.evaluate("()=>document.getElementById('mfOv').getAttribute('data-t')")
         h = pg.evaluate("()=>new Promise(r=>{remOpen('html',r);setTimeout(()=>r(''),8000)})"); c('شاشتا «الدعم والمعالجة» و«ميادين اللغة» كما كانتا، ونص ملف العمل يُجمع', a == ['🩺 الدعم والمعالجة', True] and b == '🎯 ميادين اللغة' and len(h) > 200 and '<h3' in h and not pg.errs, [a, b, len(h), pg.errs[:2]]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback)]
+# ---------- 24: حفظ الكراس اليومي ----------
+def t_notebook(E, R):
+    D = '2026-12-15'; now = '2026-12-15T09:00:00Z'
+    ROWS = [{'p': 'm', 'n': 'رياضيات', 'd': 45}, {'p': 'm', 'n': 'فهم المنطوق', 'd': 45}, {'p': 'a', 'n': 'تربية علمية', 'd': 45}]
+    DAY = {'f': {'m0_t': 'درس 1', 'm1_t': 'درس 2', 'm1_o': 'هدف 2'}, 'n': 'ملاحظة أصلية', 'idx': 2, 'rows': ROWS}
+    PRE = MARKS_PRE.replace("startsWith('tfile/tres')", "startsWith('daily_nb')"); W = "p=>__R0.call(fdb,p||'daily_nb/%s').once('value').then(s=>s.val())" % D
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(cloud=DAY, local=None, mode='', op=True, more=None):
+            pg = E.app(theme=th, seed={'daily_nb': dict({D: cloud} if cloud else {}, **(more or {}))}, now=now)
+            pg.evaluate("o=>Object.keys(o||{}).forEach(k=>localStorage.setItem(k,JSON.stringify(o[k])))", local); pg.evaluate(PRE); pg.evaluate("m=>{__MODE=m}", mode)
+            if op: pg.evaluate("dnOpen(2)"); pg.wait_for_timeout(500)
+            return pg
+        def ty(pg, k, v, w=1500):    # كتابة كما يفعل الأستاذ، إن كانت الخانة مفتوحة
+            r = pg.evaluate("([k,v])=>{const e=document.querySelector(k==='n'?'#dn_note':'#dnSheet .dnf[data-k='+k+']');if(!e)return 'لا خانة';if(e.disabled)return 'موقوفة';e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();return 'كُتبت'}", [k, v]); pg.wait_for_timeout(w); return r
+        see = lambda pg, k: pg.evaluate("k=>(document.querySelector(k==='n'?'#dn_note':'#dnSheet .dnf[data-k='+k+']')||{}).value", k)
+        db = lambda pg, d=D: pg.evaluate(W, 'daily_nb/' + d); bar = lambda pg: pg.evaluate("()=>(document.querySelector('.dn-bar')||{innerText:''}).innerText")
+        other = lambda pg, p, v: pg.evaluate("([p,v])=>__R0.call(fdb,'daily_nb/%s').update({[p]:v})" % D, [p, v])
+        press = lambda pg, x: pg.evaluate("x=>{const b=document.querySelector('.dn-bar button[data-x='+x+']');if(b)b.click();return !!b}", x)
+        def with_(f=None, **k): o = json.loads(json.dumps(DAY)); o['f'].update(f or {}); o['f'] = {a: b for a, b in o['f'].items() if b is not None}; o.update(k); return o
+        # 1) الكتابة قبل وصول اليوم من السحابة
+        pg = start(mode='hang'); t = bar(pg); r = ty(pg, 'm0_t', 'حرف'); c('السحابة بطيئة: الكتابة موقوفة، والرسالة ظاهرة، واليوم لا يُمحى', db(pg) == DAY and r == 'موقوفة' and 'جارٍ جلب' in t, [r, t, db(pg)])
+        pg.evaluate("dnDay(3)"); pg.wait_for_timeout(300); pg.evaluate("dnDay(2)"); pg.evaluate("dnPrint()"); pg.wait_for_timeout(300); c('... والتنقل بين الأيام والطباعة لا يكتبان شيئًا', db(pg) == DAY and not pg.evaluate('__W'), pg.evaluate('__W')); pg.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        pg.wait_for_timeout(8300); t = bar(pg); r = ty(pg, 'm0_o', 'هدف جديد'); c('بعد 8 ثوان: رسالة وزر «أعد المحاولة»، وما يُكتب يبقى في الهاتف وحده', 'لم يصل' in t and 'أعد المحاولة' in t and r == 'كُتبت' and db(pg) == DAY and '1' in bar(pg), [t, r, db(pg)])
+        pg.evaluate("__MODE=''"); b = press(pg, 're'); pg.wait_for_timeout(900); c('«أعد المحاولة»: يصل اليوم، ويُضاف إليه ما كُتب وحده', b and db(pg) == with_({'m0_o': 'هدف جديد'}) and see(pg, 'm1_o') == 'هدف 2' and see(pg, 'm0_o') == 'هدف جديد' and 'محفوظ في السحابة' in bar(pg), [db(pg), bar(pg)]); c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        pg = start(mode='fail'); pg.evaluate("()=>{const e=document.querySelector('#dnSheet .dnf[data-k=m0_o]');e.focus();e.value='حرف أخير';e.dispatchEvent(new Event('input',{bubbles:true}));__MODE='';window.dispatchEvent(new Event('online'))}"); pg.wait_for_timeout(1200); c('عاد الإنترنت أثناء الكتابة: لا يضيع آخر ما كُتب', db(pg) == with_({'m0_o': 'حرف أخير'}) and see(pg, 'm0_o') == 'حرف أخير', [db(pg), see(pg, 'm0_o')]); pg.context.close()
+        # 2) اليوم سليم: كل خانة وحدها، وترتيب الحصص يبقى
+        pg = start(); ty(pg, 'm0_t', 'درس 1 معدّل'); a = db(pg); w = pg.evaluate('__W'); c('الشبكة سليمة: تُكتب الخانة المعدَّلة وحدها', a == with_({'m0_t': 'درس 1 معدّل'}) and w == [['update', ['f/m0_t', 'idx']]], [a, w])
+        other(pg, 'f/a0_t', 'من الحاسوب'); ty(pg, 'n', 'ملاحظة ثانية'); ty(pg, 'm1_o', ''); a = db(pg); c('خانة كتبها جهاز آخر في هذه الأثناء تبقى، ومسح خانة يمسحها وحدها', a == with_({'m0_t': 'درس 1 معدّل', 'a0_t': 'من الحاسوب', 'm1_o': None}, n='ملاحظة ثانية'), a)
+        n = len(pg.evaluate('__W')); pg.evaluate("dnSaveNow()"); pg.wait_for_timeout(400); s = pg.evaluate("()=>document.getElementById('dn_st').innerText"); pg.evaluate("dnDay(1);dnDay(2);dnPrint()"); pg.wait_for_timeout(500); c('زر «حفظ» والتنقل والطباعة دون تعديل: لا كتابة، والرسالة صحيحة', len(pg.evaluate('__W')) == n and 'حُفظ في السحابة' in s, [pg.evaluate('__W')[n:], s]); pg.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        ty(pg, 'm0_m', 'كتاب', 0); pg.evaluate("dnDay(1)"); pg.wait_for_timeout(600); c('كتابة ثم انتقال فوري إلى يوم آخر: تُحفظ في يومها', db(pg)['f'].get('m0_m') == 'كتاب' and not (db(pg, '2026-12-14') or {}).get('f'), [db(pg), db(pg, '2026-12-14')]); c('لا أخطاء في هذه الشاشة', not pg.errs, pg.errs[:3]); pg.context.close()
+        # 3) نسخة قديمة في الهاتف
+        old = {'f': {'m0_t': 'عنوان قديم', 'm1_t': 'درس 2', 'm0_m': 'في الهاتف وحده'}, 'n': 'ملاحظة أصلية', 'idx': 2}
+        pg = start(local={'dn_' + D: old}); g = db(pg); t = bar(pg); ty(pg, 'm1_m', 'جديد'); a = db(pg)
+        c('نسخة هاتف قديمة: الأحدث في السحابة لا يُمحى، وما في الهاتف وحده يُرفع', g == with_({'m0_m': 'في الهاتف وحده'}) and a == with_({'m0_m': 'في الهاتف وحده', 'm1_m': 'جديد'}), [g, a]); c('... ويُعرض النصان المختلفان للاختيار', 'نصان مختلفان (1)' in t and 'عنوان قديم' in t and 'درس 1' in t and see(pg, 'm0_t') == 'درس 1', t)
+        b = press(pg, 'my'); pg.wait_for_timeout(500); c('«ضع نص هذا الهاتف» يعمل وتختفي القائمة', b and db(pg)['f']['m0_t'] == 'عنوان قديم' and see(pg, 'm0_t') == 'عنوان قديم' and 'مختلفان' not in bar(pg), [db(pg), bar(pg)]); pg.context.close()
+        # 4) دون إنترنت
+        pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_o', 'بلا إنترنت'); t = bar(pg); g = db(pg); other(pg, 'f/m1_m', 'من الحاسوب'); pg.context.set_offline(False); pg.wait_for_timeout(900)
+        c('كتابة دون إنترنت: تبقى في الهاتف، وتُرسل وحدها حين يعود، وما كتبه جهاز آخر يبقى', 'لا إنترنت' in t and '1' in t and g == DAY and db(pg) == with_({'m0_o': 'بلا إنترنت', 'm1_m': 'من الحاسوب'}) and see(pg, 'm1_m') == 'من الحاسوب', [t, db(pg)]); pg.context.close()
+        pg = start(); ctx = pg.context; ctx.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_o', 'بلا إنترنت'); pg.close(); ctx.set_offline(False); cl = with_({'a0_t': 'من الحاسوب'})
+        p2 = E.app(theme=th, seed={'daily_nb': {D: cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2500); a = db(p2); c('كتابة دون إنترنت ثم إغلاق التطبيق: تُرسل عند فتحه دون فتح الكراس', a == with_({'a0_t': 'من الحاسوب', 'm0_o': 'بلا إنترنت'}), a); ctx.close()
+        pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_t', 'نص الهاتف'); other(pg, 'f/m0_t', 'نص الحاسوب'); pg.context.set_offline(False); pg.wait_for_timeout(900); t = bar(pg)
+        c('الخانة نفسها من جهازين: نص الجهاز الآخر لا يُمحى بصمت، ويظهر النصان', db(pg)['f']['m0_t'] == 'نص الحاسوب' and see(pg, 'm0_t') == 'نص الحاسوب' and 'نص الهاتف' in t, [db(pg), t]); pg.context.close()
+        pg = start(); pg.evaluate("__MODE='deny'"); ty(pg, 'm0_t', 'نص'); t = bar(pg); pg.evaluate("dnSaveNow()"); pg.wait_for_timeout(400); s = pg.evaluate("()=>document.getElementById('dn_st').innerText"); pg.evaluate("__MODE=''"); press(pg, 're'); pg.wait_for_timeout(700)
+        c('السحابة ترفض الحفظ: لا «✅»، ثم يُحفظ بعد «أعد المحاولة»', 'لم تقبل' in t and '✅' not in s and db(pg) == with_({'m0_t': 'نص'}), [t, s, db(pg)]); pg.context.close()
+        # 5) استيراد ملف كراس
+        J = {'format': 'said-notebook', 'days': {D: {'f': {'m0_t': 'من الملف', 'm0_o': 'هدف من الملف'}, 'n': 'ملاحظة الملف'}}}; IM = "j=>nbiApply(j,false)"
+        pg = start(mode='hang', op=False); r = pg.evaluate(IM, J); c('استيراد والقراءة تتجاوز المهلة: اليوم المكتوب لا يُمحى، ويُذكر أنه لم يُدخل', db(pg) == DAY and r['bad'] == 1 and r['days'] == 0, [r, db(pg)]); pg.context.close()
+        pg = start(op=False); r = pg.evaluate(IM, J); c('استيراد سليم: يملأ الفارغ وحده، ويبقى المكتوب والملاحظة وترتيب الحصص', db(pg) == with_({'m0_o': 'هدف من الملف'}) and r['days'] == 1 and r['bad'] == 0, [r, db(pg)]); r = pg.evaluate("j=>nbiApply(j,true)", J); c('استيراد مع الاستبدال: كما كان', db(pg)['f'] == J['days'][D]['f'] and db(pg)['n'] == 'ملاحظة الملف' and db(pg)['rows'] == ROWS, [r, db(pg)]); pg.context.close()
+        # 6) خطة أوراق الكراس
+        PL = "d=>{const e=document.createElement('div');e.id='nbu_ap2';document.body.appendChild(e);window.confirm=()=>false;NBU.plan={items:[{date:d,key:'m1',n:'رياضيات',s:'08:45',e:'09:30',t:'درس الورقة',o:'هدف الورقة',m:'',pages:[1],on:true},{date:d,key:'m0',n:'محفوظات',s:'08:00',e:'08:45',t:'نشيد',o:'',m:'',pages:[1],on:true}],extras:[]};nbuPlanApply()}"; AP = "()=>document.getElementById('nbu_ap2').innerText"
+        for mode in ('fail', 'hang'):
+            pg = start(mode=mode, op=False); pg.evaluate(PL, D); pg.wait_for_timeout(8600 if mode == 'hang' else 700); t = pg.evaluate(AP); c('خطة الأوراق والقراءة %s: لا يُمحى اليوم، ولا تظهر «✅»' % ('فشلت' if mode == 'fail' else 'لا تجيب'), db(pg) == DAY and '✅' not in t and D in t, [t, db(pg)]); pg.context.close()
+        pg = start(op=False); pg.evaluate(PL, D); pg.wait_for_timeout(900); a = db(pg); t = pg.evaluate(AP)
+        c('خطة الأوراق والشبكة سليمة: ترتيب حصص اليوم يبقى، والنشاط يدخل حصته بالاسم', a.get('rows') == ROWS and a['f'] == dict(DAY['f'], m0_o='هدف الورقة') and '✅' in t, [a, t]); c('... وما لا حصة له في هذا اليوم يُكتب في الملاحظات ولا يضيع', a['n'].startswith('ملاحظة أصلية') and 'نشيد' in a['n'], a['n']); pg.context.close()
+        # 7) تبديل كلمة في الأسبوع، ومسح اليوم
+        RP = "()=>{const q=['درس','حصة'];window.prompt=()=>q.shift();nbReplace()}"
+        pg = start(local={'dn_' + D: dict(old, s=1)}); pg.evaluate("__MODE='fail'"); pg.evaluate(RP); pg.wait_for_timeout(700); c('تبديل كلمة والقراءة فشلت: لا يتغير شيء، وتنبيه', db(pg) == DAY and any('لم أبدّل' in x for x in pg.evaluate('__A')), [db(pg), pg.evaluate('__A')])
+        pg.evaluate("__MODE=''"); pg.evaluate(RP); pg.wait_for_timeout(1300); c('تبديل كلمة والشبكة سليمة: في نص السحابة لا في نسخة الهاتف', db(pg) == with_({'m0_t': 'حصة 1', 'm1_t': 'حصة 2'}) and see(pg, 'm0_t') == 'حصة 1', [db(pg), see(pg, 'm0_t')]); pg.context.close()
+        pg = start(); pg.context.set_offline(True); pg.evaluate("dnClear()"); pg.wait_for_timeout(300); pg.context.set_offline(False); pg.wait_for_timeout(600); a = db(pg); pg.evaluate("dnClear()"); pg.wait_for_timeout(700); c('«مسح هذا اليوم»: يتوقف دون إنترنت، ويعمل مع الشبكة', a == DAY and db(pg) is None and see(pg, 'm0_t') == '' and not pg.errs, [a, db(pg), pg.errs[:2]]); pg.context.close()
+        # 8) وضوح الشريط
+        pg = start(mode='fail'); g = pg.evaluate("()=>{const e=document.querySelector('.dnb');if(!e)return 0;const n=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},s=getComputedStyle(e),a=n(s.color),b=n(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}"); c('رسالة الشريط مقروءة (تباين 7 فأكثر)', g >= 7, g); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
