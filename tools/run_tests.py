@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.300', 'said-v118'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.301', 'said-v119'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -990,7 +990,110 @@ def t_roster(E, R):
         for who, nm in (('s7', 'التلميذ'), ('p7', 'الولي')):
             pg = start(who); load(pg, F); pg.evaluate("()=>{if(window.rosterConfirm)rosterConfirm()}"); pg.wait_for_timeout(200); c('لا يعمل في حساب %s' % nm, quiet(pg) and not li(pg) and not pg.errs, pg.errs[:2]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster)]
+# ---------- 20 ----------
+def t_guard(E, R):
+    # «أصل…» علامات في كل سجل لا يلمسها أي تعديل أدناه: إن غابت واحدة فقد مُسح ما كان محفوظًا
+    A = 'أصل '; gr = 'grid/لغة_عربية_12'
+    TF = {'hol': {'2026-11-01': 1}, 'absr': {'2026-10_8': A + 'absr'}, 'yrn': {'2026-10': A + 'yrn'}, 'gen': {'8': 'g'}, 'few': {'_s': 1, '8': {'flag': 1, 'dec': A + 'few'}},
+          'grid': {'لغة_عربية_12': {'cells': {'8': {'0': '✓', '1': '~'}}, 'note': A + 'grid'}}, 'rem': {'r8': {'n': '8', 'nm': A + 'rem', 's': 'رياضيات', 'c': 'س', 'd': '2026-10-01', 'ty': 'معالجة'}},
+          'lp': {'k8': {'x': A + 'lp'}}, 'repnote': {'2026-12': A + 'repnote'}, 'les': {'k8': {'d': '2026-10-01', 'n': A + 'les', 'st': {'8': 1}}}, 'diff': [['عربية', A + 'diff', 'ب', 'ج']],
+          'chk': {'2026-12-13': {'5': 1}}, 'ci': {'7': {'fa': A + 'ci7'}, '8': {'fa': A + 'ci8'}}, 'evl': {'0': {'_s': 1, '_e': 1, '_v4': 1, '_note': A + 'evl', '8': {'lv': 'ب', 'st': 'مكتسب'}}},
+          'hw': {'12': {'d': {'2026-12-13': {'l': 2, 'r': A + 'hw'}}, 'p': {'8': {'2026-12-13': '✓'}}}}, 'pf': {'7': {'an': A + 'pf7', 'ob': [{'d': '2026-10-01', 'k': 'x', 't': A + 'ob'}]}, '8': {'an': A + 'pf8'}},
+          'reg': {'v': [{'d': '2026-10-01', 'ty': 'زيارة توجيهية', 'in': 'مفتشة وهمية', 'tp': A + 'زيارة', 'dr': [{'t': A + 'توجيه', 'x': 0}]}], 'a': {'0': 1, '1': 1}}}
+    PJ = "(window.__PJ||[])[0].id"
+    PRE = """()=>{window.__A=[];window.alert=m=>__A.push(String(m));window.confirm=()=>true;window.prompt=()=>'معيار أ، معيار ب';window.__MODE='';
+      window.__R0=fdb.ref;fdb.ref=function(p){const r=__R0.apply(this,arguments),o=r.once;r.once=function(){const m=__MODE;if((p||'').startsWith('tfile')){if(m==='fail')return Promise.reject(new Error('net'));if(m==='hang')return new Promise(()=>{});}return o.apply(r,arguments)};return r};
+      __R0.call(fdb,'tfile/prj/'+%s).set({_t:1,s:{},ev:{'8':{nt:'أصل prj'}}});window.w=t=>new Promise(r=>setTimeout(r,t));window.tab=async(t,f)=>{tfTab(t);await w(260);if(f)await f();await w(120)}}""" % PJ
+    DBJ = "()=>__R0.call(fdb,'tfile').once('value').then(s=>s.val())"
+    V = "(i,v)=>{const e=document.getElementById(i);if(e)e.value=v}"
+    # كل زر أو خانة يكتب في ملف الأستاذ: تعديل واحد للتلميذ 7 أو لخانة جديدة
+    ED = [('الغيابات: عطلة وسبب وملاحظة', 'att', "tfHol('2026-11-02');tfRs('7','2026-12','جديد');tfYN('2026-12','جديد')"), ('الجنس', 'att', "tfGen('7','b')"),
+          ('كثيرو الغياب', 'few', "tfFew('7','dec','جديد')"), ('شبكة التقويم: خانة', 'grid', "tfWk('12');await w(300);tfCell('7',0)"), ('شبكة التقويم: المعايير', 'grid', "tfCrit()"),
+          ('بطاقة تلميذ جديدة', 'rem', "V('rmN','7');V('rmC','__o');V('rmC2','جديد');V('rmK','__o');V('rmK2','جديد');tfRemAdd()"), ('بطاقة تلميذ: النتيجة', 'rem', "tfRemRes('r8','جديد')"),
+          ('مذكرة حصة', 'lp', "tfLp('k7','x','جديد')"), ('خلاصة الشهر', 'rep', "tfRepNote((document.getElementById('repNote')||{}).value+' جديد')"), ('سجل الدروس: تلميذ', 'les', "tfLesSet('k9','7',1)"),
+          ('سجل الدروس: خانة', 'les', "tfLes('k9','n','جديد')"), ('الصعوبات: صف جديد', 'diff', "tfDiffAdd()"), ('صعوبات درس', 'diff', "ST_dfs();tfDfAdd()"), ('قائمة التحقق', 'chk', "tfChk(2,true)"),
+          ('بطاقة المعلومات', 'idc', "idcSet('7','rn','جديد')"), ('التقييم: مستوى', 'evl', "tfEv('7',0,'lv','ج')"), ('التقييم: ملاحظة عامة', 'evl', "tfEv('7',0,'tx','جديد',1)"),
+          ('المشروع', 'prj', "tfPjV('prj');tfPj(%s);await w(300);tfPjE(%s,'7','nt','جديد')" % (PJ, PJ)), ('الواجبات اليومية', 'prj', "tfPjV('hw');await w(300);tfHwC(12,'7','2026-12-13','✓')"),
+          ('ملف التلميذ: خانة وسلوك', 'pf', "tfPfSet('7','sm','جديد');tfPfBh('7','هادئ',true)"), ('ملف التلميذ: ملاحظة', 'pf', "ob()"),
+          ('سجلات الأستاذ: وثيقة', 'reg', "rgAdm(3,true)"), ('سجلات الأستاذ: زيارة', 'reg', "V('rv_tp','جديد');rgAdd('v')")]
+    ED = [(n, t, js.replace('ST_dfs()', "tfDfS('لغة عربية');tfDfL('درس وهمي');await w(250)").replace('ob()', "V('ob_t','جديد');tfObAdd(([...document.querySelectorAll('button')].map(b=>(b.getAttribute('onclick')||'').match(/tfObAdd\\('(\\d+)'\\)/)).find(Boolean)||[])[1]||'7')")) for n, t, js in ED]
+    GO = lambda t, js: "async()=>{const V=%s;await tab('%s',async()=>{%s});await w(200)}" % (V, t, js)
+    marks = lambda d: sorted(set(re.findall(A + r'[\w]+', json.dumps(d, ensure_ascii=False)))) if d else []
+    now = '2026-12-15T09:00:00Z'
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(tf=TF, local=None):
+            pg = E.app(theme=th, seed={'tfile': tf}, now=now)
+            pg.evaluate("o=>{Object.keys(localStorage).filter(k=>k.startsWith('tf_')).forEach(k=>localStorage.removeItem(k));Object.keys(o||{}).forEach(k=>localStorage.setItem('tf_'+k,JSON.stringify(o[k])))}", local or {})
+            pg.evaluate(PRE); return pg
+        body = lambda pg: pg.evaluate("()=>(document.getElementById('tfBody')||{}).innerText||''")
+        def kept(d0, d1):   # كل ما كان محفوظًا بقي كما هو (الخانات الجديدة مسموحة)
+            out = []
+            def f(a, b, p):
+                if isinstance(a, list): a = {str(i): x for i, x in enumerate(a)}
+                if isinstance(b, list): b = {str(i): x for i, x in enumerate(b)}
+                if isinstance(a, dict):
+                    for k in a: f(a[k], b.get(k) if isinstance(b, dict) else None, p + '/' + k)
+                elif a != b: out.append('%s: %s ← %s' % (p, b, a))
+            f(d0, d1, ''); return out
+        # 1) شبكة سليمة وهاتف جديد: كل تعديل يُحفظ ولا يمحو شيئًا
+        pg = start(); pg.evaluate("tfOpen()"); pg.wait_for_timeout(500); no, lost = [], []
+        for n, t, js in ED:
+            d0 = pg.evaluate(DBJ); pg.evaluate(GO(t, js)); d1 = pg.evaluate(DBJ)
+            if d0 == d1: no.append(n)
+            k = [x for x in kept(d0, d1) if not any(z in x for z in ('repnote', '/rem/r8/res', 'grid'))]
+            if k or marks(d0) != marks(d1): lost.append([n, k[:3], sorted(set(marks(d0)) - set(marks(d1)))])
+        c('هاتف جديد وشبكة سليمة: كل تعديل من %d يُحفظ في السحابة' % len(ED), not no, no); c('هاتف جديد وشبكة سليمة: لا تعديل منها يمحو ما كان محفوظًا', not lost, lost)
+        c('شبكة سليمة: لا شريط أحمر ولا رسالة رفض', not pg.query_selector('.tfnr') and not [a for a in pg.evaluate('__A') if 'لم يُحفظ' in a], pg.evaluate('__A'))
+        c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # 2) ما كان لا يُقرأ من السحابة أصلًا يظهر الآن على هاتف جديد
+        pg = start(); pg.evaluate("tfOpen()"); see = {}
+        for t, q in (('reg', A + 'زيارة'), ('idc', None), ('rep', None)):
+            pg.evaluate("t=>tab(t)", t); pg.wait_for_timeout(300); see[t] = q in body(pg) if q else pg.evaluate("()=>[...document.querySelectorAll('#tfBody input,#tfBody textarea')].map(e=>e.value).join('|')")
+        c('هاتف جديد: «سجلات الأستاذ» وبطاقات المعلومات وخلاصة الشهر تظهر من السحابة', see['reg'] and A + 'ci7' in see['idc'] and A + 'ci8' in see['idc'] and A + 'repnote' in see['rep'], see)
+        pg.context.close()
+        # 3) القراءة فشلت: لا كتابة، والشريط يظهر، ثم تنجح فيُحفظ
+        for loc, nm in ((None, 'هاتف جديد'), ({'reg': {'a': {'0': 1}}, 'gen': {'8': 'g'}, 'les': {'k8': {'d': '2026-10-01'}}, 'pf/7': {'an': 'قديم'}}, 'هاتف فيه نسخة قديمة')):
+            pg = start(local=loc); d0 = pg.evaluate(DBJ); pg.evaluate("__MODE='fail';tfOpen()"); pg.wait_for_timeout(400); bad, bar = [], []
+            for n, t, js in ED:
+                pg.evaluate(GO(t, js)); d1 = pg.evaluate(DBJ)
+                if d1 != d0: bad.append([n, kept(d0, d1)[:2]]); pg.evaluate("v=>__R0.call(fdb,'tfile').set(v)", d0)
+                if not pg.query_selector('#tfBody .tfnr'): bar.append(t)
+            c('القراءة فشلت، %s: لا شيء من %d تعديلًا يُكتب فوق السحابة' % (nm, len(ED)), not bad, bad); c('القراءة فشلت، %s: الشريط الأحمر في كل تبويب، ورسالة صريحة' % nm, not bar and any('لم يُحفظ هذا التغيير' in a for a in pg.evaluate('__A')), [bar, pg.evaluate('__A')[:3]])
+            pg.evaluate("async()=>{const V=%s;await tab('reg');V('rv_tp','نص كتبته');rgAdd('v');await w(200)}" % V); c('الحفظ مرفوض، %s: ما كتبته في الخانة يبقى فيها' % nm, pg.evaluate("()=>(document.getElementById('rv_tp')||{}).value") == 'نص كتبته' and pg.evaluate(DBJ) == d0)
+            pg.evaluate("__MODE='';__A=[]"); b = pg.evaluate("async()=>{const b=document.querySelector('.tfnr button');if(b)b.click();await w(500);const z=!!document.querySelector('.tfnr');rgAdm(3,true);await w(200);return [!!b,z]}"); d1 = pg.evaluate(DBJ)
+            c('«أعد المحاولة»، %s: يختفي الشريط، ثم يُحفظ التعديل ولا يضيع شيء' % nm, b == [True, False] and str((d1['reg']['a'] if isinstance(d1['reg']['a'], dict) else {str(i): x for i, x in enumerate(d1['reg']['a'])}).get('3')) == '1' and not kept(d0, d1), [b, d1['reg'], kept(d0, d1)[:3]])
+            c('لا أخطاء (%s)' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
+        # 4) الهاتف الأصلي فيه ما ليس في السحابة: يُضمّ مرة واحدة، ولا يعود ما حُذف
+        L = {'reg': {'v': [dict(TF['reg']['v'][0]), {'d': '2026-11-09', 'ty': 'زيارة تثبيت', 'in': '', 'tp': 'زيارة الهاتف', 'dr': []}], 'a': {'4': 1}}, 'ci/7': {'fa': 'قديم', 'rn': '55'}}
+        pg = start(local=L); pg.evaluate("tfOpen()"); pg.evaluate("tab('reg')"); pg.wait_for_timeout(300); pg.evaluate("tab('idc')"); pg.wait_for_timeout(300); d = pg.evaluate(DBJ); a = d['reg']['a']; a = a if isinstance(a, dict) else {str(i): x for i, x in enumerate(a)}
+        c('أول فتح بعد التحديث: ما في الهاتف وحده يُضمّ إلى السحابة، بلا تكرار، والمختلف يبقى كما في السحابة', [x['tp'] for x in d['reg']['v']] == [A + 'زيارة', 'زيارة الهاتف'] and {k for k in a if a[k]} == {'0', '1', '4'} and d['ci']['7'] == {'fa': A + 'ci7', 'rn': '55'}, [d['reg'], d['ci']])
+        pg.evaluate("__R0.call(fdb,'tfile/reg/v').set([%s])" % json.dumps(TF['reg']['v'][0], ensure_ascii=False)); pg.evaluate("tab('reg')"); pg.wait_for_timeout(300)
+        c('الضمّ مرة واحدة: ما حُذف من جهاز آخر لا يعود', len(pg.evaluate(DBJ)['reg']['v']) == 1 and 'زيارة الهاتف' not in body(pg)); pg.context.close()
+        # 5) ذاكرة الهاتف ممتلئة
+        pg = start(); pg.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).startsWith('tf_'))throw new DOMException('q','QuotaExceededError');return o.call(this,k,v)}}"); pg.evaluate("tfOpen()"); d0 = pg.evaluate(DBJ)
+        for i in (3, 14, 19, 21): pg.evaluate(GO(*ED[i][1:]))
+        d1 = pg.evaluate(DBJ); c('ذاكرة الهاتف ممتلئة: الشبكة والبطاقة والملف والسجلات تُحفظ ولا يضيع منها شيء', not kept(d0, d1) and d0 != d1, kept(d0, d1)[:4]); pg.context.close()
+        # 6) السحابة لا تجيب
+        pg = start(local={'reg': TF['reg']}); d0 = pg.evaluate(DBJ); pg.evaluate("__MODE='hang';tfOpen();tfTab('reg')"); pg.wait_for_timeout(8600); t = body(pg); pg.evaluate("rgAdm(3,true)"); pg.wait_for_timeout(200)
+        c('السحابة لا تجيب: بعد 8 ثوان تظهر سجلات الهاتف مع الشريط، ولا يُكتب شيء', A + 'زيارة' in t and pg.query_selector('.tfnr') is not None and pg.evaluate(DBJ) == d0, t[:200])
+        o = pg.evaluate("()=>{const e=document.querySelector('.tfnr');if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left>=0&&r.right<=innerWidth,s.backgroundColor,getComputedStyle(e.querySelector('div')).color,s.borderTopColor]}"); c('الشريط داخل الشاشة، أحمر، ونصه مقروء', bool(o) and o[0] and lum_gap(o[1], o[2]) > 4.5 and o[3] == 'rgb(220, 38, 38)' and o[1] == ('rgb(254, 242, 242)' if th == 'light' else 'rgb(69, 10, 10)'), o); pg.context.close()
+        # 7) مخطط القسم
+        RM = {'room': {'seat': {'rows': {'1': '7', '2': '8'}}, 'gn': {'0': A + 'مجموعة'}, 'note': A + 'ملاحظة', 'w0': 12, 'tasks': [A + 'مهمة'], 'duty': {'12': {'0': '7'}}}}; RJ = lambda pg: pg.evaluate(DBJ)['room']
+        for loc, nm in ((None, 'هاتف جديد'), ({'seat': {'rows': {'1': '8'}}, 'note': 'قديم'}, 'نسخة هاتف قديمة')):
+            pg = start(RM); pg.evaluate("v=>v&&localStorage.setItem('rm_data',JSON.stringify(v))", loc); d0 = RJ(pg); pg.evaluate("__MODE='fail';rmOpen()"); pg.wait_for_timeout(400); bar = pg.query_selector('.rmnr') is not None; f0 = pg.evaluate("()=>document.querySelector('#mfOv .rmsvg').innerHTML")
+            pg.evaluate("async()=>{const q=s=>document.querySelector('#mfOv '+s),k=s=>{const e=q(s);if(e)e.dispatchEvent(new MouseEvent('click',{bubbles:true}))};k('[data-ra=auto]');await w(600);window.__F1=q('.rmsvg').innerHTML;k('[data-ra=clr]');await w(600);__RM.S.tab='chk';k('.rmtabs button:nth-child(3)');await w(100);k('[data-rc]');await w(600);const n=q('#rm_note');if(n){n.value='x';n.dispatchEvent(new Event('change',{bubbles:true}))}await w(700)}")
+            c('مخطط القسم، القراءة فشلت، %s: شريط أحمر، ولا كتابة، والرسم يرجع كما كان' % nm, bar and RJ(pg) == d0 and pg.evaluate('__F1') == f0 and any('مخطط القسم' in a for a in pg.evaluate('__A')), [bar, RJ(pg)])
+            pg.evaluate("__MODE='';document.querySelector('.rmnr button')&&document.querySelector('.rmnr button').click()"); pg.wait_for_timeout(300)
+            pg.evaluate("()=>{const n=document.querySelector('#rm_note');if(n){n.value='جديد';n.dispatchEvent(new Event('change',{bubbles:true}))}}"); pg.wait_for_timeout(700); d1 = RJ(pg)
+            c('مخطط القسم، «أعد المحاولة»، %s: يُحفظ التعديل ويبقى الجلوس والأسماء' % nm, not pg.query_selector('.rmnr') and d1['note'] == 'جديد' and not [x for x in kept(d0, d1) if 'note' not in x], d1); c('مخطط القسم: لا أخطاء (%s)' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
+
+def lum_gap(a, b):
+    def L(s):
+        v = [int(x) / 255 for x in re.findall(r'\d+', s)[:3]]; v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]; return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+    x, y = sorted((L(a), L(b))); return (y + .05) / (x + .05)
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
