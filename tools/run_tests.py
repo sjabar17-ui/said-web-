@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.297', 'said-v115'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.298', 'said-v116'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -835,7 +835,76 @@ def t_evdel(E, R):
                 c('حذف مفتاح %s: لا شيفرة تعمل، ويُحذف هو وحده' % (t if t in OK else 'فيه ' + t), ok and not x and g == [k] and ev(KEYS) == [z for z in b if z != k], [ok, x, g])
             c('الأستاذ: بعد حذف الكل تظهر «لا مناسبات»، بلا أخطاء', 'لا مناسبات' in pg.inner_text('#eventsList') and not pg.errs, pg.errs[:3]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel)]
+# ---------- 17 ----------
+PUP_FN = """showSubject dlLesson openDataPdf speakLesson aiAskLesson goalStart tqOpen tqSubmit mcqSubmit pollAnswer speakText libDlPdf libOpenPdf tbRead pubView pubDl pubQs pubUp pubRecGo pubBox pubTxt
+pubSay pubAud dlHw upPicked submitWork pubOpenUrl pubZoom pvRecvAns shToggle shPdf musicRec vidPlay wvPlay wvOpen brainPlay lsSay lsLv ldOpen ldFilter qzOpen fcOpen faRec faSend notebookOpen fbRead opPickS opSendS opMinePick""".split()
+def t_pupview(E, R):
+    # مفتاحان: الأول يكسر onclick عند الضغط، والثاني يكسر HTML عند الرسم. Firebase يمنع في المفتاح . $ # [ ] / فلا </script> إلا في النصوص
+    Q = lambda n: "k');__H_%s=1;('" % n
+    G = lambda n: "g');('\"><img src=x onerror=__H_%s=1>" % n
+    V = lambda n: "x');__H_%s=1;('\"><img src=x onerror=__H_%s=1></script><script>__H_%s=1</script>" % (n, n, n)
+    now = 1766570400000 + 365 * 86400000; day, old, soon = '2026-12-24', '2026-12-20', '2026-12-27'; MCQ = [{'q': 'سؤال سليم', 'o': ['أ', 'ب'], 'c': 0}]
+    NOTE = '1- نشاط أول\n★ أساسي: س\n★★ متوسط: ص'
+    def three(n, ok, text='title', **more):   # سليم + مفتاحان خبيثان + نص خبيث
+        g = dict(ok, **{text: 'سليم ' + n}); return {'ok_' + n: g, Q(n): dict(g, **{text: 'مفتاح ' + n}), G(n): dict(g, **{text: 'مفتاح ' + n}), 'v_' + n: dict(g, **dict({text: V(n)}, **more))}
+    kb = {}
+    def pub(n, **x): kb.update(three(n, dict({'time': now}, **x), note=V(n)))
+    les = dict(cat='todayact', lsn=1, sj='math', ctx='أكتشف\nنص الدرس\nأتعلم\nنص', note=NOTE, goal='هدف', lf='f1', af='f2', qp=['س1'], qz={'items': [{'q': '؟', 'o': ['أ', 'ب', 'ج', 'د'], 'c': [0], 't': 's'}]}, fc=[{'q': 'أ', 'a': 'ب'}], fa=[{'ti': 'ن', 'ins': 'x', 'rs': r} for r in ('photo', 'record', 'text')])
+    pub('les', date=old, **les); kb['sj_v'] = dict(les, title='مادة غريبة', date=old, time=now, sj=V('sj')); pub('act', cat='todayact', date=day, now=1, nowD=day, lf='f1', af='f2')
+    kb['lf_v'] = dict(cat='todayact', title='مرفق غريب', date=day, now=1, nowD=day, time=now, lf=V('lf'), af=V('af'))
+    pub('hw', cat='weeklyhw', date=day, hasFile=1, ftype='image/png'); pub('nb', cat='classnb', hasFile=1, ftype='image/png'); pub('nbt', cat='classnb', ftype='text/x-nbpage', ctx='سطر')
+    pub('mus', cat='music', hasFile=1, ftype='audio/mpeg', fname='a.mp3'); pub('musv', cat='music', hasFile=1, ftype='video/mp4', fname='a.mp4'); pub('brn', cat='brain', bt='other'); pub('bk', cat='textbook', sj='math', hasFile=1, ftype='application/pdf')
+    pub('vup', cat='writevid', kind='letter', vsrc='up', ftype='video/mp4', hasFile=1); pub('vfl', cat='writevid', kind='letter', vsrc='file', vurl='a.mp4', hasFile=1); pub('vln', cat='writevid', kind='letter', vsrc='link', vurl='https://example.invalid/a')
+    def kbw(c, n, k, **x): return {k: dict(dict(cat=c, time=now, title='%s %s' % ('سليم' if k.startswith('ok') else 'مفتاح', n), sh=1, url='https://example.invalid/a'), **x)}   # المطالعة والإنتاج: أحدث 3 فقط
+    for c, n in (('readtask', 'rd'), ('wexp', 'wx')): kb.update(kbw(c, n, 'ok_' + n, note='نص')); kb.update(kbw(c, n, Q(n), note='نص')); kb.update(kbw(c, n, G(n), vm='rec', au=V('au')))
+    HW = {'content': 'نص', 'type': 'daily', 'date': day, 'time': now}
+    SD = {'kb_meta': kb, 'tlib_file': dict({k: PNG for k in kb}, f1=PNG, f2=PNG), 'tlib_text': {k: {'0': 'سطر'} for k in kb},
+          'subjects': {'math': {'id': 'math', 'name': 'رياضيات', 'icon': '📐'}, 'q': {'id': Q('sub'), 'name': 'مفتاح sub', 'icon': 'x'}, 'g': {'id': G('sub'), 'name': 'مفتاح sub', 'icon': 'x'}, 'v': {'id': 'v', 'name': V('sub'), 'icon': V('ico')}},
+          'lessons': {'math': three('lsn', {'content': 'نص', 'date': day, 'goal': 'هدف', 'pdfData': PNG, 'imgData': PNG, 'time': now}, content=V('lsn'), date=V('ldt'), hw=V('lhw'))},
+          'homework': {'math': dict(three('hmw', dict(HW, fileData=PNG), content=V('hmw'), date=V('hdt')), **three('hmq', dict(HW, mcq=MCQ)))},
+          'quizzes': {'math': dict(three('qz', {'mcq': MCQ, 'time': now}), qv={'title': 'تاريخ غريب', 'mcq': [{'q': V('qq'), 'o': [V('qo'), 'ب'], 'c': 0}], 'time': now, 'date': V('qd')})},
+          'library': dict(three('txt', {'kind': 'text', 'text': 'نص', 'time': now}, text_=1), **dict(three('pdf', {'kind': 'file', 'type': 'application/pdf', 'time': now}), **three('img', {'kind': 'file', 'type': 'image/png', 'data': PNG, 'time': now}))),
+          'polls': {'a1': {'q': 'قديم', 'time': 1}, 'zz' + Q('pol'): {'q': 'سؤال ' + V('pol'), 'time': now}}, 'reception': {'ok_rc': {'date': old, 'time': '14:00', 'note': V('rcn')}, Q('rc'): {'date': soon, 'time': V('rct'), 'note': V('rcn')}},
+          'feedback': {'7': three('fb', {'time': now, 'subject': 'math', 'goal': 'ه', 'work': 'ع'}, text='strong', goal=V('fb'), subject=V('fbs'))}}
+    KEYS = {k for v in (kb, SD['lessons']['math'], SD['homework']['math'], SD['library'], SD['polls'], SD['reception'], SD['feedback']['7']) for k in v} | {'math_' + k for k in SD['homework']['math']} | {'q_math_' + k for k in SD['quizzes']['math']} | {Q('sub'), G('sub'), V('sj'), V('lf'), V('af'), V('au')}
+    HIT = "()=>Object.keys(window).filter(k=>k.startsWith('__H_')).map(k=>{delete window[k];return k.slice(4)}).sort()"
+    ROOTS = "[...document.querySelectorAll('.screen.active,#mfOv')]"
+    # الدوال تُستبدل مؤقتًا بمسجّل، فيُقاس الضغط نفسه: أي دالة نُوديت وبأي مفتاح
+    PRESS = "F=>{const L=[],K={};F.forEach(f=>{K[f]=window[f];window[f]=function(){L.push([f].concat([].map.call(arguments,x=>x instanceof Element?'<el>':String(x))))}});" + ROOTS + ".forEach(r=>r.querySelectorAll('[onclick],[onchange]').forEach(e=>{const c=e.getAttribute('onclick')||e.getAttribute('onchange')||'';if(F.some(f=>c.includes(f+'(')))try{(e.getAttribute('onclick')?e.onclick:e.onchange).call(e,{})}catch(x){L.push(['ERR',String(x)])}}));F.forEach(f=>window[f]=K[f]);return L}"
+    SHUT = "()=>document.querySelectorAll('#mfOv').forEach(o=>o.remove())"
+    st = [(E.index.count('\n', 0, m.start()) + 1, f) for f in PUP_FN for m in re.finditer(r"\b%s\(\\'(?!'\+(?:q|bx)\+)'" % f, E.index)]
+    st = [x for x in st if not (x[1] == 'brainPlay' and "',1)" in E.index.split('\n')[x[0] - 1])]   # معاينة الأستاذ وحده
+    R.check('لا مفتاح داخل onclick نصًّا في دوال شاشتي التلميذ والولي (%d دالة)' % len(PUP_FN), not st, st[:12])
+    A = lambda js: '()=>{%s}' % js; day_open = "goTo('today')"
+    S7 = [('شبكة المواد (تُرسم عند الدخول)', "goTo('lessons')", ['رياضيات'], ['showSubject']), ('دروس المادة وواجباتها واختباراتها', "goTo('lessons');showSubject('math')", ['سليم lsn', 'سليم hmw', 'سليم hmq', 'سليم qz'], ['dlLesson', 'openDataPdf', 'speakLesson', 'aiAskLesson', 'goalStart', 'dlHw', 'submitWork', 'mcqSubmit']),
+          ('الكويز: القائمة', "goTo('quizzes')", ['سليم qz'], ['tqOpen']), ('الكويز: ورقة الأسئلة', "tqOpen('q_math_'+%s)" % json.dumps(Q('qz')), ['سؤال سليم'], ['tqSubmit']), ('النصوص', "goTo('texts')", ['سليم txt'], ['speakText']), ('المكتبة', "goTo('library')", ['سليم pdf', 'سليم img'], ['libDlPdf', 'libOpenPdf']),
+          ('الكتاب المدرسي', "goTo('textbook');setTimeout(()=>tbSubj('math'),350)", ['سليم bk'], ['tbRead']), ('العمل اليومي: القائمة', day_open, ['سليم act'], ['ldOpen']), ('كل الدروس حسب المادة', day_open + ";setTimeout(()=>ldAll('pubL_todayact'),350)", ['📚'], ['ldFilter']),
+          ('كل الدروس حسب التاريخ', day_open + ";setTimeout(()=>{ldAll('pubL_todayact');ldFilter('pubL_todayact','cal')},350)", ['سليم les'], ['ldFilter', 'ldOpen'])]
+    S7 += [('ورقة درس بمفتاح خبيث (%d)' % i, day_open + ";setTimeout(()=>ldOpen('pubL_todayact',%s,'all'),350)" % json.dumps(k), ['نشاط أول', 'كيف كان هذا الدرس'], ['lsSay', 'lsLv', 'qzOpen', 'fcOpen', 'faRec', 'faSend', 'pubUp', 'pubQs', 'pubRecGo'][:-1] + ['opPickS']) for i, k in enumerate((Q('les'), G('les')), 1)]
+    S7 += [('درس مرفقه خبيث', day_open + ";setTimeout(()=>ldOpen('pubL_todayact','lf_v','home'),350)", ['مرفق غريب'], ['pubView', 'pubDl']),
+          ('الواجبات الأسبوعية', "admWeek()", ['سليم hw'], ['pubView', 'pubDl', 'pubUp']), ('المطالعة', "goTo('reading')", ['سليم rd'], ['pubSay', 'pubAud', 'pubRecGo', 'pubBox', 'pubTxt', 'shToggle', 'shPdf', 'pubOpenUrl']), ('الإنتاج الكتابي', "goTo('wexp')", ['سليم wx'], ['shToggle', 'pubTxt', 'pubOpenUrl']),
+          ('كراس القسم والفيديو', "goTo('studentNotebook')", ['سليم nb'], ['pubZoom', 'notebookOpen', 'vidPlay', 'wvPlay', 'wvOpen']), ('الكراس بالصفحات', "notebookOpen(%s)" % json.dumps(Q('nb')), ['مفتاح nb'], []), ('الأناشيد', "goTo('music')", ['سليم mus'], ['pubAud', 'musicRec', 'vidPlay']), ('ألعاب رياضياتية', "goTo('brain')", ['سليم brn'], ['brainPlay']),
+          ('التغذية الراجعة', "goTo('feedback')", ['سليم fb'], ['fbRead']), ('رأيي في دروس الأسبوع', "goTo('opMine')", ['سليم les'], ['opMinePick'])]
+    P7 = [('الاستطلاع في رئيسية الولي', "goTo('parent-home')", ['سؤال x'], ['pollAnswer']), ('درس اليوم وواجباته', "pvGo('pvToday')", ['سليم hw', 'سليم rd'], ['ldOpen', 'pubView', 'pubAud']), ('كل الدروس', "pvGo('pvToday');setTimeout(()=>{ldAll('pvL_todayact');ldFilter('pvL_todayact','cal')},900)", ['سليم les'], ['ldOpen', 'ldFilter']),
+          ('درس بمفتاح خبيث', "pvGo('pvToday');setTimeout(()=>ldOpen('pvL_todayact',%s,'all'),900)" % json.dumps(Q('les')), ['نشاط أول'], ['lsSay', 'lsLv']), ('كراس القسم والفيديو', "pvGo('pvBook')", ['سليم nb', 'سليم vup'], ['pubView', 'vidPlay', 'wvPlay', 'wvOpen']),
+          ('يوم الاستقبال', "pvGo('pvRecv')", ['سأحضر'], ['pvRecvAns']), ('التغذية الراجعة', "pvGo('pvFb')", ['سليم fb'], ['fbRead'])]
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d); seen = set()
+        for who, nm, PL in (('s7', 'التلميذ', S7), ('p7', 'الولي', P7)):
+            pg = E.app(who=who, theme=th, seed=SD, now=day + 'T17:00:00Z'); ev = pg.evaluate; ev("window.alert=()=>{};window.open=()=>null;window.confirm=()=>false;0"); w = pg.wait_for_timeout; w(700)
+            for i, (n, js, good, fns) in enumerate(PL):
+                x0 = ev(HIT) if i == 0 else []; ev(SHUT); ev(HIT) if i else 0
+                try: ev(A(js))
+                except Exception as e: x0.append(str(e)[:80])
+                w(1900 if 'ldOpen' in js else 1500 if 'setTimeout' in js else 900)
+                t = ev("()=>" + ROOTS + ".map(r=>r.innerText).join('\\n')"); img = ev("()=>" + ROOTS + ".reduce((a,r)=>a+r.querySelectorAll('img[src=x]').length,0)"); x1 = ev(HIT); L = ev(PRESS, PUP_FN); w(120); x2 = ev(HIT)
+                bad = [z for z in L if z[0] == 'ERR' or any(('__H_' in v or v.startswith(("k'", "g'"))) and v not in KEYS and v[2 if v.startswith('zz') else 0:] not in KEYS and z[0] not in ('dlLesson', 'openDataPdf') for v in z[1:])]
+                f = {z[0] for z in L}; hk = [z for z in L if any('__H_' in v for v in z[1:])]; seen |= {z[0] for z in hk}
+                c('%s، %s: لا يُنفَّذ شيء بالفتح ولا بالضغط، والمفتاح يصل كما هو، والسليم ظاهر' % (nm, n), not (x0 or x1 or x2 or img or bad) and all(g in t for g in good) and set(fns) <= f and (hk or not fns), {'عند الفتح': x0 + x1, 'عند الضغط': x2, 'وسوم': img, 'مفتاح محرَّف': bad[:2], 'ناقص': [g for g in good if g not in t] + sorted(set(fns) - f), 'خبيث نُودي': len(hk)})
+            er = [e for e in pg.errs if 'no supported source' not in e]; c('%s: لا أخطاء في الشاشات' % nm, not er, er[:3]); pg.context.close()
+        c('كل دوال الأزرار ضُغطت بمفاتيح خبيثة', set(PUP_FN) - seen <= {'opSendS'}, sorted(set(PUP_FN) - seen))
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)

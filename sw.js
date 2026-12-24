@@ -1,5 +1,5 @@
 // ref:sd26da0f2967ff © 2026 الأستاذ سعيد
-const CACHE='said-v115';
+const CACHE='said-v116';
 // 151.289: حدّ لعدد الملفات المخزَّنة، فلا ينمو الكاش بلا نهاية. غلاف التطبيق ومكتبات Firebase لا تُحذف.
 const MAX_FILES=250;
 const keep=u=>u.pathname.includes('/firebasejs/')||(u.origin===self.location.origin&&/\/(index\.html|manifest\.json|icon-[\w-]+\.png)?$/.test(u.pathname));
