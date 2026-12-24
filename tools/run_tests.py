@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.298', 'said-v116'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.299', 'said-v117'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -904,7 +904,34 @@ def t_pupview(E, R):
             er = [e for e in pg.errs if 'no supported source' not in e]; c('%s: لا أخطاء في الشاشات' % nm, not er, er[:3]); pg.context.close()
         c('كل دوال الأزرار ضُغطت بمفاتيح خبيثة', set(PUP_FN) - seen <= {'opSendS'}, sorted(set(PUP_FN) - seen))
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview)]
+# ---------- 18 ----------
+def t_sched(E, R):
+    V = lambda n: "x');__H_%s=1;('\"><img src=x onerror=__H_%s=1></script><script>__H_%s=1</script>" % (n, n, n)
+    OK = {'time': '08:00 - 09:00', 'subject': 'رياضيات'}
+    SD = {'schedule': {'sunday': {'a': OK, 'b': {'time': '09:' + V('tm'), 'subject': 'مادة سليمة'}, 'c': {'time': '10:00', 'subject': V('sj')}}, 'monday': {'d': {'time': '08:00', 'subject': 'علوم & تكنولوجيا'}}},
+          'subjects': {'math': {'id': 'math', 'name': 'رياضيات', 'icon': '🔢'}, 'x': {'id': 'x', 'name': V('nm'), 'icon': V('ic')}}}
+    EV = {'a': {'subject': 'math', 'score': 8.5, 'time': 3}, 'b': {'subject': 'x', 'score': V('sc'), 'time': 2}, 'c': {'subject': 'math', 'score': 0, 'time': 1}}
+    HIT = "()=>Object.keys(window).filter(k=>k.startsWith('__H_')).map(k=>{delete window[k];return k.slice(4)}).sort()"
+    BDG = "q=>[...document.querySelectorAll(q+' .eval-item .header')].map(e=>e.innerHTML)"
+    GOOD = '<span class="subject">🔢 رياضيات</span><span class="score-badge">%s/10</span>'
+    old = func_bodies(E.index, 'pvTrackHtml')[0]
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        for who, nm in (('s7', 'التلميذ'), ('p7', 'الولي'), ('t', 'الأستاذ')):
+            pg = E.app(who=who, theme=th, seed=SD); ev = pg.evaluate; ev(HIT); ev("goTo('schedule')"); pg.wait_for_timeout(900); x = ev(HIT)
+            L = ev("()=>[...document.querySelectorAll('#scheduleContent .schedule-item')].map(e=>[e.querySelector('.subject').textContent,e.querySelector('.time').textContent.trim(),e.querySelectorAll('img,script').length,e.querySelectorAll('button').length])")
+            c('%s، الجدول: وقت الحصة ومادتها لا يُنفَّذان ولا يُرسمان وسمًا، ويظهران نصًّا' % nm, not x and len(L) == 4 and not any(z[2] for z in L) and '__H_tm' in ' '.join(z[1] for z in L) and '__H_sj' in ' '.join(z[0] for z in L), [x, L])
+            if who == 'p7':
+                h = ev("document.querySelector('#scheduleContent .schedule-item').outerHTML"); c('الولي، الجدول: الحصة السليمة كما كانت حرفًا بحرف', h == '<div class="schedule-item"><span class="subject">رياضيات</span><span class="time">08:00 - 09:00  </span></div>' or h.replace(' data-kx="1"', '') == '<div class="schedule-item"><span class="subject">%s</span><span class="time">08:00 - 09:00  </span></div>' % L[0][0], h)
+            c('%s، الجدول: السليم ظاهر بترتيبه، وعلامة & كما هي%s' % (nm, '، وزرا التعديل والحذف' if who == 't' else ''), len(L) == 4 and L[0][0].endswith('رياضيات') and L[0][1].startswith('08:00 - 09:00') and L[3][0].endswith('علوم & تكنولوجيا') and all(z[3] == (2 if who == 't' else 0) for z in L), L)
+            if who == 'p7':   # شاشتا العلامة عند الولي معطّلتان في التطبيق منذ 107: تُستدعى الدالتان مباشرة كي لا تعودا خامًا إن أُعيد تفعيلهما
+                ev("d=>{const b=document.createElement('div');b.id='__t';document.body.appendChild(b);const p=document.getElementById('parentContent');if(p)renderParentPanel('7',d,{},{});b.innerHTML=(0,eval)('('+%s+')')('7',d,{},{})}" % json.dumps(old if old.lstrip().startswith('function') else 'function(num,evals,beh,att)' + old), EV); pg.wait_for_timeout(500); x = ev(HIT)
+                A, B = ev(BDG, '#parentContent'), ev(BDG, '#__t')
+                c('الولي، علامة التقييم: لا تُنفَّذ ولا تُرسم وسمًا في الدالتين', not x and len(A) == 3 and len(B) == 3 and not any('<img' in z or '<script' in z for z in A + B), [x, len(A), len(B)])
+                c('الولي، علامة التقييم: السليمة كما كانت حرفًا بحرف (8.5 و0)', all(len(z) == 3 and z[0] == GOOD % '8.5' and z[2] == GOOD % '0' for z in (A, B)), [A, B])
+            c('%s: لا أخطاء' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
