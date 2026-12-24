@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.303', 'said-v121'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.304', 'said-v122'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1234,7 +1234,34 @@ def t_marknum(E, R):
         c('بعد وصولها: الأزرار كلها تعمل', all(o[q][0] is False and o[q][1] >= 1 for q in OUT), {OUT[q]: o[q] for q in OUT if not (o[q][0] is False and o[q][1] >= 1)}); c('الطباعة: لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
         pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); pg.evaluate("()=>{__P=0;document.getElementById('tr_pr').click()}"); pg.wait_for_timeout(300); c('انقطع الإنترنت بعد وصول العلامات: الطباعة تبقى متاحة', pg.evaluate('__P') == 1); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum)]
+# ---------- 23 ----------
+def t_rptback(E, R):
+    SD = {'tfile': {'tres': {'u': 1, 'max': 10, 'd': {'t1': {'7': {'num': 8, 'ora': 7}, '8': {'num': 3, 'ora': 4}}}}}}
+    TOP = "()=>{const o=document.getElementById('mfOv');return [o&&o.getAttribute('data-t'),!!o&&getComputedStyle(o).display!=='none',!!o&&!!o.__mk,(window.__OVS||[]).length]}"
+    AN = ['تحليل نتائج الفصل', True, True, 1]
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(hang=False):
+            pg = E.app(theme=th, seed=SD, now='2026-12-15T09:00:00Z')
+            pg.evaluate("()=>{window.alert=()=>{};window.__P=[];window.print=()=>{const r=document.getElementById('dnPrintRoot');__P.push(r?r.innerText:'')}}")
+            pg.evaluate("trOpen()"); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('#tr_an').click()"); pg.wait_for_timeout(500)
+            if hang: pg.evaluate("()=>{const o=fdb.ref;fdb.ref=function(p){const r=o.apply(this,arguments);if(p!=='certs'&&p!=='tfile/pjsub'&&!(p||'').startsWith('tfile/tres'))r.once=()=>new Promise(()=>{});return r}}")
+            pg.evaluate("()=>{const o=document.getElementById('mfOv');o.__mk=1;const b=o.querySelector('.vbody');b.scrollTop=300;window.__S=b.scrollTop;window.__pv=window.__PV}"); return pg
+        sc = lambda pg: pg.evaluate("()=>{const b=document.querySelector('#mfOv .vbody');return !!b&&window.__S>0&&b.scrollTop===window.__S}")
+        pg = start(); pg.evaluate("document.querySelector('#rpt_pr').click()"); a0 = pg.evaluate(TOP); pg.wait_for_timeout(1500); a1 = pg.evaluate(TOP); s1 = sc(pg); P = pg.evaluate('__P'); pg.evaluate("window.dispatchEvent(new Event('afterprint'))"); pg.wait_for_timeout(300); a2 = pg.evaluate(TOP)
+        c('«تقرير الإنجاز»: التحليل يبقى ظاهرًا أثناء جمع البيانات', a0 == AN, a0); c('... وأثناء الطباعة وبعدها: الشاشة نفسها، لا الرئيسية', a1 == AN and a2 == AN, [a1, a2]); c('... وفي الموضع نفسه من الصفحة، وبالتكبير نفسه', s1 and sc(pg) and pg.evaluate("window.__PV===window.__pv"))
+        c('... والتقرير خرج مرة واحدة وفيه أقسامه', len(P) == 1 and 'طريقة العمل' in P[0] and 'الأستاذ سعيد' in P[0], [len(P), (P or [''])[0][:200]])
+        c('الزر يرجع كما كان، ولا تبقى حاوية ولا ورقة مخفية', pg.evaluate("()=>{const b=document.querySelector('#rpt_pr');return !!b&&!b.disabled&&!/أجمع/.test(b.textContent)&&!document.getElementById('remHid')&&!document.getElementById('dnPrintRoot')&&!document.body.classList.contains('dnp')}"))
+        pg.evaluate("()=>{const b=document.querySelector('#rpt_pr');b&&b.click()}"); pg.wait_for_timeout(1500); pg.evaluate("window.dispatchEvent(new Event('afterprint'))"); c('طباعة ثانية: تعمل وتبقى الشاشة', len(pg.evaluate('__P')) == 2 and pg.evaluate(TOP) == AN, pg.evaluate(TOP))
+        pg.evaluate("ovBack()"); pg.wait_for_timeout(300); t = pg.evaluate(TOP); pg.evaluate("()=>{const i=document.querySelector('#mfOv input[data-n=\"7\"][data-k=\"geo\"]');if(i){i.value='5';i.dispatchEvent(new Event('change',{bubbles:true}))}}"); pg.wait_for_timeout(500)
+        c('«رجوع» بعدها يفتح النتائج، والكتابة فيها تُحفظ', t[0] == 'نتائج اختبارات وتقويمات' and t[1] and pg.evaluate("()=>fdb.ref('tfile/tres/d/t1/7/geo').once('value').then(s=>s.val())") == 5, t); c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # السحابة لا تجيب عن سجل المعالجة: يخرج التقرير بعد 9 ثوان دونه
+        pg = start(True); pg.evaluate("document.querySelector('#rpt_pr').click()"); pg.wait_for_timeout(1000); a0 = pg.evaluate(TOP); pg.wait_for_timeout(9000); c('سجل المعالجة لا يصل: التحليل يبقى، والتقرير يخرج بعد 9 ثوان', a0 == AN and pg.evaluate(TOP) == AN and len(pg.evaluate('__P')) == 1, [a0, pg.evaluate(TOP), len(pg.evaluate('__P'))]); pg.context.close()
+        # شاشة «الدعم والمعالجة» العادية وتقريرها لم تتغير
+        pg = E.app(theme=th, seed=SD, now='2026-12-15T09:00:00Z'); pg.evaluate("remOpen()"); pg.wait_for_timeout(600); a = pg.evaluate("()=>{const o=document.getElementById('mfOv');return [o&&o.getAttribute('data-t'),o?o.querySelector('.vbody').innerText.length>50:false]}"); pg.evaluate("remOpen('dom')"); pg.wait_for_timeout(600); b = pg.evaluate("()=>document.getElementById('mfOv').getAttribute('data-t')")
+        h = pg.evaluate("()=>new Promise(r=>{remOpen('html',r);setTimeout(()=>r(''),8000)})"); c('شاشتا «الدعم والمعالجة» و«ميادين اللغة» كما كانتا، ونص ملف العمل يُجمع', a == ['🩺 الدعم والمعالجة', True] and b == '🎯 ميادين اللغة' and len(h) > 200 and '<h3' in h and not pg.errs, [a, b, len(h), pg.errs[:2]]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
