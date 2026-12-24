@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.299', 'said-v117'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.300', 'said-v118'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -931,7 +931,66 @@ def t_sched(E, R):
                 c('الولي، علامة التقييم: السليمة كما كانت حرفًا بحرف (8.5 و0)', all(len(z) == 3 and z[0] == GOOD % '8.5' and z[2] == GOOD % '0' for z in (A, B)), [A, B])
             c('%s: لا أخطاء' % nm, not pg.errs, pg.errs[:3]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched)]
+# ---------- 19 ----------
+def t_roster(E, R):
+    BASE = {'7': {'name': 'تلميذ وهمي', 'short': 'وهمي'}, '8': {'name': 'تلميذ وهمي ثان', 'short': 'وهمي 2'}, '9': {'name': 'اسم وهمي ثابت'}, '10': {'name': 'اسم وهمي باقٍ', 'short': 'باقٍ'}}
+    row = lambda n, nm, **k: dict({'num': n, 'name': nm, 's': 'SEKRET-s%s' % n, 'p': 'SEKRET-p%s' % n}, **k)
+    X = '<img src=x onerror=window.__H=1>'
+    F = [row(7, 'تلميذ وهمي مصحَّح'), row('8', ''), row(9, ' اسم وهمي ثابت '), {'num': 10, 's': 'SEKRET-s10', 'p': 'SEKRET-p10'}, row(11, 'جديد وهمي ' + X), row('12', 'جديد وهمي ثان'),
+         row('', 'بلا رقم وهمي'), row('abc', 'حروف وهمية'), row(-3, 'سالب وهمي'), row(0, 'صفر وهمي'), row(13, 'مكرر وهمي أ'), row('013', 'مكرر وهمي ب'), row(14, 'ناقص وهمي', p=''), None]
+    WATCH = """mode=>{window.__ACC=[];window.__WR=[];const A=getSecAuth();A.createUserWithEmailAndPassword=(e,p)=>{__ACC.push(e.split('@')[0]);return mode==='deny'?Promise.reject({code:'auth/admin-restricted-operation',message:'x '+p}):mode==='old'?Promise.reject({code:'auth/email-already-in-use'}):Promise.resolve({})};
+      if(!window.__ref){const o=window.__ref=fdb.ref;fdb.ref=function(p){const r=o.apply(this,arguments);['set','update','remove'].forEach(m=>{const f=r[m];r[m]=function(v){const t=(p||'')+' '+JSON.stringify(v||null);if(/roster/.test(t))__WR.push(t);return f.apply(this,arguments)}});if(p==='roster'&&window.__noread)r.once=()=>Promise.reject(new Error('x'));return r}}}"""
+    DBJ = "()=>window.__ref.call(fdb).once('value').then(s=>s.val())"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(who='t', mode='ok'):
+            pg = E.app(who=who, theme=th, seed={'roster': BASE}); pg.evaluate("window.alert=()=>{};window.confirm=()=>true"); pg.evaluate(WATCH, mode)
+            if who == 't': pg.evaluate("goTo('monitor')"); pg.wait_for_timeout(300)
+            return pg
+        def load(pg, L, raw=None): pg.set_input_files('#rosterFile', files=[{'name': 'q.json', 'mimeType': 'application/json', 'buffer': (raw if raw is not None else json.dumps({'students': L}, ensure_ascii=False)).encode()}]); pg.wait_for_timeout(500)
+        txt = lambda pg: pg.evaluate("()=>['rosterStatus','rosterPreview'].map(i=>(document.getElementById(i)||{}).innerText||'').join('\\n')")
+        li = lambda pg: pg.evaluate("()=>[...document.querySelectorAll('#rosterPreview li')].map(e=>e.innerText.replace(/\\s+/g,' '))")
+        num = lambda pg: pg.evaluate("()=>['ri_add','ri_had','ri_ren'].map(i=>parseInt((document.getElementById(i)||{}).textContent,10))")
+        quiet = lambda pg: pg.evaluate("()=>[__ACC,__WR]") == [[], []]
+        press = lambda pg, i: pg.evaluate("i=>{const b=document.getElementById(i);if(b){b.click();b.click()}return !!b}", i)
+        # المعاينة
+        pg = start(); d0 = pg.evaluate(DBJ); load(pg, F); L = li(pg); t = txt(pg); same = lambda: pg.evaluate(DBJ) == d0
+        c('اختيار الملف وحده: لا كتابة ولا حساب', quiet(pg) and same(), pg.evaluate("()=>[__ACC,__WR]"))
+        c('المعاينة: جديدان، وأربعة موجودون، واسم واحد سيتغير', num(pg) == [2, 4, 1] and 'لم يُحفظ شيء بعد' in t, [num(pg), t[:200]])
+        c('المعاينة: الاسم القديم ← الجديد، ولا يُعدّ الفراغ الزائد ولا الاسم الغائب تغييرًا', [x for x in L if '←' in x] == ['7 · تلميذ وهمي ← تلميذ وهمي مصحَّح'] and 'أسماؤهم الحالية تبقى' in t, L)
+        want = [('الصف 7 ', 'بلا رقم'), ('الصف 8 ', 'رقم غير صالح'), ('الصف 9 ', 'رقم غير صالح'), ('الصف 10 ', 'رقم غير صالح'), ('الصف 13 ', 'رمز'), ('الصف 14 ', 'بلا رقم')]
+        c('المعاينة: الصفوف بلا رقم أو برقم غير صالح أو رمز ناقص، بأرقام صفوفها', all(any(x.startswith(a) and b in x for x in L) for a, b in want), L)
+        c('المعاينة: الرقم المكرر (13 و013) بصفّيه واسميه، ولا يُعدّ جديدًا', any('الرقم 13 مكرر' in x and 'الصف 11 (مكرر وهمي أ)' in x and 'الصف 12 (مكرر وهمي ب)' in x for x in L), L)
+        c('كلمات السر لا تظهر في الصفحة ولا تُحفظ في الهاتف، وخانة الملف تُفرَّغ', '←' in t and not pg.evaluate("()=>document.documentElement.outerHTML.includes('SEKRET')||JSON.stringify(localStorage).includes('SEKRET')||JSON.stringify(sessionStorage).includes('SEKRET')||!!document.getElementById('rosterFile').value"))
+        c('اسم فيه وسم يظهر نصًّا ولا يُنفَّذ', any(X in x for x in L) and not pg.evaluate("()=>window.__H||document.querySelectorAll('#rosterPreview img').length"), L)
+        o = pg.evaluate("()=>{const E=[...document.querySelectorAll('#rosterPreview *')];return E.length>5&&E.every(e=>{const r=e.getBoundingClientRect();return !r.width||(r.left>=-1&&r.right<=innerWidth+1)})}"); c('المعاينة لا تخرج من عرض الشاشة', o)
+        # إلغاء
+        b = press(pg, 'ri_no'); pg.wait_for_timeout(200); pg.evaluate("()=>{if(window.rosterConfirm)rosterConfirm()}"); pg.wait_for_timeout(300)
+        c('«إلغاء» لا يغيّر شيئًا، ولا يبقى زر تأكيد، ولا تأكيد بعده', b and quiet(pg) and same() and not pg.query_selector('#ri_ok') and 'لم يتغير شيء' in txt(pg), [pg.evaluate("()=>[__ACC,__WR]"), txt(pg)])
+        # تأكيد، بضغطتين
+        load(pg, F); b = press(pg, 'ri_ok'); pg.wait_for_timeout(900); d1 = pg.evaluate(DBJ); ro = d1.pop('roster'); d0r = dict(d0); d0r.pop('roster'); acc = pg.evaluate("__ACC")
+        c('التأكيد: حسابات الجديدين وحدهما، مرة واحدة ولو ضُغط الزر مرتين', b and acc == ['s11', 'p11', 's12', 'p12'], acc)
+        c('التأكيد: يُحفظ ما عُرض وحده، ولا يُمسح اسم بصف خالٍ ولا اسم شخصي', ro == dict(BASE, **{'7': {'name': 'تلميذ وهمي مصحَّح', 'short': 'وهمي'}, '11': {'name': 'جديد وهمي ' + X}, '12': {'name': 'جديد وهمي ثان'}}), ro)
+        c('التأكيد: لا شيء آخر في القاعدة تغيّر، والرسالة تذكر العدد', d1 == d0r and '2 تلميذ جديد، 1 اسم تغيّر' in txt(pg), txt(pg))
+        load(pg, [row(7, 'تلميذ وهمي مصحَّح'), row(12, '')]); c('الملف نفسه مرة ثانية: لا شيء للاستيراد ولا زر تأكيد', 'لا شيء للاستيراد' in txt(pg) and num(pg) == [0, 2, 0] and not pg.query_selector('#ri_ok') and len(pg.evaluate("__ACC")) == 4, txt(pg))
+        # القائمة تغيّرت بين المعاينة والتأكيد
+        load(pg, [row(9, 'تصحيح وهمي')]); pg.evaluate("window.__ref.call(fdb,'roster/9/name').set('غُيّر من جهاز آخر')"); pg.evaluate("window.__WR=[]"); press(pg, 'ri_ok'); pg.wait_for_timeout(400); L = li(pg)
+        c('القائمة تغيّرت بعد المعاينة: لا يُحفظ شيء وتُعرض معاينة جديدة، ثم يُحفظ بعد تأكيدها', L == ['9 · غُيّر من جهاز آخر ← تصحيح وهمي'] and pg.evaluate("__WR") == [] and press(pg, 'ri_ok') and (pg.wait_for_timeout(400) or pg.evaluate(DBJ)['roster']['9']['name'] == 'تصحيح وهمي'), [L, txt(pg)])
+        # ملفات غير صالحة
+        n = pg.evaluate(DBJ); pg.evaluate("()=>{__ACC=[];__WR=[]}"); bad = []
+        for raw, w in (('{"students":[', 'غير صالح'), ('null', 'لا توجد بيانات'), ('{"students":"SEKRET"}', 'لا توجد بيانات'), ('{"students":[]}', 'لا توجد بيانات'), ('{"students":[{"name":"وهمي"}]}', 'لا شيء للاستيراد')):
+            load(pg, None, raw); u = txt(pg); bad += [] if w in u and not pg.query_selector('#ri_ok') else [[raw, u]]
+        c('ملف تالف أو فارغ أو كل صفوفه خاطئة: رسالة صريحة بلا كتابة', not bad and quiet(pg) and pg.evaluate(DBJ) == n, bad)
+        pg.evaluate("window.__noread=1"); load(pg, [row(9, 'س')]); c('تعذّرت قراءة القائمة الحالية: لا معاينة ولا تأكيد ولا كتابة', 'تعذّرت قراءة القائمة' in txt(pg) and not pg.query_selector('#ri_ok') and quiet(pg), txt(pg))
+        c('لا أخطاء', not pg.errs and not pg.evaluate('(window.__ERRS||[]).length'), pg.errs[:3]); pg.context.close()
+        # إنشاء الحسابات معطّل، ثم حساب موجود من قبل
+        pg = start(mode='deny'); load(pg, [row(7, 'مصحَّح وهمي'), row(11, 'جديد وهمي')]); press(pg, 'ri_ok'); pg.wait_for_timeout(500); t = txt(pg); ro = pg.evaluate(DBJ)['roster']
+        c('إنشاء الحسابات معطّل: يتوقف برسالة تذكر الرقم وما حُفظ، ولا يُسجَّل تلميذ بلا حساب', 'توقّف عند الرقم 11' in t and 'السماح بإنشاء الحسابات' in t and '1 اسم تغيّر' in t and '11' not in ro and ro['7'] == {'name': 'مصحَّح وهمي', 'short': 'وهمي'} and 'SEKRET' not in t, [t, ro]); pg.context.close()
+        pg = start(mode='old'); load(pg, [row(11, 'جديد وهمي')]); press(pg, 'ri_ok'); pg.wait_for_timeout(500); t = txt(pg); c('رقم جديد له حساب سابق: يُسجَّل، والرسالة تقول إن رمزه القديم باقٍ', 'بقي رمزه القديم' in t and '1 تلميذ جديد' in t and pg.evaluate(DBJ)['roster'].get('11') == {'name': 'جديد وهمي'}, t); pg.context.close()
+        for who, nm in (('s7', 'التلميذ'), ('p7', 'الولي')):
+            pg = start(who); load(pg, F); pg.evaluate("()=>{if(window.rosterConfirm)rosterConfirm()}"); pg.wait_for_timeout(200); c('لا يعمل في حساب %s' % nm, quiet(pg) and not li(pg) and not pg.errs, pg.errs[:2]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)

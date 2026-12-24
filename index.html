@@ -641,7 +641,7 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.299<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.300<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -993,6 +993,7 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
         <button class="btn" style="margin-top:8px" onclick="document.getElementById('rosterFile').click()">📥 استيراد قائمة الصف (ملف خاص)</button>
         <input type="file" id="rosterFile" accept=".json,application/json" style="display:none" onchange="importRosterFile(this)">
         <p id="rosterStatus" style="white-space:pre-line;margin-top:8px"></p>
+        <div id="rosterPreview"></div>
       </div>
       <div class="card">
         <div style="overflow-x:auto"><table class="mon-table" id="monTable"></table></div>
@@ -1885,35 +1886,115 @@ function addNewStudent(){
   }).catch(function(e){ alert("⚠️ " + acctErr(e)); });
 }
 
-// استيراد قائمة الصف من ملف خاص (يبقى في هاتفك فقط)
+// استيراد قائمة الصف من ملف خاص (يبقى في هاتفك فقط): معاينة أولًا، ولا كتابة ولا حساب قبل «تأكيد»
+var RI = {list:null, plan:null, busy:false, n:0};
+function riOut(t, h){
+  document.getElementById("rosterStatus").textContent = t || "";
+  document.getElementById("rosterPreview").innerHTML = h || "";
+}
+// يفرز صفوف الملف مقارنة بالقائمة المحفوظة. لا يكتب شيئًا، ولا يضع رمز الدخول في أي نص معروض
+function rosterPlan(list, old){
+  var P = {add:[], ren:[], same:0, keep:0, bad:[], dup:[], base:{}}, by = {};
+  list.forEach(function(it, i){
+    it = (it && typeof it === "object") ? it : {};
+    var raw = (it.num === null || it.num === undefined) ? "" : String(it.num).trim();
+    var r = {row:i+1, name:(typeof it.name === "string") ? it.name.trim() : "", s:String(it.s || ""), p:String(it.p || "")};
+    if(!raw){ r.why = "بلا رقم"; P.bad.push(r); return; }
+    if(typeof it.num === "boolean" || !/^\d{1,6}$/.test(raw) || +raw < 1 || +raw > 999){ r.why = "رقم غير صالح (المقبول من 1 إلى 999)"; P.bad.push(r); return; }
+    r.num = String(+raw);
+    (by[r.num] = by[r.num] || []).push(r);
+  });
+  Object.keys(by).forEach(function(n){
+    if(by[n].length > 1){ P.dup.push({num:n, rows:by[n]}); return; }
+    var r = by[n][0], o = old[n], was = o && typeof o.name === "string" ? o.name.trim() : "";
+    P.base[n] = o ? "=" + was : "";
+    if(!o){
+      if(r.s.length < 6 || r.p.length < 6){ r.why = "تلميذ جديد رمز دخوله أو رمز وليه ناقص (أقل من 6 أحرف)"; P.bad.push(r); }
+      else P.add.push(r);
+    } else if(!r.name){ P.same++; if(was) P.keep++; }
+    else if(r.name !== was){ r.was = was; P.ren.push(r); }
+    else P.same++;
+  });
+  return P;
+}
+function rosterPreviewHtml(P, note){
+  function nm(x){ return x ? "<bdi>" + esc(x) + "</bdi>" : "<i>بلا اسم</i>"; }
+  function box(t, L, c){ return L.length ? '<p class="ri-t ' + (c || "") + '">' + t + '</p><ul>' + L.map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul>' : ""; }
+  var had = P.ren.length + P.same, todo = P.add.length + P.ren.length;
+  var h = (note ? '<p class="ri-w">' + note + '</p>' : "") + '<p class="ri-t">👀 معاينة: لم يُحفظ شيء بعد</p>'
+    + '<div class="ri-n"><span id="ri_add"><b>' + P.add.length + '</b> جديد</span><span id="ri_had"><b>' + had + '</b> موجود</span><span id="ri_ren"><b>' + P.ren.length + '</b> اسم سيتغير</span></div>'
+    + box("✏️ أسماء ستتغير (القديم ← الجديد)", P.ren.map(function(r){ return "<b>" + r.num + "</b> · " + nm(r.was) + " ← " + nm(r.name); }), "ri-c")
+    + box("➕ تلاميذ جدد (يُنشأ لكل واحد حساب له وحساب لوليه)", P.add.map(function(r){ return "<b>" + r.num + "</b> · " + nm(r.name); }))
+    + box("⚠️ صفوف لن تُستورد، صحّحها في الملف", P.bad.map(function(r){ return "الصف " + r.row + " · " + nm(r.name) + ": " + r.why; }).concat(P.dup.map(function(d){
+        return "الرقم <b>" + d.num + "</b> مكرر: " + d.rows.map(function(r){ return "الصف " + r.row + " (" + nm(r.name) + ")"; }).join("، "); })), "ri-w");
+  if(P.keep) h += "<p>صفوف بلا اسم لتلاميذ مسجّلين (" + P.keep + "): أسماؤهم الحالية تبقى.</p>";
+  if(had) h += "<p>الموجودون لا تتغير حساباتهم ولا رموزهم ولا أسماؤهم الشخصية.</p>";
+  if(todo) h += '<button class="btn green" id="ri_ok" onclick="rosterConfirm()">✅ تأكيد</button><button class="btn" id="ri_no" style="margin-top:8px" onclick="rosterCancel()">إلغاء</button>';
+  else h += '<p class="ri-t">لا شيء للاستيراد من هذا الملف.</p><button class="btn" id="ri_no" onclick="rosterCancel()">إغلاق</button>';
+  return h;
+}
+function rosterRead(){ return fdb.ref('roster').once('value').then(function(sn){ return sn.val() || {}; }); }
 function importRosterFile(input){
   if(CURRENT_USER_TYPE !== "teacher") return;
   var f = input.files && input.files[0];
-  var st = document.getElementById("rosterStatus");
   if(!f) return;
+  if(RI.busy){ input.value = ""; return; }
+  var me = ++RI.n; RI.list = RI.plan = null;
+  riOut("⏳ جارٍ قراءة الملف...");
   var rd = new FileReader();
+  rd.onerror = function(){ if(me === RI.n) riOut("⚠️ تعذّرت قراءة الملف"); };
   rd.onload = function(){
-    var data; try{ data = JSON.parse(rd.result); }catch(e){ st.textContent = "⚠️ الملف غير صالح"; return; }
-    var list = data.students || [];
-    if(!list.length){ st.textContent = "⚠️ لا توجد بيانات في الملف"; return; }
-    var i = 0, made = 0, had = 0;
-    function next(){
-      if(i >= list.length){
-        st.textContent = "✅ انتهى: " + made + " حساب جديد، " + had + " موجود مسبقًا.\nالآن احذف الملف من هاتفك وعطّل إنشاء الحسابات في Firebase.";
-        input.value = "";
-        loadRoster(function(){ fillStudentSelects(); });
-        return;
-      }
-      var it = list[i++]; var n = String(it.num);
-      st.textContent = "⏳ " + i + " / " + list.length;
-      createAcct("s", n, it.s).then(function(a){ if(a === "created") made++; else had++; return createAcct("p", n, it.p); })
-      .then(function(b){ if(b === "created") made++; else had++; return fdb.ref('roster/'+n).set({name: it.name || ""}); })
-      .then(next)
-      .catch(function(e){ st.textContent = "⚠️ توقّف عند الرقم " + n + ": " + acctErr(e); });
-    }
-    next();
+    if(me !== RI.n) return;
+    var data; try{ data = JSON.parse(rd.result); }catch(e){ riOut("⚠️ الملف غير صالح"); return; }
+    var list = data && data.students;
+    if(!Array.isArray(list) || !list.length){ riOut("⚠️ لا توجد بيانات في الملف"); return; }
+    rosterRead().then(function(old){
+      if(me !== RI.n) return;
+      RI.list = list; RI.plan = rosterPlan(list, old);
+      riOut("", rosterPreviewHtml(RI.plan));
+    }).catch(function(){ if(me === RI.n) riOut("⚠️ تعذّرت قراءة القائمة الحالية، فلا معاينة. لم يُحفظ شيء، حاول مرة أخرى."); });
   };
   rd.readAsText(f);
+  input.value = "";
+}
+function rosterCancel(){
+  if(RI.busy) return;
+  RI.n++; RI.list = RI.plan = null;
+  riOut("أُلغي الاستيراد. لم يتغير شيء.");
+}
+function rosterConfirm(){
+  if(CURRENT_USER_TYPE !== "teacher" || RI.busy || !RI.plan) return;
+  var list = RI.list, seen = RI.plan, made = 0, had = 0, ren = 0, at = "";
+  RI.busy = true; RI.n++;
+  document.querySelectorAll("#rosterPreview button").forEach(function(b){ b.disabled = true; });
+  function end(t, h){ RI.busy = false; if(!h) RI.list = RI.plan = null; riOut(t, h); }
+  function did(){ return (made ? made + " تلميذ جديد" : "") + (made && ren ? "، " : "") + (ren ? ren + " اسم تغيّر" : ""); }
+  rosterRead().then(function(old){
+    // إن تغيّرت القائمة بعد المعاينة تُعرض معاينة جديدة، فلا يُحفظ غير ما رآه الأستاذ
+    var P = rosterPlan(list, old);
+    if(JSON.stringify(P.base) !== JSON.stringify(seen.base)){
+      RI.plan = P; end("", rosterPreviewHtml(P, "⚠️ تغيّرت القائمة بعد المعاينة ولم يُحفظ شيء. راجعها ثم أكّد.")); return;
+    }
+    var up = {}; P.ren.forEach(function(r){ up['roster/' + r.num + '/name'] = r.name; });
+    riOut("⏳ جارٍ الحفظ...");
+    return (P.ren.length ? fdb.ref().update(up) : Promise.resolve()).then(function(){
+      ren = P.ren.length;
+      return P.add.reduce(function(q, r, i){
+        return q.then(function(){
+          at = r.num; riOut("⏳ " + (i+1) + " / " + P.add.length);
+          return createAcct("s", r.num, r.s);
+        }).then(function(a){
+          return createAcct("p", r.num, r.p).then(function(b){ if(a === "exists" || b === "exists") had++; });
+        }).then(function(){ return fdb.ref('roster/' + r.num).set({name:r.name}); }).then(function(){ made++; at = ""; });
+      }, Promise.resolve());
+    }).then(function(){
+      end("✅ انتهى: " + did() + "." + (had ? "\n" + had + " منهم له حساب سابق، فبقي رمزه القديم." : "") + "\nالآن احذف الملف من هاتفك" + (made ? " وعطّل إنشاء الحسابات في Firebase." : "."));
+      loadRoster(function(){ fillStudentSelects(); });
+    });
+  }).catch(function(e){
+    end("⚠️ توقّف" + (at ? " عند الرقم " + at : "") + ": " + acctErr(e) + "\n" + (did() ? "حُفظ قبل التوقف: " + did() + "." : "لم يُحفظ أي اسم.") + "\nبعد حلّ السبب اختر الملف من جديد، والمعاينة تعرض ما بقي.");
+    loadRoster(function(){ fillStudentSelects(); });
+  });
 }
 
 // لوحة الشرف وأعياد الميلاد: يحسبها الأستاذ وتُنشر لأعضاء القسم فقط
@@ -3564,7 +3645,7 @@ var NAV_ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 
 function buildNav(role){var o=document.getElementById('bottomNav');if(o)o.remove();var items=NAVS[role];if(!items)return;var nav=document.createElement('nav');nav.id='bottomNav';nav.className=role==='student'?'nv-b':'nv-a';items.forEach(function(it){var b=document.createElement('button');b.className='nv-i';b.dataset.t=it[0];var st=it[3]?' style="background:'+it[3]+';color:'+it[4]+'"':'';b.innerHTML='<span class="nv-t"'+st+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[it[2]]+'</svg></span><span class="nv-l">'+it[1]+'</span>';b.onclick=function(){if(it[0]==='more')openMore(role);else goTo(it[0]);};nav.appendChild(b);});var oldf=document.getElementById('aiFab');if(oldf)oldf.remove();if(role!=='teacher'){var fab=document.createElement('button');fab.id='aiFab';fab.setAttribute('aria-label','الأستاذ سعيد الذكي');fab.innerHTML='<span class="orb"><svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient></defs><path fill="url(#spk)" d="M15 4c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/><path fill="#67E8F9" d="M25 3c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5z"/><circle cx="6" cy="26" r="1.6" fill="#C4B5FD"/></svg></span>';fab.title='اسألني';fab.onclick=function(){goTo('ai');aiFabListen('aiInput',aiSend);};document.body.appendChild(fab);var ot=document.getElementById('aiTip');if(ot)ot.remove();if(role==='student'){var tip=document.createElement('div');tip.id='aiTip';tip.textContent='اسألني عن درسك ✨';document.body.appendChild(tip);setTimeout(function(){tip.remove();},8500);try{aiNudge();}catch(e){}}}
 document.getElementById('app').appendChild(nav);navActive('');}
 function navActive(s){var n=document.getElementById('bottomNav');if(!n)return;[].forEach.call(n.children,function(b){b.classList.toggle('on',b.dataset.t===s);});}
-function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.299';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
+function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.300';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
 if(/[?&]invite=/.test(location.search))GATE_VIEW='r';
 var __goTo=goTo;goTo=function(s){__goTo(s);navActive(s);window.CUR_SCREEN=s;if(s==="student-home"||s==="parent-home"||s==="teacher-home"){renderToday(CURRENT_USER_TYPE);setTimeout(todayExtras,800);setTimeout(todayExtras,2200);}};
 
@@ -19303,6 +19384,13 @@ window.evRangeSave=function(){if(!isT()||!P)return;var q=P,me=++N;P=null;var b=$
 <!-- 151.294: نموذج إضافة المناسبة للأستاذ وحده؛ القائمة تبقى للجميع -->
 <style id="v294css">
 #evAdd{display:none!important}html[data-role=teacher] #evAdd{display:block!important}
+</style>
+<!-- 151.300: معاينة استيراد قائمة الصف (الأستاذ وحده) -->
+<style id="v300css">
+#rosterPreview{line-height:1.9;font-size:14.5px}#rosterPreview p{margin:8px 0}#rosterPreview ul{margin:4px 0 10px;padding:0;list-style:none}
+#rosterPreview li{padding:5px 0;border-bottom:1px solid rgba(128,140,170,.28);overflow-wrap:anywhere}#rosterPreview li:last-child{border-bottom:0}
+#rosterPreview .ri-t{font-weight:800}#rosterPreview .ri-n{display:flex;gap:6px}#rosterPreview .ri-n span{flex:1;text-align:center;border-radius:12px;padding:6px 2px;background:rgba(128,140,170,.16);font-size:13px}#rosterPreview .ri-n b{display:block;font-size:20px;line-height:1.4}
+#rosterPreview .ri-w{font-weight:800;color:#B45309!important}html[data-theme=dark] #rosterPreview .ri-w{color:#FBBF24!important}
 </style>
 </body>
 </html>
