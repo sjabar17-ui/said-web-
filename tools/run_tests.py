@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.307', 'said-v125'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.308', 'said-v126'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1397,7 +1397,54 @@ def t_printcloud(E, R):
         pg = start('visit', M={'daily_nb/': 'fail'}); r = go(pg, 'visitSummary()', 5000); c('ملف الملخصات بلا صفحات أيام: لا يوقفه الكراس', len(r['p']) == 1 and not any('لم أجهّز' in x for x in r['a']), [len(r['p']), r['a'], r['st']]); pg.context.close()
         pg = start('week', NB, OLD, {'daily_nb': 'fail'}); r = go(pg, W); g = pg.evaluate("()=>{const e=document.getElementById('dn_st');return [getComputedStyle(e).color,!!e.innerText]}"); c('رسالة التوقف ظاهرة في الشاشة', g[1] and '⚠️' in r['st'], g); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud)]
+# ---------- 26: النسخة الاحتياطية الكاملة ----------
+BK_CAP = """()=>{window.__F=[];const o=URL.createObjectURL;URL.createObjectURL=b=>{__F.push(b);return o.call(URL,b)};window.__N=[];const k=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){__N.push(this.download);return}return k.call(this)};
+  window.__A=[];window.alert=m=>__A.push(String(m));const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>=20000?250:t,...a);window.__M={};window.__W=[];window.__R0=fdb.ref;
+  fdb.ref=function(p){const r=__R0.apply(this,arguments),n=r.once,q=p||'';r.once=function(){const m=__M[q]||__M['*'];return m==='fail'?Promise.reject(new Error('net')):m==='deny'?Promise.reject({code:'PERMISSION_DENIED'}):m==='hang'?new Promise(()=>{}):n.apply(r,arguments)};['set','update','remove','push'].forEach(m=>{const f=r[m];r[m]=function(){__W.push(m+' '+q);return f.apply(r,arguments)}});return r}}"""
+def bk_nodes(s):    # كل عقدة يذكرها التطبيق في مساراته
+    R = set(re.findall(r"""ref\(\s*['"`]([a-zA-Z_]+)""", s)); D = {'image', 'audio', 'ci', 'hw', 'log', 'prj'}
+    return R | (set(re.findall(r"\[\s*'([a-z][a-zA-Z_]+)/", s)) - D)
+def bk_seed(names):    # قيمة وهمية مختلفة لكل عقدة، وفيها أشكال صعبة
+    S = {n: {'7': {'t': 'نص وهمي ' + n, 'n': i, 'z': 0, 'ok': False}, 'k_%d' % i: 'قيمة "بين علامتين" \\ وسطر\nثان'} for i, n in enumerate(sorted(names))}
+    S['submissions'] = {'7': {'math_h1': {'data': 'data:image/png;base64,' + 'A' * 5000, 'grade': 8}}}; S['tfile'] = {'tres': {'max': 10, 'd': {'t1': {'7': {'num': 8}}}}, 'les': {'k1': {'d': '2026-12-01'}}, 'room': {'note': 'ملاحظة'}}
+    S['daily_nb'] = {'2026-12-15': {'f': {'m0_t': 'درس'}, 'n': 'ملاحظة', 'idx': 2, 'rows': [{'p': 'm', 'n': 'رياضيات', 'd': 45}]}}; S['roster'] = {'7': 'تلميذ وهمي', '8': 'تلميذ وهمي ثان'}; S['settings'] = {'x': {'y': 1.5}}; S['tlib_file'] = {'a': ['جزء 1', 'جزء 2']}; S['announcement'] = 'إعلان وهمي'; S['events'] = {'e1': {'title': 'مناسبة وهمية', 'date': '2026-12-20', 'type': 'other'}}
+    return S
+def t_backup(E, R):
+    need = bk_nodes(E.index); m = re.search(r"var BK_N=\{(.*?)\n?\};\nvar BK=", E.index, re.S); have = set(re.findall(r"(\w+):\[", m.group(1))) if m else set()
+    R.check('كل عقدة يستعملها التطبيق (%d) موجودة في النسخة، ولا اسم زائد' % len(need), have == need and len(need) > 70, [sorted(need - have), sorted(have - need)])
+    SD = bk_seed(need); now = '2026-12-15T09:00:00Z'; EMP = ('polls', 'certs', 'reopen')
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(M=None, who='t', seed=None):
+            pg = E.app(who=who, theme=th, seed=seed or dict(SD, **{k: None for k in EMP}), now=now); pg.evaluate("goTo('reports')") if who == 't' else None; pg.wait_for_timeout(1200); pg.evaluate(BK_CAP); pg.evaluate("m=>{__M=m||{}}", M); return pg
+        def run(pg, js='backupAll()', wait=2500): pg.evaluate("()=>{%s;0}" % js); pg.wait_for_timeout(wait); return box(pg)
+        box = lambda pg: pg.evaluate("()=>(document.getElementById('bkBox')||{innerText:''}).innerText")
+        press = lambda pg, t: pg.evaluate("t=>{const b=[...document.querySelectorAll('#bkBox button')].find(b=>b.textContent.includes(t));if(b)b.click();return !!b}", t)
+        def got(pg):    # الملف الذي نزل، واسمه
+            x = pg.evaluate("()=>__F.length?__F[__F.length-1].text():null"); n = pg.evaluate("__N"); pg.evaluate("()=>{__F.length=0;__N.length=0}")
+            try: return json.loads((x or 'null').lstrip('\ufeff')), n
+            except ValueError: return None, n
+        live = lambda pg: pg.evaluate("async L=>{const o={};for(const r of L){const v=(await __R0.call(fdb,r).once('value')).val();if(v!=null)o[r]=v}return o}", sorted(need))
+        # 1) كاملة
+        pg = start(); t = run(pg); J, n = got(pg); L = live(pg); J = J or {}; D = J.get('data') or {}
+        c('الملف فيه كل العقد كما هي في السحابة، ومعها الصور والملفات', D == L and len(L) == len(need) - len(EMP) and D['submissions']['7']['math_h1']['data'].endswith('AAAA'), [sorted(set(L) - set(D)), [k for k in L if D.get(k) != L[k]][:5]])
+        N = J.get('nodes') or {}; lv = lambda v: 0 if v is None else 1 if not isinstance(v, (dict, list)) else sum(lv(x) for x in (v.values() if isinstance(v, dict) else v))
+        c('العدّ في الملف صحيح لكل عقدة، والفارغة مذكورة فارغة', J.get('complete') is True and J.get('end') == 1 and J.get('count') == len(N) == len(need) and all(N[k]['l'] == lv(L[k]) and N[k]['st'] == 'ok' for k in L) and all(N[k]['st'] == 'empty' for k in EMP), {k: N.get(k) for k in EMP})
+        c('التقرير: لا شيء فشل، والأعداد مطابقة، والاسم backup-2026-12-15.json', n == ['backup-2026-12-15.json'] and 'كاملة' in t and 'فشلت: 0' in t and 'فارغة: %d' % len(EMP) in t and 'القيم المحفوظة: %d' % sum(lv(v) for v in L.values()) in t, [n, t[:300]])
+        c('النسخة لا تكتب شيئًا في القاعدة، ولا أخطاء', not pg.evaluate('__W') and not pg.errs, [pg.evaluate('__W')[:3], pg.errs[:2]]); pg.context.close()
+        # 2) قراءة تفشل: لا نسخة كاذبة
+        pg = start({'roster': 'fail', 'chats': 'deny'}); t = run(pg); J, n = got(pg); c('قسمان فشلا: لا ينزل ملف كأنه سليم، والتقرير يسمّيهما ويذكر السبب', not n and 'ناقصة' in t and 'قائمة القسم' in t and 'المحادثات' in t and 'رفضتها قواعد' in t, [n, t[:400]])
+        b = press(pg, 'الناقصة'); pg.wait_for_timeout(300); J, n = got(pg); J = J or {}; c('«نزّل النسخة الناقصة»: الاسم والملف يقولان إنها ناقصة، والفاشل ليس «فارغًا»', b and n == ['backup-2026-12-15-ناقصة.json'] and J.get('complete') is False and J['nodes']['roster']['st'] == 'fail' and 'roster' not in J['data'], [n, (J.get('nodes') or {}).get('roster')])
+        pg.evaluate("__M={}"); b = press(pg, 'أعد قراءة'); pg.wait_for_timeout(900); J, n = got(pg); J = J or {}; c('«أعد قراءة ما فشل»: تكتمل النسخة وتنزل وحدها', b and n == ['backup-2026-12-15.json'] and J.get('complete') is True and J.get('data') == live(pg) and 'كاملة' in box(pg), [n, box(pg)[:200]]); pg.context.close()
+        # 3) شبكة لا تجيب، أو دون إنترنت
+        pg = start({'*': 'hang'}); t = run(pg, wait=3000); J, n = got(pg); c('السحابة لا تجيب: يتوقف بعد 3 محاولات ويقول ذلك، ولا ينزل ملف', not n and 'فشلت: %d' % len(need) in t and 'توقفتُ' in t, [n, t[:200]]); pg.context.close()
+        pg = start(); pg.context.set_offline(True); t = run(pg, wait=900); J, n = got(pg); pg.context.set_offline(False); c('دون إنترنت: لا ملف، والسبب مذكور', not n and 'لا إنترنت' in t, [n, t[:200]]); pg.context.close()
+        # 4) تعديلات الهاتف، والتلميذ، والوضوح
+        pg = start(); pg.evaluate("localStorage.setItem('dn_q',JSON.stringify({'2026-12-15':{'f/m0_t':{v:'x',b:null}}}))"); t = run(pg); g = pg.evaluate("()=>{const e=document.querySelector('.bk');if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return [s.color,s.backgroundColor,r.left>=0&&r.right<=innerWidth]}")
+        c('تعديل في الهاتف لم يصل: التقرير يقول إنه ليس في النسخة', '1 من التعديلات لم تصل' in t, t[:300]); c('التقرير مقروء وداخل الشاشة', bool(g) and lum_gap(g[0], g[1]) >= 7 and g[2], g); pg.context.close()
+        pg = start(who='s7'); pg.evaluate("()=>{try{backupAll()}catch(e){}}"); pg.wait_for_timeout(900); J, n = got(pg); c('حساب التلميذ لا ينزّل نسخة', not n and any('للأستاذ فقط' in x for x in pg.evaluate('__A')), [n, pg.evaluate('__A')]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
