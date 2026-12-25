@@ -5,12 +5,12 @@
    فحص نسخة أخرى:         python3 tools/run_tests.py --root /path/to/copy
    لا اتصال بالإنترنت، ولا بيانات حقيقية، ولا كتابة داخل المستودع."""
 import sys; sys.dont_write_bytecode = True
-import os, re, json, time, shutil, tempfile, threading, functools, subprocess, traceback, http.server, urllib.parse
+import os, re, json, time, datetime, shutil, tempfile, threading, functools, subprocess, traceback, http.server, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.311', 'said-v129'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.312', 'said-v130'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1590,7 +1590,41 @@ def t_restore(E, R):
         t = load(pg, fp('ok.json')); c('ثم ملف سليم: يُقبل', 'roster' in btns(pg) and 'رُفض' not in t, t[:200]); g = pg.evaluate("()=>{const e=document.querySelector('#brBox .bk');if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return [s.color,s.backgroundColor,r.left>=0&&r.right<=innerWidth,e.scrollWidth<=e.clientWidth+1]}"); c('المعاينة مقروءة وداخل الشاشة', bool(g) and lum_gap(g[0], g[1]) >= 7 and g[2] and g[3], g); pg.context.close()
     shutil.rmtree(tmp, ignore_errors=True)
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore)]
+# ---------- 30: ملف العمل التربوي لفترة طويلة ----------
+def t_visitlong(E, R):
+    d0, now, NB = datetime.date(2026, 9, 21), '2026-12-24T17:00:00Z', {}
+    for i in range(248):    # كل أيام الدراسة من 21-09-2026 إلى 26-05-2027، إلا يومًا خاليًا
+        d = d0 + datetime.timedelta(i)
+        if d.weekday() not in (4, 5) and d.isoformat() != '2026-12-01': NB[d.isoformat()] = {'f': {'m0_t': 'درس ' + d.isoformat()}, 'n': '', 'idx': (d.weekday() + 1) % 7}
+    PRE = """()=>{window.__P=[];window.__A=[];window.__M='';window.__W=[];window.alert=m=>__A.push(String(m));window.confirm=m=>{__A.push('سؤال: '+m);return true};const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t===20000?250:t===12000?1500:t,...a);
+      window.print=()=>{const r=document.getElementById('dnPrintRoot');__P.push({d:r?[...r.querySelectorAll('.dns')].map(e=>(/درس (\\d{4}-\\d\\d-\\d\\d)/.exec(e.innerText)||[0,'?'])[1]):[],t:r?[...r.querySelectorAll('.tt')].map(e=>e.textContent):[],pdf:window.__PDF_MODE||0});setTimeout(()=>window.dispatchEvent(new Event('afterprint')),30)};
+      const o=fdb.ref;fdb.ref=function(p){const r=o.apply(this,arguments),n=r.once;r.once=function(){if(__M&&p==='daily_nb/'+__M)return Promise.reject(new Error('net'));if(__M==='slow'&&p==='homework')return new Promise(k=>st(()=>k(n.apply(r,arguments)),900));return n.apply(r,arguments)};['set','update','remove'].forEach(m=>{const f=r[m];r[m]=function(){if((p||'').startsWith('daily_nb'))__W.push(p);return f.apply(r,arguments)}});return r}}"""
+    days = lambda a, b: [k for k in sorted(NB) if a <= k <= b]
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(at=now): pg = E.app(theme=th, seed={'daily_nb': NB}, now=at); pg.evaluate(PRE); pg.evaluate("tfOpen()"); pg.wait_for_timeout(400); pg.evaluate("tfTab('visit')"); pg.wait_for_timeout(500); return pg
+        def go(pg, js, a=None, b=None):    # يضبط الفترة كما يفعل الأستاذ، ثم يجهّز، وينتظر الطباعة أو التنبيه
+            pg.evaluate("([a,b])=>{if(a)document.getElementById('vs_from').value=a;if(b)document.getElementById('vs_to').value=b;__P.length=__A.length=0}", [a, b]); pg.evaluate("()=>{%s;0}" % js); pg.wait_for_function("()=>__P.length||__A.length||/⚠️ (?!لم تُحمَّل)/.test(document.getElementById('vs_st').innerText)", timeout=90000); pg.wait_for_timeout(150)
+            return pg.evaluate("()=>({p:__P.splice(0),a:__A.splice(0),st:document.getElementById('vs_st').innerText})")
+        miss = lambda r, want: [len(r['p']), len(r['p'][0]['d']) if r['p'] else 0, len(want), [x for x in want if not r['p'] or x not in r['p'][0]['d']][:4], r['a'][:1]]
+        # من بداية السنة إلى اليوم: كما يفتحها الأستاذ، دون تغيير الفترة
+        pg = start(); r = go(pg, 'visitPrint()'); w = days('2026-09-21', '2026-12-24')
+        c('من بداية السنة إلى 24 ديسمبر: كل الأيام المكتوبة (%d) تُطبع بالترتيب' % len(w), len(w) == 68 and r['p'] and r['p'][0]['d'] == w, miss(r, w)); c('اليوم الخالي يُذكر، والعدد في الرسالة صحيح', '(68 يوم' in r['st'] and '2026-12-01' in r['st'], r['st'][:200]); c('الطباعة لا تكتب في الكراس، ولا أخطاء', not pg.evaluate('__W') and not pg.errs, [pg.evaluate('__W')[:2], pg.errs[:2]])
+        T = lambda r: ' '.join(r['p'][0]['t']) if r['p'] else ''; c('سجل المناداة لكل الأشهر، ومنها ديسمبر', all(('سجل المناداة — ' + m) in T(r) for m in ('سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر')), [x for x in (r['p'][0]['t'] if r['p'] else []) if 'المناداة' in x])
+        r = go(pg, 'visitSummary()'); c('وكذلك في ملف الملخصات للسنة', 'سجل المناداة — ديسمبر' in T(r) and r['p'][0]['d'] == [], [x for x in (r['p'][0]['t'] if r['p'] else []) if 'المناداة' in x])
+        r = go(pg, 'visitWeek(12)'); w = days('2026-12-06', '2026-12-10'); c('ملف أسبوع واحد كما كان: أيامه الخمسة وحدها', len(w) == 5 and r['p'] and r['p'][0]['d'] == w, miss(r, w)); pg.context.close()
+        # فترات بحدود دقيقة
+        pg = start()
+        for a, b, nm in (('2026-10-04', '2026-12-04', '62 يومًا بالضبط'), ('2026-10-04', '2026-12-06', '64 يومًا'), ('2026-11-22', '2026-12-24', 'فترة قصيرة')): r = go(pg, 'visitPrint()', a, b); w = days(a, b); c('%s: %d يومًا مكتوبًا، لا ينقص واحد' % (nm, len(w)), r['p'] and r['p'][0]['d'] == w, miss(r, w))
+        # يوم بعد الحد القديم لا يصل
+        pg.evaluate("__M='2026-12-20'"); r = go(pg, 'visitPrint()', '2026-09-20', '2026-12-24'); c('يوم من ديسمبر لا يصل من السحابة: لا طباعة، وتنبيه باسمه', not r['p'] and len(r['a']) == 1 and 'الأحد 20 ديسمبر' in r['a'][0], r['a'] or miss(r, []))
+        # تاريخ خاطئ
+        pg.evaluate("__M=''"); r = go(pg, 'visitPrint()', '2026-09-20', '2036-12-24'); c('فترة أطول من سنة: رسالة، لا ملف مبتور', not r['p'] and len(r['a']) == 1 and 'أطول من سنة' in r['a'][0], r['a'] or [len(r['p']), r['st'][:80]])
+        # ملف طويل يتجاوز مهلة PDF
+        pg.evaluate("__M='slow'"); r = go(pg, "pdfGo(function(){visitPrint()},'x')", '2026-09-20', '2026-12-24'); c('التجهيز يتجاوز المهلة وقد اخترت PDF: يخرج PDF لا نافذة طباعة', r['p'] and r['p'][0]['pdf'] == 1, [x['pdf'] for x in r['p']]); pg.evaluate("window.__PDF_MODE=0"); r = go(pg, 'visitPrint()'); c('... وزر الطباعة يبقى طباعة', r['p'] and r['p'][0]['pdf'] == 0, [x['pdf'] for x in r['p']]); pg.context.close()
+        if th == 'light': pg = start('2027-05-26T17:00:00Z'); r = go(pg, 'visitPrint()'); w = days('2026-09-21', '2027-05-26'); c('السنة الدراسية كلها (%d يومًا) في ملف واحد' % len(w), len(w) > 170 and r['p'] and r['p'][0]['d'] == w, miss(r, w)); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
