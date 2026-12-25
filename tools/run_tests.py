@@ -1321,6 +1321,21 @@ def t_notebook(E, R):
         pg = start(local={'dn_' + D: dict(old, s=1)}); pg.evaluate("__MODE='fail'"); pg.evaluate(RP); pg.wait_for_timeout(700); c('تبديل كلمة والقراءة فشلت: لا يتغير شيء، وتنبيه', db(pg) == DAY and any('لم أبدّل' in x for x in pg.evaluate('__A')), [db(pg), pg.evaluate('__A')])
         pg.evaluate("__MODE=''"); pg.evaluate(RP); pg.wait_for_timeout(1300); c('تبديل كلمة والشبكة سليمة: في نص السحابة لا في نسخة الهاتف', db(pg) == with_({'m0_t': 'حصة 1', 'm1_t': 'حصة 2'}) and see(pg, 'm0_t') == 'حصة 1', [db(pg), see(pg, 'm0_t')]); pg.context.close()
         pg = start(); pg.context.set_offline(True); pg.evaluate("dnClear()"); pg.wait_for_timeout(300); pg.context.set_offline(False); pg.wait_for_timeout(600); a = db(pg); pg.evaluate("dnClear()"); pg.wait_for_timeout(700); c('«مسح هذا اليوم»: يتوقف دون إنترنت، ويعمل مع الشبكة', a == DAY and db(pg) is None and see(pg, 'm0_t') == '' and not pg.errs, [a, db(pg), pg.errs[:2]]); pg.context.close()
+        # 9) تعديل أُرسل ولم يصل تأكيده، ثم كُتب غيره في الخانة نفسها
+        SENT = "()=>{const o=fdb.ref;window.__L=[];window.__ACK=[];fdb.ref=function(p){const r=o.apply(this,arguments);if((p||'').startsWith('daily_nb')){const u=r.update;r.update=function(v){if(__MODE!=='late')return u.apply(r,arguments);const c=JSON.parse(JSON.stringify(v));return new Promise(k=>{__L.push(()=>__R0.call(fdb,p).update(c));__ACK.push(k)})}}return r}}"; go = lambda pg: pg.evaluate("()=>{__MODE='';return Promise.all(__L.splice(0).map(f=>f())).then(()=>1)}")
+        def lost(pg, *vals):    # كل قيمة تُرسل ولا يصل تأكيدها، والأخيرة تُكتب بعد انقطاع الشبكة
+            pg.evaluate(SENT); pg.evaluate("__MODE='late'")
+            for v in vals[:-1]: ty(pg, 'm0_t', v)
+            pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_t', vals[-1])
+        for vals, nm in ((('قيمة 1', 'قيمة 2'), 'قيمة واحدة'), (('قيمة 1', '', 'قيمة 2'), 'قيمة ثم مسح'), (('قيمة 1', 'درس 1'), 'ثم رجوع إلى النص الأصلي')):
+            pg = start(); lost(pg, *vals); n = pg.evaluate('__L.length'); q = pg.evaluate("()=>((JSON.parse(localStorage.getItem('dn_q')||'{}')['%s']||{})['f/m0_t']||{}).s" % D); go(pg); pg.context.set_offline(False); pg.wait_for_timeout(1000); pg.evaluate("__ACK.splice(0).forEach(f=>f())"); pg.wait_for_timeout(400); a = db(pg)
+            c('أُرسلت ولم تُؤكَّد (%s)، ثم كُتب غيرها: يصل آخر ما كُتب، ولا تعارض' % nm, n >= len(vals) - 1 and q == [v or None for v in vals[:-1]] and a == with_({'m0_t': vals[-1]}) and see(pg, 'm0_t') == vals[-1] and 'مختلفان' not in bar(pg) and 'محفوظ في السحابة' in bar(pg), [n, q, a, see(pg, 'm0_t'), bar(pg)]); pg.context.close()
+        for cl, nm, want in ((with_({'m0_t': 'قيمة 1'}), 'وصلت الأولى', 1), (with_({'m0_t': 'قيمة 1', 'm1_m': 'من الحاسوب'}), 'وصلت الأولى وكتب جهاز آخر في خانة غيرها', 1), (DAY, 'لم تصل الأولى', 1), (with_({'m0_t': 'نص الحاسوب'}), 'وكتب جهاز آخر في الخانة نفسها', 0)):
+            pg = start(); lost(pg, 'قيمة 1', 'قيمة 2'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+            p2 = E.app(theme=th, seed={'daily_nb': {D: cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2500); a = db(p2); p2.evaluate("dnOpen(2)"); p2.wait_for_timeout(600); t = bar(p2)
+            if want: c('أُغلق التطبيق قبل وصول التأكيد، %s: يصل آخر ما كُتب، ولا تعارض' % nm, a == dict(cl, f=dict(cl['f'], m0_t='قيمة 2')) and see(p2, 'm0_t') == 'قيمة 2' and 'مختلفان' not in t, [a, t])
+            else: c('أُغلق التطبيق قبل وصول التأكيد، %s: يبقى التعارض الحقيقي ظاهرًا' % nm, a == cl and 'مختلفان (1)' in t and 'قيمة 2' in t and 'نص الحاسوب' in t, [a, t])
+            ctx.close()
         # 8) وضوح الشريط
         pg = start(mode='fail'); g = pg.evaluate("()=>{const e=document.querySelector('.dnb');if(!e)return 0;const n=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},s=getComputedStyle(e),a=n(s.color),b=n(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}"); c('رسالة الشريط مقروءة (تباين 7 فأكثر)', g >= 7, g); pg.context.close()
 

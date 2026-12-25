@@ -4385,7 +4385,7 @@ function dnDateChange(v){if(!v)return;if(v<DN_START){alert('الكراس الي�
 /* ===== 151.305 — حفظ الكراس اليومي خانةً خانة =====
    كل يوم يُقرأ من السحابة أولًا، ولا يُرسل إليها إلا ما تغيّر.
    M: اليوم كما يُعرض (ونسخته في الهاتف dn_<التاريخ>، s=1 بعد أول قراءة) · RD: أيام قُرئت · PS: حالة القراءة
-   Q: تعديلات لم تؤكّدها السحابة {اليوم:{الخانة:{v الجديد, b ما كان قبلها}}} · CF: خانات فيها نصان مختلفان، يبقى نص السحابة ويختار الأستاذ */
+   Q: تعديلات لم تؤكّدها السحابة {اليوم:{الخانة:{v الجديد, b ما كان قبلها, s كل ما أرسله هذا الهاتف ولم يتأكد}}} · CF: خانات فيها نصان مختلفان، يبقى نص السحابة ويختار الأستاذ */
 var NBS=(function(){
 function lget(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -4401,14 +4401,14 @@ function day(d){if(!M[d]){var l=lget('dn_'+d,null);M[d]=norm(l,!l||l.s?1:0);}ret
 function wd(d){return new Date(d+'T00:00:00').getDay();}
 function store(d){if(d)lset('dn_'+d,M[d]);var a=lset('dn_q',Q),b=lset('dn_cf',CF);QOK=a&&b;bar();}
 function cnt(){var n=0;Object.keys(Q).forEach(function(d){n+=Object.keys(Q[d]).length;});return n;}
-function put(d,p,v){v=T(v);var o=day(d),a=get(o,p);if(v===a)return false;Q[d]=Q[d]||{};Q[d][p]={v:v,b:Q[d][p]?Q[d][p].b:a};wr(o,p,v);store(d);return true;}
-function send(d){var q=Q[d],P=q?Object.keys(q):[],F=db();if(!P.length)return Promise.resolve(true);if(!RD[d]||!F||off())return Promise.resolve(false);var up={idx:wd(d)},S={};P.forEach(function(p){up[p]=q[p].v;S[p]=q[p];});
+function put(d,p,v){v=T(v);var o=day(d),a=get(o,p);if(v===a)return false;Q[d]=Q[d]||{};var e=Q[d][p];Q[d][p]={v:v,b:e?e.b:a,s:(e&&e.s)||[]};wr(o,p,v);store(d);return true;}
+function send(d){var q=Q[d],P=q?Object.keys(q):[],F=db();if(!P.length)return Promise.resolve(true);if(!RD[d]||!F||off())return Promise.resolve(false);var up={idx:wd(d)},S={};P.forEach(function(p){var e=q[p],L=e.s=e.s||[];if(L.indexOf(e.v)<0)L.push(e.v);up[p]=e.v;S[p]=e;});store();
  FL[d]=(FL[d]||0)+1;try{return F.ref('daily_nb/'+d).update(up).then(function(){FL[d]--;ERR=0;P.forEach(function(p){if(Q[d]&&Q[d][p]===S[p])delete Q[d][p];});if(Q[d]&&!Object.keys(Q[d]).length)delete Q[d];store();return true;}).catch(function(){FL[d]--;ERR=1;bar();return false;});}catch(e){FL[d]--;ERR=1;bar();return Promise.resolve(false);}}
 function clash(d,p,m,c){CF=CF.filter(function(x){return !(x.d===d&&x.p===p);});CF.push({d:d,p:p,m:m,c:c});}
 /* وصل اليوم من السحابة: تُقارن به تعديلات هذا الهاتف، ولا تُمحى خانة تغيّرت في جهاز آخر */
 function take(d,v){commit();var l=day(d),c=norm(v,1),q=Q[d]||{};
  if(!l.s)paths(l).forEach(function(p){if(q[p])return;var x=get(l,p),y=get(c,p);if(x===y)return;if(y==null)q[p]={v:x,b:null};else clash(d,p,x,y);});
- Object.keys(q).forEach(function(p){var y=get(c,p);if(y===q[p].v){if(!FL[d])delete q[p];}else if(y!==q[p].b){clash(d,p,q[p].v,y);delete q[p];}else wr(c,p,q[p].v);});
+ Object.keys(q).forEach(function(p){var y=get(c,p);if(y===q[p].v){if(!FL[d])delete q[p];}else if(y!==q[p].b&&(q[p].s||[]).indexOf(y)<0){clash(d,p,q[p].v,y);delete q[p];}else wr(c,p,q[p].v);});
  if(Object.keys(q).length)Q[d]=q;else delete Q[d];M[d]=c;RD[d]=1;PS[d]='ok';store(d);fill(d);send(d);return c;}
 function typing(d){var a=document.activeElement;if(!a||a.disabled||!/\bdnf\b/.test(a.className||''))return false;var s=a.closest('#dnSheet');return !!s&&s.__d===d;}
 function read(d){return new Promise(function(ok,no){var F=db();if(!F||navigator.onLine===false)return no(new Error('net'));var t=setTimeout(function(){no(new Error('slow'));},WAIT);
