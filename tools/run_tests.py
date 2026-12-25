@@ -10,7 +10,7 @@ import os, re, json, time, datetime, shutil, tempfile, threading, functools, sub
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.315', 'said-v133'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.316', 'said-v134'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1094,10 +1094,15 @@ def lum_gap(a, b):
         v = [int(x) / 255 for x in re.findall(r'\d+', s)[:3]]; v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]; return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
     x, y = sorted((L(a), L(b))); return (y + .05) / (x + .05)
 
+# إغلاق التطبيق وهو دون إنترنت. حين ينفصل المتصفح الآلي عن صفحة يغلقها، يعود إليها الإنترنت لحظة قبل أن تموت، فترسل ما في
+# طابورها إلى سحابتها الوهمية (وهي لها وحدها)، فيبدو أن ما كُتب ضاع. هنا تُقطع الصفحة عن سحابتها أولًا، ثم يعود الإنترنت عمدًا، ثم تُغلق
+QUIT = "()=>{window.__DEAD=1;const h=()=>new Promise(()=>{});fdb.ref=()=>({once:h,set:h,update:h,remove:h,on(){},off(){},push:h,transaction:h})}"
+def quit_off(pg): ctx = pg.context; pg.evaluate(QUIT); ctx.set_offline(False); pg.wait_for_timeout(150); pg.close()
+
 # ---------- 21 ----------
 # نموذج Firebase في الاختبار: دون إنترنت تبقى الكتابة في ذاكرة الصفحة وحدها، وتُرسل عند عودته ما دامت الصفحة مفتوحة، ولا تجيب القراءة
 MARKS_PRE = """()=>{window.__A=[];window.alert=m=>__A.push(String(m));window.confirm=()=>true;window.__MODE='';window.__W=[];const HOLD=[];window.__R0=fdb.ref;
-      window.addEventListener('online',()=>HOLD.splice(0).forEach(f=>f()));
+      window.addEventListener('online',()=>{if(!window.__DEAD)HOLD.splice(0).forEach(f=>f())});
       fdb.ref=function(p){const r=__R0.apply(this,arguments),o=r.once,tr=(p||'').startsWith('tfile/tres');
         if(tr)r.once=function(){if(__MODE==='fail')return Promise.reject(new Error('net'));if(__MODE==='hang')return new Promise(()=>{});if(!navigator.onLine)return new Promise(s=>HOLD.push(()=>s(o.apply(r,arguments))));return o.apply(r,arguments)};
         ['set','update','remove'].forEach(m=>{const f=r[m];if(tr)r[m]=function(v){if(__MODE==='deny')return Promise.reject({code:'PERMISSION_DENIED'});__W.push([m,m==='update'?Object.keys(v).sort():p]);const c=v===undefined?v:JSON.parse(JSON.stringify(v));if(!navigator.onLine)return new Promise(s=>HOLD.push(()=>s(f.call(r,c))));return f.call(r,c)}});return r}}"""
@@ -1161,7 +1166,7 @@ def t_marks(E, R):
         c('عاد الإنترنت: تُرسل وحدها، وعلامة الجهاز الآخر تبقى وتظهر', diff(CL, db(pg)) == {'d/t1/7/geo': 5, 'd/t1/7/num': 9, 'd/t1/8/mes': 2} and see(pg, '8', 'mes') == '2' and 'محفوظة في السحابة' in st(pg), [diff(CL, db(pg)), st(pg)]); pg.context.close()
         # 4) دون إنترنت ثم أُغلق التطبيق
         for cl, nm in ((CL, 'لا أحد غيّر شيئًا'), (dict(CL, u=99999999999999, d=dict(CL['d'], t3={'8': {'num': 1}})), 'جهاز آخر كتب بعدها')):
-            pg = start(); ctx = pg.context; ctx.set_offline(True); pg.wait_for_timeout(200); ty(pg, '7', 'geo', '5'); pg.close(); ctx.set_offline(False)
+            pg = start(); ctx = pg.context; ctx.set_offline(True); pg.wait_for_timeout(200); ty(pg, '7', 'geo', '5'); quit_off(pg)
             p2 = E.app(theme=th, seed={'tfile': {'tres': cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(1800); d1 = diff(cl, db(p2)); p2.evaluate("trOpen()"); p2.wait_for_timeout(500)
             c('كُتبت دون إنترنت وأُغلق التطبيق، %s: تُرسل وحدها عند فتحه، قبل فتح الورقة' % nm, d1 == {'d/t1/7/geo': 5}, d1); c('... وتظهر في الورقة (%s)' % nm, see(p2, '7', 'geo') == '5', see(p2, '7', 'geo')); ctx.close()
         # 5) الخانة نفسها تغيّرت في جهاز آخر أثناء الانقطاع
@@ -1199,13 +1204,13 @@ def t_marks(E, R):
             c('أُرسلت ولم تُؤكَّد (%s)، ثم كُتب غيرها: يصل آخر ما كُتب، ولا تعارض' % nm, n >= len(vals) - 1 and q == [int(v) if v else None for v in vals[:-1]] and g == ({} if w == flat(CL)[path] else {path: w}) and 'مختلفتان' not in s and 'محفوظة في السحابة' in s, [n, q, g, s]); pg.context.close()
         def cloud(**k): o = json.loads(json.dumps(CL)); o['d']['t1']['7'].update(k); return o
         for cl, nm, want in ((cloud(num=5), 'وصلت الأولى', 1), (cloud(num=5, geo=3), 'وصلت الأولى وكتب جهاز آخر في خانة غيرها', 1), (CL, 'لم تصل الأولى', 1), (cloud(num=4), 'وكتب جهاز آخر في الخانة نفسها', 0)):
-            pg = start(); lost(pg, 'num', '5', '9'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+            pg = start(); lost(pg, 'num', '5', '9'); ctx = pg.context; quit_off(pg)
             p2 = E.app(theme=th, seed={'tfile': {'tres': cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2000); g = diff(cl, db(p2)); p2.evaluate("trOpen()"); p2.wait_for_timeout(600); s = st(p2)
             if want: c('أُغلق التطبيق قبل وصول التأكيد، %s: يصل آخر ما كُتب، ولا تعارض' % nm, g == {'d/t1/7/num': 9} and see(p2, '7', 'num') == '9' and 'مختلفتان' not in s, [g, s])
             else: c('أُغلق التطبيق قبل وصول التأكيد، %s: يبقى التعارض الحقيقي ظاهرًا' % nm, g == {} and see(p2, '7', 'num') == '4' and 'مختلفتان (1)' in s and 'ضع 9' in s, [g, s])
             ctx.close()
         # القراءة قد تُظهر ما أرسله الهاتف قبل أن تؤكده السحابة: لا يُنسى حتى التأكيد
-        pg = start(); pg.evaluate(SENT); pg.evaluate("__MODE='late'"); ty(pg, '7', 'num', '5'); other(pg, 'd/t1/7/num', 5); pg.evaluate("window.dispatchEvent(new Event('online'))"); pg.wait_for_timeout(500); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, '7', 'num', '9'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+        pg = start(); pg.evaluate(SENT); pg.evaluate("__MODE='late'"); ty(pg, '7', 'num', '5'); other(pg, 'd/t1/7/num', 5); pg.evaluate("window.dispatchEvent(new Event('online'))"); pg.wait_for_timeout(500); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, '7', 'num', '9'); ctx = pg.context; quit_off(pg)
         p2 = E.app(theme=th, seed={'tfile': {'tres': CL}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2000); g = diff(CL, db(p2)); p2.evaluate("trOpen()"); p2.wait_for_timeout(600); s = st(p2); c('ظهرت العلامة في القراءة قبل التأكيد ثم لم تصل، وأُغلق التطبيق: يصل آخر ما كُتب، ولا تعارض', g == {'d/t1/7/num': 9} and 'مختلفتان' not in s, [g, s]); ctx.close()
 
 # ---------- 22 ----------
@@ -1322,7 +1327,7 @@ def t_notebook(E, R):
         # 4) دون إنترنت
         pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_o', 'بلا إنترنت'); t = bar(pg); g = db(pg); other(pg, 'f/m1_m', 'من الحاسوب'); pg.context.set_offline(False); pg.wait_for_timeout(900)
         c('كتابة دون إنترنت: تبقى في الهاتف، وتُرسل وحدها حين يعود، وما كتبه جهاز آخر يبقى', 'لا إنترنت' in t and '1' in t and g == DAY and db(pg) == with_({'m0_o': 'بلا إنترنت', 'm1_m': 'من الحاسوب'}) and see(pg, 'm1_m') == 'من الحاسوب', [t, db(pg)]); pg.context.close()
-        pg = start(); ctx = pg.context; ctx.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_o', 'بلا إنترنت'); pg.close(); ctx.set_offline(False); cl = with_({'a0_t': 'من الحاسوب'})
+        pg = start(); ctx = pg.context; ctx.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_o', 'بلا إنترنت'); quit_off(pg); cl = with_({'a0_t': 'من الحاسوب'})
         p2 = E.app(theme=th, seed={'daily_nb': {D: cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2500); a = db(p2); c('كتابة دون إنترنت ثم إغلاق التطبيق: تُرسل عند فتحه دون فتح الكراس', a == with_({'a0_t': 'من الحاسوب', 'm0_o': 'بلا إنترنت'}), a); ctx.close()
         pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, 'm0_t', 'نص الهاتف'); other(pg, 'f/m0_t', 'نص الحاسوب'); pg.context.set_offline(False); pg.wait_for_timeout(900); t = bar(pg)
         c('الخانة نفسها من جهازين: نص الجهاز الآخر لا يُمحى بصمت، ويظهر النصان', db(pg)['f']['m0_t'] == 'نص الحاسوب' and see(pg, 'm0_t') == 'نص الحاسوب' and 'نص الهاتف' in t, [db(pg), t]); pg.context.close()
@@ -1353,7 +1358,7 @@ def t_notebook(E, R):
             pg = start(); lost(pg, *vals); n = pg.evaluate('__L.length'); q = pg.evaluate("()=>((JSON.parse(localStorage.getItem('dn_q')||'{}')['%s']||{})['f/m0_t']||{}).s" % D); go(pg); pg.context.set_offline(False); pg.wait_for_timeout(1000); pg.evaluate("__ACK.splice(0).forEach(f=>f())"); pg.wait_for_timeout(400); a = db(pg)
             c('أُرسلت ولم تُؤكَّد (%s)، ثم كُتب غيرها: يصل آخر ما كُتب، ولا تعارض' % nm, n >= len(vals) - 1 and q == [v or None for v in vals[:-1]] and a == with_({'m0_t': vals[-1]}) and see(pg, 'm0_t') == vals[-1] and 'مختلفان' not in bar(pg) and 'محفوظ في السحابة' in bar(pg), [n, q, a, see(pg, 'm0_t'), bar(pg)]); pg.context.close()
         for cl, nm, want in ((with_({'m0_t': 'قيمة 1'}), 'وصلت الأولى', 1), (with_({'m0_t': 'قيمة 1', 'm1_m': 'من الحاسوب'}), 'وصلت الأولى وكتب جهاز آخر في خانة غيرها', 1), (DAY, 'لم تصل الأولى', 1), (with_({'m0_t': 'نص الحاسوب'}), 'وكتب جهاز آخر في الخانة نفسها', 0)):
-            pg = start(); lost(pg, 'قيمة 1', 'قيمة 2'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+            pg = start(); lost(pg, 'قيمة 1', 'قيمة 2'); ctx = pg.context; quit_off(pg)
             p2 = E.app(theme=th, seed={'daily_nb': {D: cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2500); a = db(p2); p2.evaluate("dnOpen(2)"); p2.wait_for_timeout(600); t = bar(p2)
             if want: c('أُغلق التطبيق قبل وصول التأكيد، %s: يصل آخر ما كُتب، ولا تعارض' % nm, a == dict(cl, f=dict(cl['f'], m0_t='قيمة 2')) and see(p2, 'm0_t') == 'قيمة 2' and 'مختلفان' not in t, [a, t])
             else: c('أُغلق التطبيق قبل وصول التأكيد، %s: يبقى التعارض الحقيقي ظاهرًا' % nm, a == cl and 'مختلفان (1)' in t and 'قيمة 2' in t and 'نص الحاسوب' in t, [a, t])
@@ -1734,7 +1739,53 @@ def t_sheetfit(E, R):
         V = "document.getElementById('vs_from').value='%s';document.getElementById('vs_to').value='%s';['vs_cov','vs_att','vs_plan','vs_wrk','vs_sh','vs_memo','vs_gm','vs_dw','vs_hw','vs_pj','vs_wh'].forEach(i=>{const e=document.getElementById(i);if(e)e.checked=false});document.querySelectorAll('[id^=vs_s_]').forEach(e=>e.checked=false);" % (DY[0], DY[4])
         pg = start(mk="tfOpen();setTimeout(()=>tfTab('visit'),400)"); pg.wait_for_timeout(600); L = pdf(pg, V + "pdfGo(function(){visitPrint()},'x')", 794, 1123); c('ملف العمل PDF: ورقة كل يوم كاملة داخل إطارها', whole(L, DY, pg), brief(L)); L = prn(pg, V + 'visitPrint()', 703, 1032); c('ملف العمل طباعة: كذلك، ولا ورقة أطول من الصفحة', whole(L, DY, pg) and max(x['h'] for x in L) <= 1032, brief(L)); c('لا أخطاء ولا كتابة في ملف العمل', not pg.errs and not pg.evaluate('__W'), pg.errs[:2]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit)]
+# ---------- 34: لا تضيع علامة ----------
+def t_marklive(E, R):
+    now = '2026-12-15T09:00:00Z'; CL = {'u': 100, 'max': 10, 'd': {'t1': {'7': {'num': 8, 'mah': 7}, '8': {'num': 6}}}}; Qs = "()=>JSON.parse(localStorage.getItem('tr_q')||'{}')"
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(ctx=None, js='trOpen()', cl=CL):
+            pg = E.app(theme=th, seed={'tfile': {'tres': cl}}, now=now, ctx=ctx); pg.evaluate(MARKS_PRE)
+            if js: pg.evaluate("()=>{%s}" % js); pg.wait_for_timeout(600)
+            return pg
+        cell = lambda n, k: '#mfOv input[data-n="%s"][data-k="%s"]' % (n, k); q = lambda pg: {p: e['v'] for p, e in pg.evaluate(Qs).items()}
+        val = lambda pg, p: pg.evaluate("p=>__R0.call(fdb,'tfile/tres/'+p).once('value').then(s=>s.val())", p); see = lambda pg, n, k: pg.evaluate("q=>(document.querySelector(q)||{}).value", cell(n, k))
+        def key(pg, sel, *keys):    # كتابة حقيقية بلوحة المفاتيح، والمؤشر يبقى في الخانة
+            pg.click(sel); pg.wait_for_timeout(60)
+            for k in keys: pg.wait_for_timeout(int(k[1:])) if k[0] == '~' else pg.keyboard.press(k) if len(k) > 1 else pg.keyboard.type(k)
+            pg.wait_for_timeout(60)
+        def reopen(ctx, *P): p2 = start(ctx, ''); p2.wait_for_timeout(2300); o = [val(p2, p) for p in P]; p2.close(); return o
+        # 1) كتابة ثم إغلاق والمؤشر في الخانة
+        for off, nm in ((1, 'دون إنترنت'), (0, 'مع إنترنت')):
+            pg = start(); ctx = pg.context
+            if off: ctx.set_offline(True); pg.wait_for_timeout(150)
+            key(pg, cell('7', 'geo'), '5'); a = q(pg); quit_off(pg); o = reopen(ctx, 'd/t1/7/geo'); c('علامة كُتبت وأُغلق التطبيق والمؤشر في الخانة، %s: محفوظة في الهاتف فورًا، وتصل عند فتحه' % nm, a == {'d/t1/7/geo': 5} and o == [5], [a, o]); ctx.close()
+        # 2) الإرسال بعد توقف الكتابة، مرة واحدة
+        pg = start(); key(pg, cell('7', 'geo'), '1', '0'); w0 = pg.evaluate('__W.length'); pg.wait_for_timeout(1300); W = pg.evaluate('__W'); v = val(pg, 'd/t1/7/geo'); f = pg.evaluate("q=>document.activeElement===document.querySelector(q)", cell('7', 'geo')); c('«10» حرفًا حرفًا: تُرسل مرة واحدة بعد توقف الكتابة، والمؤشر باقٍ في الخانة', w0 == 0 and len(W) == 1 and v == 10 and f and q(pg) == {}, [w0, W, v, f]); pg.keyboard.press('Tab'); pg.wait_for_timeout(200); c('... والخروج منها لا يعيد الإرسال', pg.evaluate('__W.length') == 1 and see(pg, '7', 'geo') == '10', pg.evaluate('__W'))
+        key(pg, cell('8', 'geo'), '4'); pg.evaluate("()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}"); pg.wait_for_timeout(100); c('إخفاء التطبيق أثناء الكتابة: تُرسل حالًا', val(pg, 'd/t1/8/geo') == 4, pg.evaluate('__W'))
+        # 3) ما ليس علامة لا يمسّ القديمة
+        key(pg, cell('7', 'num'), 'Backspace'); pg.wait_for_timeout(1100); a = [val(pg, 'd/t1/7/num'), q(pg)]; key(pg, cell('7', 'num'), '9', '~1100', 'Backspace'); pg.wait_for_timeout(1100); b = [val(pg, 'd/t1/7/num'), q(pg)]; c('خانة مُسحت ولم يُخرج منها: العلامة القديمة باقية', a == [8, {}] and b == [8, {}], [a, b]); pg.keyboard.press('Tab'); pg.wait_for_timeout(300); c('... والخروج منها فارغة يمسحها كما كان', val(pg, 'd/t1/7/num') is None and see(pg, '7', 'num') == '', val(pg, 'd/t1/7/num'))
+        pg.evaluate("__A.length=0"); key(pg, cell('8', 'num'), '1', '~1100', '5', '~1100'); a = val(pg, 'd/t1/8/num'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300); A = pg.evaluate('__A'); c('«15» والحد 10، وبينهما توقف: تُرفض مع تنبيه، وترجع 6 القديمة لا 1', a == 6 and val(pg, 'd/t1/8/num') == 6 and see(pg, '8', 'num') == '6' and len(A) == 1 and 'العلامة القديمة: 6' in A[0], [a, val(pg, 'd/t1/8/num'), A]); c('لا أخطاء في ورقة العلامات', not pg.errs, pg.errs[:2]); pg.context.close()
+        # 4) بقية الخانات التي تكتب في العلامات
+        pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(150); key(pg, '#mfOv input.ntx[data-n="7"]', 'أ', 'ب'); pg.evaluate("()=>[...document.querySelectorAll('#mfOv #tr_ce')][0].click()"); pg.wait_for_timeout(400); key(pg, cell('7', 'ort'), '9'); a = q(pg); c('الملاحظة وورقة التقويم المستمر: تُحفظان أثناء الكتابة', a.get('d/t1/7/note') == 'أب' and a.get('d/t1/7/ort') == 9, a); pg.context.close()
+        pg = start(); pg.evaluate("()=>document.querySelector('#mfOv #tr_an').click()"); pg.wait_for_timeout(500); pg.context.set_offline(True); pg.wait_for_timeout(150)
+        S = pg.evaluate("()=>{const L=[...document.querySelectorAll('#mfOv input[data-pav],#mfOv input.an-in,#mfOv textarea.an-tb,#mfOv textarea.an-ta')],K={};L.forEach((e,i)=>{const k=e.dataset.pav?'pav':e.className.match(/an-(in|tb|ta)/)[0]+(e.dataset.f||'');if(!K[k]&&!e.disabled){K[k]=1;e.dataset.zz=k}});return Object.keys(K)}")
+        for z in S: pg.evaluate("z=>{document.querySelectorAll('#mfOv .an-sec.cl').forEach(e=>e.classList.remove('cl'));const e=document.querySelector('[data-zz=\"'+z+'\"]');e.focus();e.value=z==='pav'?'7.25':'نص '+z;e.dispatchEvent(new Event('input',{bubbles:true}))}", z)
+        a = q(pg); c('خانات التحليل وتقرير الإنجاز ونموذج الإدارة (%d): تُحفظ أثناء الكتابة' % len(S), len(S) >= 4 and len(a) == len(S) and 7.25 in a.values() and not pg.errs, [S, a, pg.errs[:2]]); pg.context.close()
+        # 5) نافذتان للتطبيق في الهاتف نفسه
+        a = start(); ctx = a.context; b = start(ctx); ctx.set_offline(True); a.wait_for_timeout(150); key(a, cell('7', 'geo'), '5'); key(b, cell('8', 'geo'), '4', 'Tab'); b.wait_for_timeout(200); key(a, cell('7', 'mes'), '3', 'Tab'); a.wait_for_timeout(400); Q = q(b); [w.evaluate("()=>document.activeElement.blur()") for w in (a, b)]; a.wait_for_timeout(1300); s = [see(b, '7', 'geo'), see(a, '8', 'geo')]
+        c('نافذتان دون إنترنت: علامات الاثنتين في الهاتف، لا تمحو إحداهما الأخرى', Q == {'d/t1/7/geo': 5, 'd/t1/8/geo': 4, 'd/t1/7/mes': 3}, Q); c('... وتظهر علامة كل نافذة في الأخرى', s == ['5', '4'], s); a.evaluate(QUIT); b.evaluate(QUIT); a.close(); quit_off(b); o = reopen(ctx, 'd/t1/7/geo', 'd/t1/8/geo', 'd/t1/7/mes'); c('... وبعد إغلاقهما تصل كلها', o == [5, 4, 3], o); ctx.close()
+        a = start(); ctx = a.context; b = start(ctx, ''); ctx.set_offline(True); a.wait_for_timeout(150); key(a, cell('7', 'geo'), '5', 'Tab'); b.evaluate(QUIT.replace('window.__DEAD=1;', 'window.__rf=fdb.ref;')); a.evaluate(QUIT); a.close(); ctx.set_offline(False); b.evaluate("()=>{fdb.ref=window.__rf}"); b.wait_for_timeout(300); b.evaluate("trOpen()"); b.wait_for_timeout(900); v = val(b, 'd/t1/7/geo')
+        c('كتبت الأولى وأُغلقت، ثم فُتحت الورقة في نافذة كانت مفتوحة من قبل: تصل', v == 5 and see(b, '7', 'geo') == '5' and q(b) == {}, [v, q(b)]); ctx.close()
+        a = start(); ctx = a.context; b = start(ctx, ''); b.evaluate("()=>{const st=window.setTimeout;window.setTimeout=(f,t,...x)=>st(f,t===6000?700:t,...x)}"); a.evaluate(QUIT); key(a, cell('7', 'geo'), '5'); a.close(); b.wait_for_timeout(1500); v = val(b, 'd/t1/7/geo'); c('أُغلقت الأولى قبل أن ترسل، والثانية متصلة: الثانية ترسل عنها', v == 5 and q(b) == {}, [v, q(b)]); ctx.close()
+        a = start(); ctx = a.context; b = start(ctx); ctx.set_offline(True); a.wait_for_timeout(150); key(a, cell('7', 'geo'), '5', 'Tab'); b.wait_for_timeout(300); key(b, cell('7', 'geo'), '9', 'Tab'); b.wait_for_timeout(200); a.evaluate(QUIT); a.close(); ctx.set_offline(False); b.wait_for_timeout(900); s = b.evaluate("()=>document.querySelector('#mfOv .tr-st').innerText"); c('الخانة نفسها من النافذتين: يصل آخر ما كُتب، ولا تعارض كاذب', val(b, 'd/t1/7/geo') == 9 and q(b) == {} and 'مختلفتان' not in s, [val(b, 'd/t1/7/geo'), q(b), s]); ctx.close()
+        # 6) قائمة القيمتين المختلفتين
+        a = start(); ctx = a.context; b = start(ctx); a.evaluate("()=>localStorage.setItem('tr_cf',JSON.stringify([{p:'d/t1/8/num',m:3,c:6}]))"); b.wait_for_timeout(300); s = b.evaluate("()=>document.querySelector('#mfOv .tr-st').innerText"); key(b, cell('7', 'geo'), '5', 'Tab'); b.wait_for_timeout(300); f = b.evaluate("()=>JSON.parse(localStorage.getItem('tr_cf'))"); b.evaluate("()=>document.querySelector('#mfOv .tr-st button[data-x=my]')?.click()"); b.wait_for_timeout(300)
+        c('قائمة القيمتين المختلفتين: لا تمحوها النافذة الأخرى، وزرها يعمل منها', 'مختلفتان (1)' in s and len(f) == 1 and val(b, 'd/t1/8/num') == 3 and b.evaluate("localStorage.getItem('tr_cf')") == '[]', [s[-90:], f, val(b, 'd/t1/8/num')]); c('لا أخطاء في النافذتين', not a.errs and not b.errs, (a.errs + b.errs)[:2]); ctx.close()
+        # 7) ذاكرة الهاتف ممتلئة: لا يُرمى ما في الذاكرة
+        pg = start(); pg.context.set_offline(True); pg.wait_for_timeout(150); pg.evaluate("()=>{const S=Storage.prototype.setItem;window.__S=S;Storage.prototype.setItem=function(k){if(/^tr_/.test(k))throw new Error('quota');return S.apply(this,arguments)}}"); key(pg, cell('7', 'geo'), '5', 'Tab'); key(pg, cell('8', 'geo'), '4', 'Tab'); s = pg.evaluate("()=>document.querySelector('#mfOv .tr-st').innerText"); pg.context.set_offline(False); pg.wait_for_timeout(700); o = [val(pg, 'd/t1/7/geo'), val(pg, 'd/t1/8/geo')]; c('ذاكرة الهاتف ممتلئة: تنبيه، والعلامتان تصلان حين يعود الإنترنت', 'ممتلئة' in s and o == [5, 4], [s[:80], o]); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit), ('لا تضيع علامة: أثناء الكتابة ونافذتان (الوضعان)', t_marklive)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
