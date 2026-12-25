@@ -641,7 +641,7 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
     </div>
     <div id="gbody"></div>
     <div class="gmsg" id="gm"></div>
-    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.308<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
+    <div class="gfoot">قسم السنة الثالثة · 2026 / 2027 · الإصدار 151.309<br>© 2026 الأستاذ سعيد — جميع الحقوق محفوظة</div>
   </div>
 </div>
 
@@ -1241,7 +1241,7 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
     </div>
 
     <div class="screen" id="screen-personalInfo">
-      <div class="card"><h3>📋 المعلومات الشخصية</h3></div>
+      <div class="card"><h3>📋 المعلومات الشخصية</h3><div id="pi_top" role="status"></div></div>
       <div class="card">
         <label>📅 تاريخ الميلاد:</label>
         <input class="inp" id="pi_birth" type="date">
@@ -1275,7 +1275,8 @@ if(typeof firebase==='undefined'||typeof firebase.database!=='function'||typeof 
         <textarea class="inp" id="pi_medical"></textarea>
         <label>📝 ملاحظات:</label>
         <textarea class="inp" id="pi_notes"></textarea>
-        <button class="btn green" onclick="savePersonalInfo()">💾 حفظ</button>
+        <div id="pi_st" role="status"></div>
+        <button class="btn green" id="pi_save" onclick="savePersonalInfo()">💾 حفظ</button>
       </div>
     </div>
 
@@ -2584,50 +2585,39 @@ function renderParentPanel(num, evals, beh, att){
 }
 
 // ===== 24. المعلومات الشخصية =====
+/* 151.309: لا حفظ قبل وصول البطاقة من السحابة، ولا يُكتب إلا ما تغيّر، ولا يمحو الولي والتلميذ ما كتبه الآخر بصمت.
+   PI.c: البطاقة كما وصلت · PI.v: ما عُرض في الخانات عند وصولها */
+var PI_F={birth:'تاريخ الميلاد',pob:'مكان الميلاد',address:'عنوان السكن',father:'اسم الأب',fjob:'مهنة الأب',mother:'اسم الأم',mjob:'مهنة الأم',prev:'القسم السابق',sib:'عدد الإخوة',phone:'هاتف الولي',blood:'فصيلة الدم',medical:'حساسية/أمراض',notes:'ملاحظات'};
+var PI={num:null,c:null,v:null,n:0,busy:0};
+function piEl(k){return document.getElementById('pi_'+k);}
+function piVal(k){return piEl(k).value.trim();}
+function piStr(x){return x==null?'':String(x).trim();}
+/* رسالة الجلب أعلى الصفحة، ورسالة الحفظ قرب زره */
+function piSt(t,k,re,top){[['pi_top',top?t:''],['pi_st',top?'':t]].forEach(function(x){var e=document.getElementById(x[0]);if(!e)return;e.className=x[1]?'bk'+(k?' '+k:''):'';e.innerHTML=x[1]+(x[1]&&re?' <button type="button" onclick="loadPersonalInfo()">🔄 أعد المحاولة</button>':'');});}
+function piLock(on){Object.keys(PI_F).forEach(function(k){piEl(k).disabled=on;});var b=document.getElementById('pi_save');if(b)b.disabled=on;}
+function piRead(num,ms){return new Promise(function(ok,no){if(navigator.onLine===false)return no(new Error('net'));var t=setTimeout(function(){no(new Error('slow'));},ms||10000);fdb.ref('student_info/'+num).once('value').then(function(s){clearTimeout(t);ok(s.val()||{});}).catch(function(e){clearTimeout(t);no(e);});});}
+function piShow(d){PI.c=d;PI.v={};Object.keys(PI_F).forEach(function(k){piEl(k).value=piStr(d[k]);PI.v[k]=piVal(k);});}
 function loadPersonalInfo(){
-  var reg = getReg();
-  var num = reg.num;
-  if(!num){ return; }
-  fdb.ref('student_info/'+num).once('value').then(function(snap){
-    var d = snap.val() || {};
-    document.getElementById("pi_birth").value = d.birth || "";
-    document.getElementById("pi_address").value = d.address || "";
-    document.getElementById("pi_father").value = d.father || "";
-    document.getElementById("pi_pob").value = d.pob || "";
-    document.getElementById("pi_fjob").value = d.fjob || "";
-    document.getElementById("pi_mjob").value = d.mjob || "";
-    document.getElementById("pi_prev").value = d.prev || "";
-    document.getElementById("pi_sib").value = d.sib || "";
-    document.getElementById("pi_mother").value = d.mother || "";
-    document.getElementById("pi_phone").value = d.phone || "";
-    document.getElementById("pi_blood").value = d.blood || "";
-    document.getElementById("pi_medical").value = d.medical || "";
-    document.getElementById("pi_notes").value = d.notes || "";
-  });
+  var num=getReg().num;if(!num)return;var me=++PI.n;
+  if(PI.num!==num){PI.num=num;Object.keys(PI_F).forEach(function(k){piEl(k).value='';});}
+  PI.c=null;piLock(true);piSt('⏳ جارٍ جلب المعلومات المحفوظة… يمكنك الكتابة حين تصل.','',0,1);
+  piRead(num).then(function(d){if(me!==PI.n)return;piShow(d);piLock(false);piSt('');}).catch(function(){if(me===PI.n)piSt('⚠️ <b>لم تصل المعلومات المحفوظة.</b> الكتابة موقوفة حتى تصل، كي لا يضيع ما كُتب من قبل.','bad',1,1);});
 }
 function savePersonalInfo(){
-  var reg = getReg();
-  var num = reg.num;
-  if(!num){ alert("⚠️ خطأ"); return; }
-  var data = {
-    birth: document.getElementById("pi_birth").value,
-    address: document.getElementById("pi_address").value.trim(),
-    father: document.getElementById("pi_father").value.trim(),
-    pob: document.getElementById("pi_pob").value.trim(),
-    fjob: document.getElementById("pi_fjob").value.trim(),
-    mjob: document.getElementById("pi_mjob").value.trim(),
-    prev: document.getElementById("pi_prev").value.trim(),
-    sib: document.getElementById("pi_sib").value.trim(),
-    mother: document.getElementById("pi_mother").value.trim(),
-    phone: document.getElementById("pi_phone").value.trim(),
-    blood: document.getElementById("pi_blood").value,
-    medical: document.getElementById("pi_medical").value.trim(),
-    notes: document.getElementById("pi_notes").value.trim(),
-    updated: Date.now()
-  };
-  fdb.ref('student_info/'+num).set(data).then(function(){
-    alert("✅ تم الحفظ!");
-  }).catch(function(err){ alert("⚠️ " + err.message); });
+  var num=getReg().num;if(!num){alert("⚠️ خطأ");return;}
+  if(!PI.c||PI.num!==num){alert('⚠️ لم يُحفظ شيء: لم تصل المعلومات المحفوظة بعد. أعد المحاولة.');return;}
+  if(PI.busy)return;var K=Object.keys(PI_F).filter(function(k){return piVal(k)!==PI.v[k];});
+  if(!K.length){alert('لا تغيير لتحفظه: المعلومات محفوظة كما هي.');return;}
+  PI.busy=1;piSt('⏳ جارٍ الحفظ…');var end=function(t,k){PI.busy=0;piSt(t||'',k);};
+  piRead(num).then(function(now){
+    var X=K.filter(function(k){return piStr(now[k])!==piStr(PI.c[k])&&piStr(now[k])!==piVal(k);});
+    if(X.length&&!confirm('كُتبت هذه المعلومات من حساب آخر بعد أن فتحتَ الصفحة:\n'+X.map(function(k){return '- '+PI_F[k]+': «'+(piStr(now[k])||'فارغة')+'»';}).join('\n')+'\n\nموافق = احفظ ما كتبتُه أنا.\nإلغاء = أبقِ المكتوب الآن في هذه الخانات.'))K=K.filter(function(k){return X.indexOf(k)<0;});
+    var up={},V={};K.forEach(function(k){V[k]=piVal(k);up[k]=V[k]||null;});
+    var fin=function(){var o=Object.assign({},now);K.forEach(function(k){o[k]=V[k];});Object.keys(PI_F).forEach(function(k){var typed=piVal(k),keep=K.indexOf(k)>=0?typed!==V[k]:(X.indexOf(k)<0&&typed!==PI.v[k]);PI.c[k]=o[k];if(!keep)piEl(k).value=piStr(o[k]);PI.v[k]=keep?piStr(o[k]):piVal(k);});};
+    if(!K.length){fin();end();return;}up.updated=Date.now();
+    var dn=0,t=setTimeout(function(){if(dn)return;dn=1;end('⚠️ <b>لم يصل تأكيد الحفظ.</b> اترك الصفحة مفتوحة حتى يعود الإنترنت، ثم اضغط «حفظ» من جديد.','bad');},10000);
+    fdb.ref('student_info/'+num).update(up).then(function(){clearTimeout(t);if(!dn){dn=1;end();alert("✅ تم الحفظ!");}else piSt('');fin();}).catch(function(e){clearTimeout(t);dn=1;end('⚠️ <b>لم يُحفظ.</b> ما كتبتَه باقٍ في الصفحة. أعد المحاولة.','bad');});
+  }).catch(function(){end('⚠️ <b>لم يُحفظ: لا اتصال.</b> ما كتبتَه باقٍ في الصفحة. اضغط «حفظ» حين يعود الإنترنت.','bad');});
 }
 function viewStudentInfo(num){
   var area = document.getElementById("infoDisplay");
@@ -3645,7 +3635,7 @@ var NAV_ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 
 function buildNav(role){var o=document.getElementById('bottomNav');if(o)o.remove();var items=NAVS[role];if(!items)return;var nav=document.createElement('nav');nav.id='bottomNav';nav.className=role==='student'?'nv-b':'nv-a';items.forEach(function(it){var b=document.createElement('button');b.className='nv-i';b.dataset.t=it[0];var st=it[3]?' style="background:'+it[3]+';color:'+it[4]+'"':'';b.innerHTML='<span class="nv-t"'+st+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[it[2]]+'</svg></span><span class="nv-l">'+it[1]+'</span>';b.onclick=function(){if(it[0]==='more')openMore(role);else goTo(it[0]);};nav.appendChild(b);});var oldf=document.getElementById('aiFab');if(oldf)oldf.remove();if(role!=='teacher'){var fab=document.createElement('button');fab.id='aiFab';fab.setAttribute('aria-label','الأستاذ سعيد الذكي');fab.innerHTML='<span class="orb"><svg viewBox="0 0 32 32" width="30" height="30"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient></defs><path fill="url(#spk)" d="M15 4c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/><path fill="#67E8F9" d="M25 3c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5z"/><circle cx="6" cy="26" r="1.6" fill="#C4B5FD"/></svg></span>';fab.title='اسألني';fab.onclick=function(){goTo('ai');aiFabListen('aiInput',aiSend);};document.body.appendChild(fab);var ot=document.getElementById('aiTip');if(ot)ot.remove();if(role==='student'){var tip=document.createElement('div');tip.id='aiTip';tip.textContent='اسألني عن درسك ✨';document.body.appendChild(tip);setTimeout(function(){tip.remove();},8500);try{aiNudge();}catch(e){}}}
 document.getElementById('app').appendChild(nav);navActive('');}
 function navActive(s){var n=document.getElementById('bottomNav');if(!n)return;[].forEach.call(n.children,function(b){b.classList.toggle('on',b.dataset.t===s);});}
-function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.308';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
+function openMore(role){var o=document.getElementById('moreSheet');if(o){o.remove();return;}var used=(NAVS[role]||[]).map(function(x){return x[0];});var src=document.querySelector('#screen-'+role+'-home .grid-menu');if(!src)return;var sh=document.createElement('div');sh.id='moreSheet';sh.onclick=function(e){if(e.target===sh)sh.remove();};var g=document.createElement('div');g.className='grid-menu';var hd=document.createElement('div');hd.className='ms-hd';hd.innerHTML='<b>المزيد</b><button type="button" class="ibtn ghost sm">→ رجوع</button>';hd.querySelector('button').onclick=function(){sh.remove();};g.appendChild(hd);[].forEach.call(src.children,function(c){var m=(c.getAttribute('onclick')||'').match(/goTo\('([^']+)'\)/);if(role==='student'&&/sendReport\(/.test(c.getAttribute('onclick')||''))return;if(m&&(used.indexOf(m[1])>-1||(role==='student'&&['ai','lessons','texts','studentNotebook','textbook','myFile','recorder','charts','rewards','voiceNotes','quizzes'].indexOf(m[1])>-1)))return;var k=c.cloneNode(true);k.addEventListener('click',function(){sh.remove();});g.appendChild(k);});sh.appendChild(g);var vv=document.createElement('div');vv.style.cssText='text-align:center;font-size:12px;color:#fff;opacity:.85;margin-top:14px';vv.textContent=(function(){try{var f=document.querySelector('.gfoot'),m=f&&f.textContent.match(/الإصدار\s*(151\.\d+)/);if(m)return 'الإصدار '+m[1];}catch(e){}return 'الإصدار 151.309';})();sh.appendChild(vv);try{var miss=['picker','send','v98','hj','disp','simple','v107','v108','v110','v112','v113','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','v128','v129','v130','v131','v132','v133','v134','v135','v136','v1361','v1362','v137','v1371','v1372','v138','v1381','v1382','v1383','v1384','v1391','v13911','v1392','v1393','v1394','v13941','v1395','v13951','v1396','v13961','v1397','v1401','v1402','v1403','v1404','v1405','v1406','v1407','v1411'].filter(function(k){return !(window.__FEAT&&__FEAT[k]);}),er=(window.__ERRS||[]).slice(0,3);if(miss.length||er.length){var dg=document.createElement('div');dg.style.cssText='font-size:11px;color:#FCA5A5;max-width:92%;margin:6px auto 0;direction:ltr;text-align:left;word-break:break-all';dg.textContent='⚠️ '+(miss.length?'not loaded: '+miss.join(',')+' | ':'')+er.join(' | ');sh.appendChild(dg);}else{var ok=document.createElement('div');ok.style.cssText='font-size:11px;color:#86EFAC;text-align:center;margin-top:4px';ok.textContent='✅ كل الأجزاء تعمل';sh.appendChild(ok);}}catch(e){}document.body.appendChild(sh);}
 if(/[?&]invite=/.test(location.search))GATE_VIEW='r';
 var __goTo=goTo;goTo=function(s){__goTo(s);navActive(s);window.CUR_SCREEN=s;if(s==="student-home"||s==="parent-home"||s==="teacher-home"){renderToday(CURRENT_USER_TYPE);setTimeout(todayExtras,800);setTimeout(todayExtras,2200);}};
 
@@ -19573,7 +19563,7 @@ html[data-theme=dark] .bk{background:#1E293B!important;color:#F1F5F9!important;b
 <style id="v305css">
 .dnb{border:1px solid #CBD5E1;border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:13.5px;line-height:1.9;font-weight:600;background:#F1F5F9!important;color:#0F172A!important}.dnb *:not(button){color:inherit!important}.dnb.bad{background:#FEF2F2!important;border:2px solid #DC2626}.dnb.cf{background:#FFFBEB!important;border:2px solid #D97706}.dnb button{border:2px solid #0F766E;background:#fff;color:#0F766E;border-radius:10px;padding:5px 12px;font:800 13px Cairo,sans-serif}.dnb.cf ul{list-style:none;margin:6px 0;padding:0;max-height:260px;overflow:auto}.dnb.cf li{border-top:1px solid #FCD34D;padding:6px 0}.dnb.cf li div{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}
 html[data-theme=dark] .dnb{background:#1E293B!important;color:#F1F5F9!important;border-color:#64748B}html[data-theme=dark] .dnb.bad{background:#450A0A!important;border-color:#F87171}html[data-theme=dark] .dnb.cf{background:#422006!important;border-color:#FBBF24}html[data-theme=dark] .dnb button{background:#0F172A;color:#5EEAD4;border-color:#5EEAD4}
-#dnSheet .dnf:disabled{opacity:.55}
+#dnSheet .dnf:disabled,#screen-personalInfo :disabled{opacity:.55}
 </style>
 </body>
 </html>

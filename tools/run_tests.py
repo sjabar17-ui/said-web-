@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.308', 'said-v126'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.309', 'said-v127'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1444,7 +1444,41 @@ def t_backup(E, R):
         c('تعديل في الهاتف لم يصل: التقرير يقول إنه ليس في النسخة', '1 من التعديلات لم تصل' in t, t[:300]); c('التقرير مقروء وداخل الشاشة', bool(g) and lum_gap(g[0], g[1]) >= 7 and g[2], g); pg.context.close()
         pg = start(who='s7'); pg.evaluate("()=>{try{backupAll()}catch(e){}}"); pg.wait_for_timeout(900); J, n = got(pg); c('حساب التلميذ لا ينزّل نسخة', not n and any('للأستاذ فقط' in x for x in pg.evaluate('__A')), [n, pg.evaluate('__A')]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup)]
+# ---------- 27: معلومات التلميذ ----------
+def t_pinfo(E, R):
+    B = {'birth': '2018-03-04', 'pob': 'مدينة وهمية', 'address': 'عنوان وهمي', 'father': 'أب وهمي', 'phone': '0000', 'blood': 'A+', 'medical': 'حساسية وهمية', 'notes': 'ملاحظة وهمية', 'updated': 5, 'other': 'حقل قديم'}
+    PRE = """()=>{window.__A=[];window.__Y=true;window.alert=m=>__A.push(String(m));window.confirm=m=>{__A.push('سؤال: '+m);return __Y};window.__M='';window.__W=[];window.__R0=fdb.ref;window.__L=[];const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t===10000?900:t,...a);
+      fdb.ref=function(p){const r=__R0.apply(this,arguments),n=r.once;if((p||'').startsWith('student_info')){r.once=function(){return __M==='fail'?Promise.reject(new Error('net')):__M==='hang'?new Promise(()=>{}):n.apply(r,arguments)};['set','update'].forEach(m=>{const f=r[m];r[m]=function(v){__W.push([m,Object.keys(v).sort()]);if(__M==='deny')return Promise.reject(new Error('deny'));if(__M==='late')return new Promise(k=>__L.push(()=>f.call(r,v).then(k)));return f.call(r,v)}})}return r}}"""
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        def start(who='p7', d=B, M=''):
+            pg = E.app(who=who, theme=th, seed={'student_info': {'7': d} if d else {}}, now='2026-12-15T09:00:00Z'); pg.evaluate(PRE); pg.evaluate("m=>{__M=m;goTo('personalInfo')}", M); pg.wait_for_timeout(500); return pg
+        ty = lambda pg, k, v: pg.evaluate("([k,v])=>{const e=document.getElementById('pi_'+k);if(e.disabled)return 'موقوفة';e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));return 'كُتبت'}", [k, v])
+        def save(pg, w=700): pg.evaluate("()=>{const b=[...document.querySelectorAll('#screen-personalInfo button')].find(b=>b.textContent.includes('حفظ'));b.click()}"); pg.wait_for_timeout(w); return pg.evaluate("()=>({a:__A.splice(0),w:__W.splice(0),st:['pi_top','pi_st'].map(i=>(document.getElementById(i)||{innerText:''}).innerText).join(' ')})")
+        def db(pg): o = pg.evaluate("()=>__R0.call(fdb,'student_info/7').once('value').then(s=>s.val())") or {}; o.pop('updated', None); return o
+        see = lambda pg, k: pg.evaluate("k=>document.getElementById('pi_'+k).value", k); other = lambda pg, k, v: pg.evaluate("([k,v])=>__R0.call(fdb,'student_info/7').update({[k]:v})", [k, v])
+        def w(**k): o = {x: v for x, v in B.items() if x != 'updated'}; o.update(k); return {x: v for x, v in o.items() if v is not None}
+        # 1) قبل وصول البطاقة
+        for M, nm in (('hang', 'السحابة بطيئة'), ('fail', 'القراءة فشلت')):
+            pg = start(M=M); t = ty(pg, 'address', 'جديد'); r = save(pg); c('%s: الخانات والحفظ موقوفة، ولا تُمحى البطاقة' % nm, db(pg) == w() and t == 'موقوفة' and not r['w'], [t, r, db(pg)])
+            pg.wait_for_timeout(700); s = save(pg)['st']; pg.evaluate("__M=''"); b = pg.evaluate("()=>{const b=document.querySelector('#pi_top button');if(b)b.click();return !!b}"); pg.wait_for_timeout(500); c('%s: رسالة و«أعد المحاولة»، ثم تصل وتُفتح الكتابة' % nm, 'لم تصل' in s and b and see(pg, 'address') == 'عنوان وهمي' and ty(pg, 'address', 'جديد') == 'كُتبت', [s, see(pg, 'address')]); pg.context.close()
+        # 2) ما تغيّر وحده
+        pg = start(); ty(pg, 'address', 'عنوان جديد'); other(pg, 'phone', '1111'); r = save(pg); c('تعديل خانة: تُكتب وحدها، وما كتبه الحساب الآخر في غيرها يبقى ويظهر', db(pg) == w(address='عنوان جديد', phone='1111') and r['w'] == [['update', ['address', 'updated']]] and any('تم الحفظ' in x for x in r['a']) and see(pg, 'phone') == '1111', [r, db(pg)])
+        r = save(pg); c('حفظ ثانٍ بلا تغيير: لا كتابة', not r['w'], r); ty(pg, 'notes', ''); r = save(pg); c('مسح خانة يمسحها وحدها', db(pg) == w(address='عنوان جديد', phone='1111', notes=None), db(pg)); c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # 3) الخانة نفسها من حسابين
+        for y in (True, False):
+            pg = start('s7'); pg.evaluate("y=>{__Y=y}", y); ty(pg, 'phone', '2222'); ty(pg, 'pob', 'مكان جديد'); other(pg, 'phone', '3333'); r = save(pg)
+            c('الهاتف نفسه من الولي والتلميذ: سؤال يعرض المكتوب، و«%s» يعمل' % ('موافق' if y else 'إلغاء'), any('3333' in x and 'هاتف الولي' in x for x in r['a']) and db(pg) == w(phone='2222' if y else '3333', pob='مكان جديد') and see(pg, 'phone') == ('2222' if y else '3333'), [r, db(pg)]); pg.context.close()
+        # 4) الحفظ يفشل أو يتأخر
+        pg = start(); ty(pg, 'address', 'عنوان جديد'); pg.evaluate("__M='deny'"); r = save(pg); c('السحابة ترفض: لا «✅»، والمكتوب باقٍ', not any('✅' in x for x in r['a']) and 'لم يُحفظ' in r['st'] and see(pg, 'address') == 'عنوان جديد', r); pg.evaluate("__M=''"); r = save(pg); c('... ثم يُحفظ عند إعادة المحاولة', db(pg) == w(address='عنوان جديد'), db(pg))
+        ty(pg, 'pob', 'مكان جديد'); pg.context.set_offline(True); r = save(pg); pg.context.set_offline(False); c('دون إنترنت: لا «✅»، والمكتوب باقٍ', not any('✅' in x for x in r['a']) and 'لم يُحفظ' in r['st'] and see(pg, 'pob') == 'مكان جديد' and db(pg) == w(address='عنوان جديد'), r)
+        pg.evaluate("__M='late'"); r = save(pg, 1500); s = r['st']; pg.evaluate("()=>{__M='';__L.splice(0).forEach(f=>f())}"); pg.wait_for_timeout(500); r2 = save(pg); c('التأكيد يتأخر: رسالة صريحة، ثم يصل ولا يُعدّ تعارضًا', 'لم يصل تأكيد' in s and db(pg) == w(address='عنوان جديد', pob='مكان جديد') and not any('سؤال' in x for x in r2['a']), [s, r2, db(pg)]); pg.context.close()
+        # 5) بطاقة جديدة، وقيمة لا تعرضها الخانة، والوضوح
+        pg = start(d=None); ty(pg, 'father', 'أب وهمي'); r = save(pg); c('بطاقة لم تُملأ من قبل: تُحفظ', db(pg) == {'father': 'أب وهمي'}, db(pg)); pg.context.close()
+        pg = start(d=dict(B, blood='زمرة غير معروفة')); ty(pg, 'pob', 'مكان جديد'); save(pg); c('قيمة قديمة لا تعرضها الخانة (فصيلة الدم) لا تُمحى بصمت', db(pg) == w(blood='زمرة غير معروفة', pob='مكان جديد'), db(pg)); pg.context.close()
+        pg = start(M='fail'); g = pg.evaluate("()=>{const e=document.querySelector('#pi_top');if(!e||!e.innerText)return null;const s=getComputedStyle(e);return [s.color,s.backgroundColor]}"); c('رسالة الشاشة مقروءة', bool(g) and lum_gap(g[0], g[1]) >= 7, g); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
