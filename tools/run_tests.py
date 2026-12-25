@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.305', 'said-v123'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.306', 'said-v124'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1185,6 +1185,28 @@ def t_marks(E, R):
         AL = {'u': 100, 'max': 10, 'd': {'t1': [None] * 7 + [{'num': 8}, {'num': 6}]}}; pg = start(cloud=AL); ty(pg, '7', 'geo', '5'); c('أرقام التلاميذ على شكل مصفوفة من Firebase: تُقرأ وتُكتب خانة واحدة', diff(AL, db(pg)) == {'d/t1/7/geo': 5} and see(pg, '8', 'num') == '6', diff(AL, db(pg))); pg.context.close()
         # 8) الشكل
         pg = start(mode='fail'); o = pg.evaluate("()=>{const e=document.querySelector('#mfOv .tr-s1');if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left>=0&&r.right<=innerWidth,s.backgroundColor,s.color]}"); c('الشريط داخل الشاشة ونصه مقروء', bool(o) and o[0] and lum_gap(o[1], o[2]) > 4.5, o); pg.context.close()
+        # 9) علامة أُرسلت ولم يصل تأكيدها، ثم كُتب غيرها في الخانة نفسها
+        SENT = "()=>{const o=fdb.ref;window.__L=[];window.__ACK=[];fdb.ref=function(p){const r=o.apply(this,arguments);if((p||'').startsWith('tfile/tres')){const u=r.update;r.update=function(v){if(__MODE!=='late')return u.apply(r,arguments);const c=JSON.parse(JSON.stringify(v));return new Promise(k=>{__L.push(()=>__R0.call(fdb,p).update(c));__ACK.push(k)})}}return r}}"; go = lambda pg: pg.evaluate("()=>{__MODE='';return Promise.all(__L.splice(0).map(f=>f())).then(()=>1)}")
+        def put(pg, k, v): (pg.evaluate("v=>{const i=document.querySelector('#tr_mx');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}));i.blur()}", v), pg.wait_for_timeout(750)) if k == 'max' else ty(pg, '7', k, v)
+        def lost(pg, k, *vals):    # كل قيمة تُرسل ولا يصل تأكيدها، والأخيرة تُكتب بعد انقطاع الشبكة
+            pg.evaluate(SENT); pg.evaluate("__MODE='late'")
+            for v in vals[:-1]: put(pg, k, v)
+            pg.context.set_offline(True); pg.wait_for_timeout(200); put(pg, k, vals[-1])
+        for k, vals, nm in (('num', ('5', '9'), 'علامة واحدة'), ('num', ('5', '', '9'), 'علامة ثم مسحها'), ('num', ('5', '8'), 'ثم رجوع إلى العلامة الأصلية'), ('max', ('20', '40'), '«النقطة من»')):
+            pg = start(); path = 'max' if k == 'max' else 'd/t1/7/num'
+            if k == 'max' and not pg.evaluate("()=>[...document.querySelector('#tr_mx').options].some(o=>o.value==='40')"): vals = ('20', '10')
+            lost(pg, k, *vals); n = pg.evaluate('__L.length'); q = pg.evaluate("p=>(JSON.parse(localStorage.getItem('tr_q')||'{}')[p]||{}).s", path); go(pg); pg.context.set_offline(False); pg.wait_for_timeout(1000); pg.evaluate("__ACK.splice(0).forEach(f=>f())"); pg.wait_for_timeout(500); g = diff(CL, db(pg)); w = int(vals[-1]); s = st(pg)
+            c('أُرسلت ولم تُؤكَّد (%s)، ثم كُتب غيرها: يصل آخر ما كُتب، ولا تعارض' % nm, n >= len(vals) - 1 and q == [int(v) if v else None for v in vals[:-1]] and g == ({} if w == flat(CL)[path] else {path: w}) and 'مختلفتان' not in s and 'محفوظة في السحابة' in s, [n, q, g, s]); pg.context.close()
+        def cloud(**k): o = json.loads(json.dumps(CL)); o['d']['t1']['7'].update(k); return o
+        for cl, nm, want in ((cloud(num=5), 'وصلت الأولى', 1), (cloud(num=5, geo=3), 'وصلت الأولى وكتب جهاز آخر في خانة غيرها', 1), (CL, 'لم تصل الأولى', 1), (cloud(num=4), 'وكتب جهاز آخر في الخانة نفسها', 0)):
+            pg = start(); lost(pg, 'num', '5', '9'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+            p2 = E.app(theme=th, seed={'tfile': {'tres': cl}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2000); g = diff(cl, db(p2)); p2.evaluate("trOpen()"); p2.wait_for_timeout(600); s = st(p2)
+            if want: c('أُغلق التطبيق قبل وصول التأكيد، %s: يصل آخر ما كُتب، ولا تعارض' % nm, g == {'d/t1/7/num': 9} and see(p2, '7', 'num') == '9' and 'مختلفتان' not in s, [g, s])
+            else: c('أُغلق التطبيق قبل وصول التأكيد، %s: يبقى التعارض الحقيقي ظاهرًا' % nm, g == {} and see(p2, '7', 'num') == '4' and 'مختلفتان (1)' in s and 'ضع 9' in s, [g, s])
+            ctx.close()
+        # القراءة قد تُظهر ما أرسله الهاتف قبل أن تؤكده السحابة: لا يُنسى حتى التأكيد
+        pg = start(); pg.evaluate(SENT); pg.evaluate("__MODE='late'"); ty(pg, '7', 'num', '5'); other(pg, 'd/t1/7/num', 5); pg.evaluate("window.dispatchEvent(new Event('online'))"); pg.wait_for_timeout(500); pg.context.set_offline(True); pg.wait_for_timeout(200); ty(pg, '7', 'num', '9'); ctx = pg.context; pg.close(); ctx.set_offline(False)
+        p2 = E.app(theme=th, seed={'tfile': {'tres': CL}}, now=now, ctx=ctx); p2.evaluate(PRE); p2.wait_for_timeout(2000); g = diff(CL, db(p2)); p2.evaluate("trOpen()"); p2.wait_for_timeout(600); s = st(p2); c('ظهرت العلامة في القراءة قبل التأكيد ثم لم تصل، وأُغلق التطبيق: يصل آخر ما كُتب، ولا تعارض', g == {'d/t1/7/num': 9} and 'مختلفتان' not in s, [g, s]); ctx.close()
 
 # ---------- 22 ----------
 def t_marknum(E, R):
