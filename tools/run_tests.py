@@ -10,7 +10,7 @@ import os, re, json, time, shutil, tempfile, threading, functools, subprocess, t
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.309', 'said-v127'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.310', 'said-v128'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1478,7 +1478,39 @@ def t_pinfo(E, R):
         pg = start(d=dict(B, blood='زمرة غير معروفة')); ty(pg, 'pob', 'مكان جديد'); save(pg); c('قيمة قديمة لا تعرضها الخانة (فصيلة الدم) لا تُمحى بصمت', db(pg) == w(blood='زمرة غير معروفة', pob='مكان جديد'), db(pg)); pg.context.close()
         pg = start(M='fail'); g = pg.evaluate("()=>{const e=document.querySelector('#pi_top');if(!e||!e.innerText)return null;const s=getComputedStyle(e);return [s.color,s.backgroundColor]}"); c('رسالة الشاشة مقروءة', bool(g) and lum_gap(g[0], g[1]) >= 7, g); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo)]
+# ---------- 28: إعادة حساب «تقييم التطبيق» ----------
+def t_appeval(E, R):
+    d = lambda c, st='draft', **k: dict({'level': 'جيد', 'completion': 50, 'minutes': 3, 'comment': c, 'status': st, 'updated': 5, 'goalsAch': 0, 'goalsTot': 0}, **k)
+    SD = {'roster': {'7': {'name': 'تلميذ وهمي'}, '8': {'name': 'تلميذ وهمي ثان'}, '9': {'name': 'تلميذ وهمي ثالث'}, '10': {'name': 'تلميذ وهمي رابع'}}, 'homework': {'math': {'h1': {'title': 'واجب وهمي', 'date': '2026-12-10'}}}, 'submissions': {str(n): {'math_h1': {'grade': 9}} for n in (7, 8, 9, 10)},
+          'app_eval_draft': {'7': d('آلي قديم'), '8': d('تعليق اعتمدته', 'approved'), '9': d('تعليق عدّلته', ed=1)}, 'app_eval': {'8': d('تعليق اعتمدته', 'approved')}}
+    PRE = """()=>{window.__A=[];window.__Y=true;window.alert=m=>__A.push(String(m));window.confirm=m=>{__A.push('سؤال: '+m);return __Y};window.__M='';window.__R0=fdb.ref;const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t===15000?900:t,...a);
+      fdb.ref=function(p){const r=__R0.apply(this,arguments),n=r.once,u=r.update;r.once=function(){return __M&&(p||'').startsWith(__M.p)?(__M.k==='fail'?Promise.reject(new Error('net')):new Promise(()=>{})):n.apply(r,arguments)};r.update=function(v){return __M==='deny'?Promise.reject(new Error('deny')):u.call(r,v)};return r}}"""
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, x='': R.check('[%s] %s' % (ar, n), ok, x)
+        def start(y=True): pg = E.app(theme=th, seed=SD, now='2026-12-15T09:00:00Z'); pg.evaluate(PRE); pg.evaluate("y=>{__Y=y;goTo('appEval')}", y); pg.wait_for_timeout(600); return pg
+        db = lambda pg, p='app_eval_draft': pg.evaluate("p=>__R0.call(fdb,p).once('value').then(s=>s.val())", p) or {}
+        def comp(pg, w=700): pg.evaluate("()=>{[...document.querySelectorAll('#screen-appEval button')].find(b=>b.textContent.includes('حدّث')).click()}"); pg.wait_for_timeout(w); return pg.evaluate("__A.splice(0)")
+        def ty(pg, n, v, ch=True): pg.evaluate("([n,v,ch])=>{const e=document.getElementById('ae_'+n);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));if(ch)e.dispatchEvent(new Event('change',{bubbles:true}))}", [n, v, ch]); pg.wait_for_timeout(300)
+        cm = lambda o, n: (o.get(n) or {}).get('comment'); see = lambda pg, n: pg.evaluate("n=>(document.getElementById('ae_'+n)||{}).value", n)
+        # 1) موافق: الأرقام تتجدد والتعليقات تبقى
+        pg = start(); a = comp(pg); o = db(pg)
+        c('المسودة الآلية تتجدد، ومن لا مسودة له تُنشأ له', o['7']['completion'] == 100 and cm(o, '7') != 'آلي قديم' and '100%' in str(cm(o, '10')), [o.get('7'), o.get('10')])
+        c('التعليق المعتمد والمعدَّل يبقيان كما كُتبا', cm(o, '8') == 'تعليق اعتمدته' and cm(o, '9') == 'تعليق عدّلته', [cm(o, '8'), cm(o, '9')])
+        c('سؤال واحد يسمّيهم، و«موافق» يجدّد أرقامهم فقط', sum('سؤال' in x for x in a) == 1 and '8. تلميذ وهمي ثان' in a[0] and '9. ' in a[0] and '7. ' not in a[0] and o['8']['completion'] == 100 and o['9']['completion'] == 100, a)
+        c('المنشور للأسرة لا يتغير', db(pg, 'app_eval') == SD['app_eval'], db(pg, 'app_eval')); comp(pg); o = db(pg); c('حساب ثانٍ: التعليقات ما زالت كما هي', cm(o, '8') == 'تعليق اعتمدته' and cm(o, '9') == 'تعليق عدّلته', o); c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # 2) إلغاء: لا يُمسّون
+        pg = start(False); a = comp(pg); o = db(pg); c('«إلغاء»: المعتمد والمعدَّل كما كانا تمامًا، والآلي يتجدد', o['8'] == SD['app_eval_draft']['8'] and o['9'] == SD['app_eval_draft']['9'] and o['7']['completion'] == 100, o); pg.context.close()
+        # 3) تعليق كُتب ولم يُعتمد
+        pg = start(); ty(pg, '7', 'كتبته الآن'); o = db(pg); m = pg.evaluate("()=>(document.getElementById('aes_7')||{innerText:''}).innerText"); c('تعليق كُتب دون اعتماد: يُحفظ في المسودة وحدها، ولا يراه الولي', cm(o, '7') == 'كتبته الآن' and '7' not in db(pg, 'app_eval') and 'لا يراه الولي' in m, [o.get('7'), m])
+        ty(pg, '10' if see(pg, '10') is not None else '9', 'لم أخرج من الخانة', False); comp(pg); o = db(pg); c('... ثم الحساب: يبقى هو وما لم يُحفظ بعد', cm(o, '7') == 'كتبته الآن' and cm(o, '9') == 'لم أخرج من الخانة' and see(pg, '7') == 'كتبته الآن', o)
+        ty(pg, '9', 'أكتب هنا', False); pg.evaluate("appEvalApprove('7')"); pg.wait_for_timeout(500); c('اعتماد تلميذ لا يمسح ما يُكتب عند آخر', see(pg, '9') == 'أكتب هنا' and cm(db(pg, 'app_eval'), '7') == 'كتبته الآن' and 'ed' not in db(pg, 'app_eval')['7'], [see(pg, '9'), db(pg, 'app_eval').get('7')])
+        ty(pg, '8', 'بعد الاعتماد'); pg.evaluate("appEvalLoad()"); pg.wait_for_timeout(400); t = pg.evaluate("()=>document.getElementById('appEvalList').innerText"); c('تعديل بعد الاعتماد: تقول الشاشة إنه لم يُعتمد بعد', 'تعليق لم تعتمده بعد' in t and cm(db(pg, 'app_eval'), '8') == 'تعليق اعتمدته', t[:300]); pg.context.close()
+        # 4) القراءة تفشل أو لا تجيب
+        for M, nm in (({'p': 'app_eval_draft', 'k': 'fail'}, 'المسودات لم تصل'), ({'p': 'homework', 'k': 'hang'}, 'السحابة لا تجيب')):
+            pg = start(); pg.evaluate("m=>{__M=m}", M); a = comp(pg, 1500); c('%s: لا يتغير شيء، وتنبيه' % nm, db(pg) == SD['app_eval_draft'] and len(a) == 1 and '⚠️' in a[0], [a, db(pg)]); pg.context.close()
+        pg = start(); pg.evaluate("__M='deny'"); ty(pg, '7', 'كتبته الآن'); m = pg.evaluate("()=>(document.getElementById('aes_7')||{innerText:''}).innerText"); c('حفظ التعليق يُرفض: رسالة صريحة والمكتوب باقٍ', 'لم يُحفظ' in m and see(pg, '7') == 'كتبته الآن', m); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
