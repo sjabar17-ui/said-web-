@@ -10,7 +10,7 @@ import os, re, json, time, datetime, shutil, tempfile, threading, functools, sub
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.317', 'said-v135'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.318', 'said-v136'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1839,7 +1839,70 @@ def t_nbtwo(E, R):
         if th == 'light': c('... والفاتح كما كان', [x[0] for x in L] == ['rgb(15, 23, 42)', 'rgb(15, 23, 42)', 'rgb(51, 65, 85)'], L)
         c('لا أخطاء في اللوحة', not pg.errs, pg.errs[:2]); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit), ('لا تضيع علامة: أثناء الكتابة ونافذتان (الوضعان)', t_marklive), ('الكراس بنافذتين، ونص اللوحة الأسبوعية (الوضعان)', t_nbtwo)]
+# ---------- 36: صفحة التلميذ الجديدة ورمز التطبيق ----------
+def t_pupil3d(E, R):
+    from PIL import Image
+    L = ['textbook', 'lessons', 'interactive', 'reading', 'music']; T = ['revise', 'weekly', 'wexp', 'brain']; M = ['learned', 'feedback', 'opMine', 'studentNotebook', 'companion']; ALL = ['today'] + L + T + M
+    KEYS = "()=>[...document.querySelectorAll('#todayBox_student .hv2>*')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('p3h')?'#'+e.textContent:e.id.replace('hv_',''))"
+    now = '2026-12-15T17:30:00Z'
+    BOX = "()=>{const o={};document.querySelectorAll('#todayBox_student .hvt').forEach(e=>{const r=e.getBoundingClientRect();if(r.width)o[e.id.replace('hv_','')]=[Math.round(r.x),Math.round(r.y+scrollY),Math.round(r.width),Math.round(r.height)]});return o}"
+    # الرمز
+    ic = {n: Image.open(os.path.join(E.root, n)).convert('RGBA') for n in ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png')}; mk = ic['icon-maskable-512.png']
+    R.check('الرمز: المقاسات 192 و512 وmaskable 512', [i.size[0] for i in ic.values()] == [192, 512, 512] and all(i.size[0] == i.size[1] for i in ic.values()))
+    R.check('زوايا 192 و512 شفافة دائرية، والوسط مرسوم', all(i.getpixel((0, 0))[3] == 0 and i.getpixel((i.size[0] - 1, i.size[0] - 1))[3] == 0 and i.getpixel((i.size[0] // 2, i.size[0] // 2))[3] == 255 for i in list(ic.values())[:2]) and ic['icon-512.png'].getpixel((420, 400))[:3] != (255, 255, 255))
+    far = [p for p in ((x, y) for x in range(0, 512, 3) for y in range(0, 512, 3)) if (p[0] - 256) ** 2 + (p[1] - 256) ** 2 > 205 ** 2]
+    R.check('maskable: معتمة كلها، ولا شيء من الرسم خارج دائرة الأمان (80%)', mk.getextrema()[3] == (255, 255) and all(q[2] > 200 and q[0] < 110 and 70 < q[1] < 175 for q in map(mk.getpixel, far)) and mk.getpixel((256, 150))[1] > mk.getpixel((256, 150))[2])
+    tx = open(os.path.join(E.root, 'THIRD_PARTY_NOTICES.md'), encoding='utf-8').read() if os.path.exists(os.path.join(E.root, 'THIRD_PARTY_NOTICES.md')) else ''
+    R.check('ترخيص الرموز المجسمة مذكور في المستودع', all(k in tx for k in ('microsoft/fluentui-emoji', 'Copyright (c) Microsoft Corporation', 'Permission is hereby granted', 'WITHOUT WARRANTY OF ANY KIND')))
+    for th, ar in (('light', 'فاتح'), ('dark', 'داكن')):
+        c = lambda n, ok, d='': R.check('[%s] %s' % (ar, n), ok, d)
+        pg = E.app(who='s7', theme=th, now=now); pg.wait_for_timeout(1500); k = pg.evaluate(KEYS); W = ['today', 'stkBn', '#أَتَعَلَّمُ'] + L + ['#أَتَدَرَّبُ'] + T + ['#خَاصٌّ بِي'] + M + ['stTourTile']
+        c('الترتيب: العمل اليومي، ثم أَتَعَلَّمُ، أَتَدَرَّبُ، خَاصٌّ بِي، ثم الجولة', k == W, k); B = pg.evaluate(BOX)
+        c('زران في الصف، والمفرد بعرض الصف', all(B[a][1] == B[b][1] and B[a][0] > B[b][0] and B[a][2] == B[b][2] for G in (L, T, M) for a, b in zip(G[::2], G[1::2])) and all(B[x][2] > 1.9 * B['lessons'][2] for x in ('today', 'music', 'companion')), B)
+        Y = pg.evaluate("()=>Object.fromEntries(['gsrchBox','pushCard','stTourBn','stkBn','bottomNav','aiFab','ntBox','tourBtn','homeBtn','logoutBtn','themeBtn'].map(i=>[i,(e=>e&&e.getBoundingClientRect().width?Math.round(e.getBoundingClientRect().y+scrollY):-1)(document.getElementById(i))]))")
+        c('العمل اليومي أول ما بعد البحث، والبطاقات تحته', B['today'][1] < min(Y['pushCard'], Y['stTourBn'], Y['stkBn']) and B['today'][1] > Y['gsrchBox'], [B['today'], Y])
+        n = pg.evaluate("()=>[document.querySelectorAll('#bottomNav>*').length,[...document.querySelectorAll('.topbar .actions button')].filter(e=>e.offsetParent).length,!!document.querySelector('.welcome').offsetParent]"); c('لم يُحذف شيء: البطاقة والبحث والتنبيهات والسلسلة والجولة والشريط السفلي والمساعد وأزرار الأعلى', min(Y.values()) >= 0 and n == [3, 5, True], [Y, n])
+        # كل زر يفتح ما كان يفتحه: ضغط حقيقي
+        pg.evaluate("()=>{window.__g=[];const g=goTo;goTo=window.goTo=function(s){window.__g.push(s);return g.apply(this,arguments)};const a=document.getElementById('stTourBn');if(a)a.remove();document.querySelectorAll('#ntAskBox,#pushAsk').forEach(e=>e.remove())}"); bad = []
+        for x in ALL:
+            pg.evaluate("()=>{window.__g=[];['mfOv','itOv'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()});goTo('student-home');window.__g=[]}"); pg.wait_for_timeout(120); pg.evaluate("i=>document.getElementById(i).click()", 'hv_' + x); pg.wait_for_timeout(150)
+            g = pg.evaluate("()=>[window.__g[0],(document.querySelector('.screen.active')||{}).id,!!document.getElementById('mfOv')||!!document.getElementById('itOv')]")
+            if g[0] != x or not (g[1] == 'screen-' + x or g[2]): bad.append([x, g])
+        c('الأزرار الخمسة عشر: كل زر يفتح شاشته', not bad, bad); pg.evaluate("()=>{const o=document.getElementById('mfOv');if(o)o.remove();goTo('student-home')}"); pg.wait_for_timeout(300)
+        # الرموز: داخل الملف وسليمة
+        I = pg.evaluate("""async A=>{const o={};for(const k of A){const m=getComputedStyle(document.querySelector('#hv_'+k+' .hvi')).backgroundImage.match(/url\\("(data:image[^"]+)"\\)/);if(!m){o[k]=0;continue}const i=new Image();i.src=m[1];await i.decode().catch(()=>{});o[k]=i.naturalWidth}return o}""", ALL)
+        c('الرموز المجسمة الخمسة عشر داخل الملف وسليمة، ولا تكرار', all(I[x] == 180 for x in ALL) and pg.evaluate("A=>new Set(A.map(k=>getComputedStyle(document.querySelector('#hv_'+k+' .hvi')).backgroundImage)).size", ALL) == 15, I)
+        C = pg.evaluate("A=>A.map(k=>{const s=getComputedStyle(document.querySelector('#hv_'+k+' b'));return [s.color,s.backgroundColor,k]})", ALL); G = {x[2]: round(lum_gap(x[0], x[1]), 1) for x in C}; c('أسماء الأزرار مقروءة (تباين 4 فأكثر)', min(G.values()) >= 4, G)
+        tt = pg.evaluate("()=>[document.getElementById('topTitle').textContent,(e=>e?[e.naturalWidth,e.getBoundingClientRect().width]:0)(document.getElementById('topLogo'))]"); c('الرمز في أعلى التطبيق مكان 🎓', tt[0] == 'الأستاذ سعيد' and tt[1] and tt[1][0] > 60 and tt[1][1] > 30, tt)
+        # إعادة الرسم لا تعيد الشكل القديم، ولا تكرر العناوين
+        pg.evaluate("()=>{studentHomeV2();studentHomeV2()}"); pg.wait_for_timeout(2300); k2 = pg.evaluate(KEYS); c('إعادة رسم الصفحة: الترتيب نفسه بلا تكرار', k2 == W, k2)
+        # البحث
+        def find(q): pg.fill('#gsrchIn', q); pg.wait_for_timeout(700); return pg.inner_text('#gsrchRes')
+        strip = lambda s: re.sub('[\u064b-\u0652\u0670]', '', s); f = [strip(find(q)) for q in ('كتاب', 'العمل اليومي', 'أناشيد', 'تغذية', 'ألعاب')]; c('البحث يجد الأزرار بأسمائها دون تشكيل', all(a in b for a, b in zip(('الكتاب المدرسي', 'العمل اليومي', 'الأناشيد', 'التغذية الراجعة', 'رياضتية'), f)), f); find('')
+        ov = []
+        for w in (320, 360, 412): pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(300); ov += [[w, x] for x in pg.evaluate("()=>[...document.querySelectorAll('#todayBox_student .hvt b,.topbar .actions button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+2)}).map(e=>e.textContent)")]
+        pg.evaluate("goTo('student-home')"); tl = []
+        for w in (360, 390, 412): pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(300); tl.append(pg.evaluate("()=>{const e=document.getElementById('topTitle');return [e.scrollWidth-e.clientWidth,Math.round(document.querySelector('.topbar').getBoundingClientRect().height)]}"))
+        c('اسم «الأستاذ سعيد» كامل في الأعلى بعرض 360 و390 و412', all(x[0] <= 1 and x[1] <= 95 for x in tl), tl)
+        c('لا نص مقصوص ولا خارج الشاشة بعرض 320 و360 و412', not ov, ov); c('لا أخطاء', not pg.errs, pg.errs[:3]); pg.context.close()
+        # الأزرار والشارات التي تظهر حين ينشر الأستاذ
+        SD = {'settings': {'clip': {'ok': True}, 'hw': {'on': {'posture': True}}, 'proj': {'on': {'p2': {'m': 'solo'}}}}, 'certs': {'7': {'arabic': {'t': 1, 'd': '2026-12-10'}}}, 'feedback': {'7': {'f1': {'text': 'أحسنت', 'time': 1, 'type': 'pos'}}}}
+        pg = E.app(who='s7', theme=th, now=now, seed=SD); pg.wait_for_timeout(3500); k = pg.evaluate(KEYS); i = lambda x: k.index(x) if x in k else -1; h = [i('#أَتَعَلَّمُ'), i('#أَتَدَرَّبُ'), i('#خَاصٌّ بِي')]
+        c('ما يظهر عند النشر لا يضيع: شاهد وتعلّم، مشروعي، رحلة الخط، شهاداتي، كلٌّ في مجموعته', 0 < h[0] < i('vclip') < h[1] < min(i('projects'), i('hwjourney')) and max(i('projects'), i('hwjourney')) < h[2] < i('ctfmine') and len(k) == len(set(k)), k)
+        z = pg.evaluate("()=>[...document.querySelectorAll('#todayBox_student .hvb')].filter(e=>e.getBoundingClientRect().width).map(e=>[e.parentNode.id,e.textContent])"); bn = pg.evaluate("()=>['hwbn','pjbn'].map(i=>{const e=document.getElementById(i);return e?Math.round(e.getBoundingClientRect().width):0})"); c('الشارات على أزرارها، ولافتتا الخط والمشروع باقيتان', ['hv_feedback', '1'] in z and any(x[0] == 'hv_hwjourney' for x in z) and min(bn) > 100, [z, bn]); 
+        # الجولة: كل خطوة تشير إلى زرها
+        pg.evaluate("stTour()"); st = []
+        for i in range(12):
+            pg.wait_for_timeout(1300); s = pg.evaluate("()=>{const h=document.querySelector('#stTour .hole');if(!h)return null;const a=h.getBoundingClientRect(),t=document.querySelector('#stTour h3').textContent,m=[...document.querySelectorAll('.hvt')].find(e=>{const r=e.getBoundingClientRect();return Math.abs(r.x-6-a.x)<4&&Math.abs(r.y-6-a.y)<4&&Math.abs(r.width+12-a.width)<4});return [t,m?m.id:'؟',a.top>=-8&&a.bottom<=innerHeight+8]}")
+            if not s: break
+            st.append(s); pg.evaluate("document.getElementById('stNx').click()")
+        c('الجولة: كل خطوة تشير إلى زرها وهو ظاهر، وتنتهي', [x[1] for x in st] == ['hv_today', 'hv_weekly', 'hv_vclip', 'hv_revise', 'hv_opMine', 'hv_feedback', 'hv_learned', 'hv_stTourTile'] and all(x[2] for x in st) and pg.evaluate("localStorage.getItem('st_tour_7')") == '1', st)
+        c('لا أخطاء عند النشر', not pg.errs, pg.errs[:3]); pg.context.close()
+        # الأستاذ والولي
+        for who, ti in (('t', '👨\u200d🏫 لوحة الأستاذ'), ('p7', '👨\u200d👩\u200d👦 ولي أمر رقم 7')):
+            pg = E.app(who=who, theme=th, now=now); s = pg.evaluate("()=>[document.getElementById('topTitle').textContent,(e=>e?e.getClientRects().length:0)(document.getElementById('topLogo')),document.querySelectorAll('.p3h,.p3w,.p3-l').length,[...document.querySelectorAll('.hvt b')].map(e=>e.textContent).join()]"); c('%s: العنوان كما كان، ولا شيء من الشكل الجديد' % ('الأستاذ' if who == 't' else 'الولي'), s[0] == ti and s[1] == 0 and s[2] == 0 and not re.search('[\u064b-\u0652]', s[3]), s); pg.context.close()
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit), ('لا تضيع علامة: أثناء الكتابة ونافذتان (الوضعان)', t_marklive), ('الكراس بنافذتين، ونص اللوحة الأسبوعية (الوضعان)', t_nbtwo), ('صفحة التلميذ الجديدة ورمز التطبيق (الوضعان)', t_pupil3d)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
