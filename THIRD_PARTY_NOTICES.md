@@ -28,3 +28,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## رسم اليد والقلم في «رحلة الخط» — Noto Color Emoji
+
+المصدر: https://github.com/googlefonts/noto-emoji — رمز «يد تكتب» من خط Noto Color Emoji.
+حُوّل الرمز إلى خطوط داخل `index.html`، وغُيّر لون القلم، وأضيف إليه كمّ. الخط مرخّص برخصة SIL Open Font License 1.1 (https://openfontlicense.org).
+The writing-hand emoji was traced to vector paths and recoloured, and a sleeve was added. The font is licensed under the SIL Open Font License, Version 1.1.

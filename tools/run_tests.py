@@ -10,7 +10,7 @@ import os, re, json, time, datetime, shutil, tempfile, threading, functools, sub
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.319', 'said-v137'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.320', 'said-v138'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -1954,7 +1954,7 @@ def t_homefix(E, R):
         # رحلة الخط: لا بطاقة، والمربع يفتح الشاشة نفسها بمحتواها
         pg = E.app(who='s7', theme=th, now=now, seed=SD({}, None, True)); pg.wait_for_timeout(2500); Q = "()=>[!!document.getElementById('hwbn'),(e=>e?e.getClientRects().length:0)(document.getElementById('hv_hwjourney')),(e=>e?e.textContent:'')(document.querySelector('#hv_hwjourney .hvbn')),[...document.querySelectorAll('#todayBox_student .hv2>*')].filter(e=>e.classList.contains('p3h')||e.id==='hv_hwjourney').map(e=>e.dataset.g||e.id).join()]"
         a = pg.evaluate(Q); c('رحلة الخط: لا بطاقة كبيرة، والمربع في «أتدرّب» وعليه «جديد»', a == [False, 1, 'جديد', 'l,t,hv_hwjourney,m'], a)
-        C = "()=>[document.querySelector('.screen.active').id,[...document.querySelectorAll('#hwpList button')].map(e=>e.textContent.trim()).join('|')]"
+        C = "()=>[document.querySelector('.screen.active').id,[...document.querySelectorAll('#hwpList h4,#hwpList button')].map(e=>e.textContent.trim()).join('|')]"
         pg.evaluate("goTo('hwjourney')"); pg.wait_for_timeout(700); d = pg.evaluate(C); pg.evaluate("goTo('student-home')"); pg.wait_for_timeout(1500); pg.evaluate("document.getElementById('hv_hwjourney').click()"); pg.wait_for_timeout(700); t = pg.evaluate(C)
         c('المربع يفتح ما كانت تفتحه البطاقة: الشاشة نفسها بجلساتها', d == t and t[0] == 'screen-hwjourney' and len(t[1]) > 20, [d, t]); pg.evaluate("()=>{goTo('student-home');studentHomeV2()}"); pg.wait_for_timeout(1500); a = pg.evaluate(Q); c('بعد فتحها: لا بطاقة أيضًا، وتزول «جديد»', a[:3] == [False, 1, ''], a); pg.context.close()
         # الأستاذ: طريقة الحفظ كما هي، والتاريخ محفوظ فيها
@@ -1962,7 +1962,110 @@ def t_homefix(E, R):
         c('الأستاذ: النشر يحفظ m وd وt كما كان، وt وقت الفتح', sorted(v['p2']) == ['d', 'm', 't'] and v['p2']['t'] > 1.7e12 and v['p1'] == O(1000), v); a = pg.evaluate("()=>[getComputedStyle(document.getElementById('gsrchBox')).marginBottom,document.querySelectorAll('.pjs').length]"); c('الأستاذ: صفحته كما كانت', a == ['0px', 0], a); pg.context.close()
         pg = E.app(who='p7', theme=th, now=now, seed=SD({'p1': O(1000)}, None, True)); a = pg.evaluate("()=>[(e=>e?getComputedStyle(e).marginBottom:'-')(document.getElementById('gsrchBox')),document.querySelectorAll('.pjs,#pjbn').length]"); c('الولي: لا شيء من هذا في صفحته', a[1] == 0 and a[0] != '14px', a); pg.context.close()
 
-TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit), ('لا تضيع علامة: أثناء الكتابة ونافذتان (الوضعان)', t_marklive), ('الكراس بنافذتين، ونص اللوحة الأسبوعية (الوضعان)', t_nbtwo), ('صفحة التلميذ الجديدة ورمز التطبيق (الوضعان)', t_pupil3d), ('شريط المشروع، ورحلة الخط، وسطر «ابدأ هنا» (الوضعان)', t_homefix)]
+# ---------- 38: دروس الحروف في رحلة الخط (151.320) ----------
+def t_letters(E, R):
+    import math
+    ALL = {'posture': 1, 'lines': 1, 'trace': 1, 'speed': 1, 'lt_a': 1, 'lt_b': 1, 'lt_t': 1, 'lt_th': 1}
+    OLD = {'meta': {'hw': {'7': {'1000': {'t': 1000, 'd': '2026-11-02', 'a': {'sit': 1, 'line': 2, 'shape': 2, 'space': 3, 'speed': 2}, 'wpm': 6, 'note': 'ملاحظة وهمية', 'ph': 1}, '2000': {'t': 2000, 'd': '2026-12-02', 'a': {'sit': 3, 'line': 3, 'shape': 2, 'space': 3, 'speed': 3}, 'wpm': 9, 'note': ''}}}, 'hwimg': {'7': {'1000': PNG}}, 'hwgrp': {'8': 'line'}},
+           'lesson_done': {'7': {'hwtr_waves': {'1500': {'t': 1500, 'l': 3, 'acc': 95, 'cov': 98, 'ms': 9000, 'lv': 1}}, 'hwtr_arches': {'1600': {'t': 1600, 'l': 2, 'acc': 80, 'cov': 90, 'ms': 9000, 'lv': 1}}, 'hwsp': {'1700': {'t': 1700, 'l': 2, 'w': 8, 'lv': 1, 'q': 2}}, 'hwbd_king': {'1800': {'t': 1800, 'l': 1}}}}}
+    SD = lambda on, **k: dict({'settings': {'hw': dict({'on': on}, **k)}})
+    DBV = "()=>fdb.ref().once('value').then(s=>s.val())"
+    HM = lambda b: {k: b['meta'].get(k) for k in ('hw', 'hwimg', 'hwgrp')}   # مواضع الخط وحدها (التطبيق يكتب في meta أشياء أخرى عند فتحه)
+    AR = 'ء-ْٰ'; D = 'ً-ْٰ'
+    def bare(T):                                                   # كلمات فيها حرف بلا حركة (غير حروف المد و«ال»)
+        o = []
+        for w in sorted({w for t in T for w in re.findall('[%s]+' % AR, t)}):
+            L = [(a, ''.join(sorted(b, key=lambda x: x != 'ّ'))) for a, b in re.findall('([ء-ي])([%s]*)' % D, w)]
+            for i, (l, d) in enumerate(L):
+                p, n = (L[i - 1] if i else None), (L[i + 1] if i + 1 < len(L) else None)
+                if d or l == 'آ' or (l in 'اى' and (l == 'ى' or i > 0 or (n and (n[0] == 'ل' or 'ْ' in n[1])))) or (l == 'و' and p and p[1].endswith('ُ')) or (l == 'ي' and p and p[1].endswith('ِ')) or (l == 'ل' and p and p[0] == 'ا' and n and 'ّ' in n[1]): continue
+                o.append(w); break
+        return o
+    NEG = 'خَطَأ|خطأ|ضَعِيف|ضعيف|سَيِّئ|سيئ|فَاشِل|فشل|رَدِيء|كَسُول|❌|✗'
+    SEEN = set()
+    JS = "()=>{const o=[],q=r=>r.querySelectorAll('h1,h2,h3,h4,p,button,li,span,text,b,small,label,option').forEach(e=>{if(e.getClientRects().length)o.push(e.textContent)});['hwpList','hwtr','hwspd'].forEach(i=>{const e=document.getElementById(i);if(e)q(e)});document.querySelectorAll('.hwp').forEach(q);const h=document.getElementById('hwl');if(h)q(h.shadowRoot);const g=document.querySelector('#screen-hwjourney');if(g&&g.getClientRects().length)q(g);return o}"
+    for th, ar in (('light', 'الفاتح'), ('dark', 'الداكن')):
+        c = lambda n, ok, d='': R.check('%s: %s' % (ar, n), bool(ok), d)
+        pg = None
+        def grab(): SEEN.update(pg.evaluate(JS))
+        def screen(on, seed=None, prog=None, who='s7', **k):
+            p = E.app(who=who, theme=th, seed=dict(SD(on, **k), **(seed or {}))); p.add_style_tag(content='#ntAskBox,#pushAsk,#aiFab{display:none!important}')
+            if prog is not None: p.evaluate("o=>localStorage.setItem('hwj_7',JSON.stringify(o))", prog)
+            if who == 's7': p.evaluate("goTo('hwjourney')"); p.wait_for_timeout(900)
+            return p
+        key = lambda: pg.evaluate("()=>{const e=document.querySelector('#hwpList .hwjc');return e?e.getAttribute('data-k'):''}")
+        def put(P):                                                # كتابة بإصبع محاكى على ورقة الحرف
+            Q = pg.evaluate("P=>{const m=document.getElementById('hwl').shadowRoot.querySelector('#stage svg>g').getScreenCTM();return P.map(q=>[m.a*q[0]+m.c*q[1]+m.e,m.b*q[0]+m.d*q[1]+m.f])}", P)
+            pg.mouse.move(*Q[0]); pg.mouse.down(); [pg.mouse.move(*q) for q in Q[1:]]; pg.mouse.up(); pg.wait_for_timeout(40)
+        G = lambda l, x=660, y=360, q=None: pg.evaluate("([l,x,y,q])=>__hwGeo(l,x,y,q||{})", [l, x, y, q])
+        def write(l, x=660, y=360, q=None):
+            g = G(l, x, y, q); put([[p[0] + 2 * math.sin(i / 7), p[1] + 2 * math.cos(i / 6)] for i, p in enumerate(g['pts'])]); [put([d]) for d in g['dots']]
+        # الأستاذ: يفتح الحرف في المسار الموجود نفسه، ولا يتغير غيره
+        pg = screen({'posture': 1}, seed=OLD, who='t'); a = pg.evaluate(DBV); pg.evaluate("window.hwOpen?hwOpen():0"); pg.wait_for_timeout(700); pg.click('[data-hwt=pub]'); pg.wait_for_timeout(300)
+        n = pg.evaluate("()=>[...document.querySelectorAll('[data-pub]')].map(e=>e.getAttribute('data-pub'))"); c('الأستاذ: «نشر للتلاميذ» فيه الحروف الأربعة مع القديم كله', n == ['posture', 'lines', 'trace', 'lt_a', 'lt_b', 'lt_t', 'lt_th', 'speed'], n)
+        if 'lt_b' in n:
+            pg.click('[data-pub=lt_b]'); pg.wait_for_timeout(400); b = pg.evaluate(DBV); a['settings']['hw']['on']['lt_b'] = 1; c('فتح حرف الباء يكتب settings/hw/on/lt_b وحده، ولا يتغير شيء آخر في القاعدة', a == b, [b.get('settings')])
+            pg.select_option('select[data-to=lt_b]', 'line'); pg.wait_for_timeout(400); b = pg.evaluate(DBV); c('توجيه الحرف إلى فوج بالطريقة القديمة نفسها', b['settings']['hw'] == {'on': {'posture': 1, 'lt_b': 1}, 'to': {'lt_b': {'8': 1}}, 'tog': {'lt_b': 'line'}}, b['settings']['hw'])
+            pg.click('[data-pub=lt_b]'); pg.wait_for_timeout(400); b = pg.evaluate(DBV); c('إغلاقه يعيد القاعدة كما كانت', {k: v for k, v in b['settings']['hw'].items() if v} == {'on': {'posture': 1}} and HM(b) == OLD['meta'] and b['lesson_done'] == OLD['lesson_done'], [b['settings'], sorted(b['meta'])])
+            pg.click('[data-hwt=show]'); pg.wait_for_timeout(300); pg.click('[data-ltv=lt_th]'); pg.wait_for_timeout(300); k = pg.locator('#hwl #stage').count(); pg.click('#hwl #x'); pg.wait_for_timeout(200); c('«عرض القسم» يعرض الحرف كما يراه التلميذ، ويُغلق ولا يكتب شيئًا', k == 1 and pg.locator('#hwl').count() == 0 and pg.evaluate(DBV) == b)
+        pg.click('[data-hwt=prof]'); pg.wait_for_timeout(300); pg.click('.hwrow[data-n="7"]'); pg.wait_for_timeout(700); t = pg.evaluate("()=>document.body.innerText"); im = pg.evaluate("u=>[...document.images].filter(e=>e.src===u&&e.getClientRects().length).length", PNG)
+        c('ملف الخط القديم باقٍ: التقييمان وتقدّمهما ونتائج التتبّع والصورة', '2 تقييمات: من 67٪ إلى 93٪' in t and 'بالإصبع عبر 2 محاولة' in t and im >= 1 and HM(pg.evaluate(DBV)) == OLD['meta'], [im, t[-500:]])
+        c('شاشة الأستاذ بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
+        # التلميذ: خطوة واحدة بالترتيب
+        pg = screen(ALL); grab(); L = "()=>[document.querySelectorAll('#hwpList .hwjc').length,document.querySelectorAll('#hwpList [data-hj=go]').length,document.querySelectorAll('#hwpList [data-hj=next],#hwpList .hwjall').length]"
+        a = pg.evaluate(L); c('التلميذ يرى خطوة واحدة، هي الجلسة، ولا زر يقفز إلى ما بعدها', key() == 'posture' and a == [1, 1, 0], [key(), a])
+        pg.click('[data-hj=go]'); pg.wait_for_timeout(300); T = []
+        for i in range(6): T.append(pg.evaluate("()=>[document.querySelector('.hwp').innerText,document.querySelectorAll('.hwp .hwgrip').length]")); grab(); pg.click('.hwp [data-hw=next]'); pg.wait_for_timeout(120)
+        g = [x for x in T if x[1]]; c('بطاقة مسكة القلم المرقّمة داخل الجلسة مرة واحدة: 1 الوسطى، 2 الإبهام، 3 السبابة', len(g) == 1 and re.search('1\\s*الْوُسْطَى.*2\\s*الْإِبْهَامُ.*3\\s*السَّبَّابَةُ', g[0][0], re.S), g)
+        c('لا تعليمة أخرى للمسكة في الجلسة (حُذفت القديمة)', sum('الْإِبْهَام' in x[0] or 'السَّبَّابَة' in x[0] for x in T) == 1)
+        pg.wait_for_timeout(300); c('بعد إنهاء الجلسة تظهر الخطوة التالية وحدها', key() == 'lines' and pg.evaluate(L)[0] == 1, key())
+        O = pg.evaluate("""()=>{const o=[],P=['posture','lines','tr_waves','tr_arches','tr_cups','tr_fence','tr_zigzag','tr_circles','lt_a','lt_b','lt_t','lt_th','speed'];return P}""")
+        o = []
+        for i in range(len(O)): pg.evaluate("([d,at])=>{localStorage.hwj_7=JSON.stringify({d:d,at:at});}", [{k: 1 for k in O[:i]}, None]); pg.evaluate("goTo('student-home')"); pg.wait_for_timeout(350); pg.evaluate("goTo('hwjourney')"); pg.wait_for_timeout(450); o.append(key()); grab()
+        c('الترتيب: الجلسة، ألعاب الخط والأنماط الستة، ثم ا ب ت ث، ثم التحدّي', o == O, o)
+        pg.evaluate("d=>localStorage.hwj_7=JSON.stringify({d:d})", {k: 1 for k in O}); pg.evaluate("goTo('student-home')"); pg.wait_for_timeout(400); pg.evaluate("goTo('hwjourney')"); pg.wait_for_timeout(500); grab(); n = pg.locator('#hwpList .hwjall button').count(); c('بعد إنهاء كل الخطوات فقط يختار ما يعيده', n == 13, n); c('... بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
+        # ما فتحه الأستاذ وحده يظهر
+        pg = screen({'posture': 1, 'lt_t': 1, 'lt_b': 1}, to={'lt_b': {'8': 1}}); t = pg.evaluate("document.querySelector('#hwpList').innerText"); c('حرف موجّه إلى تلميذ آخر لا يظهر، والمجموع خطوتان', '1 مِنْ 2' in t, t[:120]); pg.context.close()
+        # البيانات القديمة: النجوم تُحسب، ولا يُكتب فوقها
+        pg = screen(ALL, seed=OLD, prog={'d': {'posture': 1, 'lines': 1}}); k = key(); t = pg.evaluate("document.querySelector('#screen-hwjourney').innerText"); c('نجوم التتبّع القديمة تُحسب: يبدأ من الأكواب لا من الأمواج', k == 'tr_cups', k); c('الشارات القديمة ظاهرة', '(0 ' not in t[t.find('شَارَاتِي'):][:30], t[-300:])
+        pg.click('[data-hj=go]'); pg.wait_for_timeout(300); P = pg.evaluate("__hwTrPts()"); pg.mouse.move(*P[0]); pg.mouse.down(); [pg.mouse.move(*q) for q in P[::4]]; pg.mouse.move(*P[-1]); pg.mouse.up(); pg.wait_for_timeout(200); grab(); pg.click('[data-tr=done]') if pg.locator('[data-tr=done]').count() else 0; pg.wait_for_timeout(400); grab()
+        d = pg.evaluate(DBV); m = {k: v for k, v in d['lesson_done']['7'].items() if k != 'hwtr_cups'}; r = list((d['lesson_done']['7'].get('hwtr_cups') or {}).values()); c('نتيجة النمط تُحفظ بالشكل القديم، وكل القديم باقٍ حرفًا بحرف', m == OLD['lesson_done']['7'] and len(r) == 1 and sorted(r[0]) == ['acc', 'cov', 'l', 'lv', 'ms', 't'] and HM(d) == OLD['meta'], [m, r]); c('... بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
+        pg = screen(ALL, prog={'d': {}}); pg.evaluate("()=>{const f=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).startsWith('hwj_'))throw new Error('full');return f.call(this,k,v)}}"); pg.click('[data-hj=go]'); pg.wait_for_timeout(200)
+        for i in range(6): pg.click('.hwp [data-hw=next]'); pg.wait_for_timeout(60)
+        pg.wait_for_timeout(300); c('تخزين الهاتف ممتلئ: لا يعلق التلميذ في الخطوة الأولى', key() == 'lines', key()); pg.context.close()
+        # الحروف: المقاسات والمراحل
+        pg = screen(ALL, prog={'d': {}, 'at': 'lt_b'}); before = pg.evaluate(DBV); c('خطوة حرف الباء', key() == 'lt_b', key()); pg.wait_for_timeout(1500); x0 = len(pg.ext); pg.click('[data-hj=go]'); pg.wait_for_timeout(300)
+        g = G('ا'); b = G('ب'); ok = all(abs(q[0] - 660) < 1e-6 for q in g['pts']) and g['pts'][0][1] == 240 and g['pts'][-1][1] == 360
+        X = [q[0] for q in b['pts']]; Y = [q[1] for q in b['pts']]; dt = {l: G(l)['dots'] for l in 'ابتث'}
+        c('مقاسات وثيقة البحث: الألف مسافتان، والباء عرضها 150 وارتفاعها 60 من خط المربع', ok and max(X) == 660 and abs(min(X) - 510) < 1e-6 and min(Y) == 300 and max(Y) == 360 and b['pts'][0] == [660, 300], [g['pts'][0], max(X), min(X), min(Y), max(Y)])
+        c('النقاط: ب 1 تحت، ت 2 وث 3 فوق، بفرق 30', dt['ا'] == [] and dt['ب'] == [[585, 390]] and [len(dt[l]) for l in 'تث'] == [2, 3] and all(q[1] == 270 for q in dt['ت'] + dt['ث'][:2]), dt)
+        a = pg.evaluate("()=>{const r=document.getElementById('hwl').shadowRoot,h=r.querySelector('#hand');return [r.querySelector('#stage svg>g').getAttribute('transform'),h.getAttribute('opacity'),h.getAttribute('transform')]}"); c('ورقة الكراس مائلة 15 درجة، واليد نصف شفافة (58%) بدورانها', a[0].startswith('rotate(-15 ') and a[1] == '0.58' and 'rotate(72)' in a[2], a)
+        z = pg.evaluate("()=>document.querySelector('#hwl').shadowRoot.querySelector('#hand').getAttribute('transform')"); pg.wait_for_timeout(1500); c('اليد تتحرك', pg.evaluate("()=>document.querySelector('#hwl').shadowRoot.querySelector('#hand').getAttribute('transform')") != z)
+        s = pg.evaluate("()=>[...document.querySelector('#hwl').shadowRoot.querySelectorAll('[data-s]')].map(e=>e.disabled)"); c('أرقام المراحل: المفتوح الأولى وحدها', s == [False, True, True, True, True], s); grab()
+        pg.click('#hwl #next'); pg.wait_for_timeout(200); grab(); st = lambda: float(pg.get_attribute('#hwl #stage', 'data-p').split('/')[0]); put(b['pts'][::-1]); v = st(); put(b['pts'][:36]); h = st(); put(b['pts'][35:]); put(b['dots'][0:1]); e = pg.get_attribute('#hwl #stage', 'data-p'); grab(); c('أتتبّع: العكس لا يُحسب، ورفع الإصبع لا يضيّع، ثم يكتمل مع النقطة', v < .25 and .3 < h < .9 and e == '1.00/1', [v, h, e])
+        pg.click('#hwl #next'); pg.wait_for_timeout(200); w0 = pg.locator('#hwl .ink').count(); write('ب', 420); n = pg.locator('#hwl .ink').count(); pg.click('#hwl #cmp'); grab(); c('أنسخ: يكتب على السطر ثم يقارن', w0 == 0 and n == 2 and pg.locator('#hwl .ghost').count() == 1, [w0, n])
+        pg.click('#hwl #next'); pg.wait_for_timeout(200); grab(); m0 = pg.locator('#hwl .model').count(); pg.click('#hwl #hide'); pg.wait_for_timeout(150); m1 = pg.locator('#hwl .model,#hwl .ghost').count(); grab(); write('ب', 663, 363, {'lean': 8}); pg.click('#hwl #cmp'); pg.wait_for_timeout(150); grab(); c('من الذاكرة: النموذج يختفي قبل الكتابة، ثم يظهر للمقارنة', m0 == 1 and m1 == 0 and pg.locator('#hwl .ghost').count() == 1, [m0, m1])
+        pg.click('#hwl #next'); pg.wait_for_timeout(200); grab(); n = pg.locator('#hwl [data-e]').count(); pg.locator('#hwl [data-e]').first.click(); pg.wait_for_timeout(300); grab(); c('أصحّح: كتابته أمامه وأربع بطاقات تصحيح', n == 4, n)
+        c('كتابة التلميذ لا تُرسل: القاعدة كما كانت', pg.evaluate(DBV) == before); pg.click('#hwl #next'); pg.wait_for_timeout(400); grab(); c('«أنهيت هذا الحرف» ينقله إلى حرف التاء', key() == 'lt_t' and pg.locator('#hwl').count() == 0, key())
+        # الإغلاق والرجوع
+        pg.click('[data-hj=go]'); pg.wait_for_timeout(200); pg.click('#hwl #next'); pg.wait_for_timeout(200); pg.click('#hwl #x'); pg.wait_for_timeout(300); k = key(); pg.click('[data-hj=go]'); pg.wait_for_timeout(300); s = pg.evaluate("()=>document.querySelector('#hwl').shadowRoot.querySelector('[aria-current=step]').getAttribute('data-s')"); c('أغلقه في المرحلة 2 ثم عاد: يكمل من المرحلة 2', k == 'lt_t' and s == '2', [k, s])
+        pg.evaluate("history.back()"); pg.wait_for_timeout(700); c('زر الرجوع يغلق الحرف ويبقى في رحلة الخط', pg.locator('#hwl').count() == 0 and pg.evaluate("document.querySelector('.screen.active').id") == 'screen-hwjourney', pg.evaluate("document.querySelector('.screen.active').id"))
+        # العرض
+        o = []
+        for w, hh in ((320, 568), (360, 640), (412, 915)):
+            pg.set_viewport_size({'width': w, 'height': hh}); pg.wait_for_timeout(200); o.append([w, 'path', pg.evaluate("()=>{const e=document.getElementById('hwpList');return [e.scrollWidth-e.clientWidth,[...e.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).length]}")])
+            for i in range(1, 6): pg.evaluate("i=>hwLetter('lt_th',{stage:i})", i); pg.wait_for_timeout(150); o.append([w, i, pg.evaluate("()=>{const h=document.getElementById('hwl'),r=h.shadowRoot;return [h.scrollWidth-h.clientWidth,[...r.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).length]}")]); grab(); pg.click('#hwl #x')
+        c('عرض 320 إلى 412: لا خروج عن الشاشة ولا زر مقطوع', all(x[2][0] <= 0 and x[2][1] == 0 for x in o), [x for x in o if x[2] != [0, 0]])
+        for l in ('lt_a', 'lt_t', 'lt_th'):
+            for i in range(1, 6): pg.evaluate("([l,i])=>hwLetter(l,{stage:i})", [l, i]); pg.wait_for_timeout(60); grab(); pg.click('#hwl #x')
+        ex = [u for u in pg.ext[x0:] if 'fluentui-emoji' not in u]; c('لا أخطاء، ولا طلب خارجي من الحروف (عدا أيقونات الشاشات القديمة)', not pg.errs and not ex, [pg.errs[:2], ex[:3]])
+        pg.evaluate("hwSpeed(false)"); pg.wait_for_timeout(300); grab(); pg.context.close()
+        # الإملاء والولي
+        pg = screen({'posture': 1}, who='p7'); c('الولي: لا يظهر له شيء جديد', pg.locator('#hwl,#hwpList .hwjc').count() == 0 and not pg.errs, pg.errs[:2]); pg.context.close()
+    m = bare(SEEN); R.check('كل كلمة يراها التلميذ في الرحلة مشكولة (%d نصًّا)' % len(SEEN), len(SEEN) > 100 and not m, m[:30]); b = [t for t in SEEN if re.search(NEG, t)]; R.check('لا حكم سلبي في نصوص التلميذ', not b, b[:5])
+    R.check('لا كتابة جديدة في القاعدة من وحدة الحروف، ولا اتصال', (lambda i: i > 0 and not re.search(r'fdb|firebase|fetch\(|XMLHttp|https?://(?!www\.w3\.org)', E.index[i:E.index.index('</script>', i)]))(E.index.find('<script id="v320js">')))
+
+TESTS = [('الصياغة', t_syntax), ('الأمان', t_security), ('كيف أقدّم الدرس', t_how), ('الشاشات', t_screens), ('رموز QR والصفحة العامة', t_qr), ('العمل بلا إنترنت (sw.js)', t_sw), ('نسخة «مذكرتي» الاحتياطية', t_memo), ('من التقييم إلى النشاط', t_remedy), ('ما يكتبه غير الأستاذ', t_inject), ('المهمة الأسرية (الوضعان)', t_family), ('عدّاد الاستعمال (الوضعان)', t_usage), ('عطلة من تاريخ إلى تاريخ (الوضعان)', t_range), ('نموذج إضافة المناسبة للأستاذ وحده (الوضعان)', t_evadd), ('قائمة المناسبات (الوضعان)', t_evlist), ('سجل المشاريع (الوضعان)', t_projreg), ('زر حذف المناسبة (الوضعان)', t_evdel), ('ما يراه التلميذ والولي (الوضعان)', t_pupview), ('الجدول وعلامة التقييم (الوضعان)', t_sched), ('معاينة استيراد قائمة الصف (الوضعان)', t_roster), ('لا حفظ قبل القراءة: ملف الأستاذ ومخطط القسم (الوضعان)', t_guard), ('علامات الاختبارات خانةً خانة، ودون إنترنت (الوضعان)', t_marks), ('كتابة العلامة، و«النقطة من»، والطباعة (الوضعان)', t_marknum), ('البقاء في التحليل بعد «تقرير الإنجاز» (الوضعان)', t_rptback), ('حفظ الكراس اليومي خانةً خانة (الوضعان)', t_notebook), ('طباعة الأسبوع وملف العمل من السحابة (الوضعان)', t_printcloud), ('النسخة الاحتياطية الكاملة (الوضعان)', t_backup), ('معلومات التلميذ (الوضعان)', t_pinfo), ('إعادة حساب «تقييم التطبيق» (الوضعان)', t_appeval), ('استعادة النسخة الاحتياطية (الوضعان)', t_restore), ('ملف العمل التربوي لفترة طويلة (الوضعان)', t_visitlong), ('تحميل كل الكراس من السحابة (الوضعان)', t_allpdf), ('الاستعادة من نسخة ناقصة (الوضعان)', t_partial), ('ورقة الكراس لا تُقطع (الوضعان)', t_sheetfit), ('لا تضيع علامة: أثناء الكتابة ونافذتان (الوضعان)', t_marklive), ('الكراس بنافذتين، ونص اللوحة الأسبوعية (الوضعان)', t_nbtwo), ('صفحة التلميذ الجديدة ورمز التطبيق (الوضعان)', t_pupil3d), ('شريط المشروع، ورحلة الخط، وسطر «ابدأ هنا» (الوضعان)', t_homefix), ('دروس الحروف في رحلة الخط', t_letters)]
 
 def main():
     a = sys.argv[1:]; root = os.path.dirname(HERE)
