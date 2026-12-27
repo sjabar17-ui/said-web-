@@ -7718,7 +7718,9 @@ function mark(x,y){return g('circle',{cx:x,cy:y,r:13,fill:GO,'class':'go'});}
 function watch(v,L){var G=geo(L,PX,LY),A=len(G.pts),T=A[A.length-1],box=h('div',{'class':'stage',id:'stage'}),tx=script(L),list=h('ol',{'class':'path'+(L==='ا'?' one':'')},tx.map(function(t,i){return h('li',{},h('b',{'class':i?'':'go'},i?String(i):'●'),h('span',{},t));}));
  v.appendChild(box);box.minH=470;var B=board(box,[L==='ا'?PX:PX-BW/2,LY-(L==='ا'?U:U/2)],500,[62,96]);
  var ar=arrows(L,PX,LY),line=g('path',{fill:'none',stroke:MODEL,'stroke-width':PEN,'stroke-linejoin':'round',id:'wr'}),dots=G.dots.map(function(p){return g('circle',{cx:p[0],cy:p[1],r:0,fill:DOT});}),hg=g('g',{opacity:.58,id:'hand'},hand());
- B.lay.appendChild(g('g',{},mark(PX,LY-(L==='ا'?2*U:U)),line,dots,ar));B.top.appendChild(hg);
+ B.lay.appendChild(g('g',{},mark(PX,LY-(L==='ا'?2*U:U)),line,dots));B.top.appendChild(hg);
+ /* الأسهم والأرقام فوق اليد، بميل الورقة نفسه؛ والحرف ونقاطه تحتها */
+ B.top.appendChild(g('g',{id:'ar',transform:'rotate('+TILT+' '+W/2+' '+H/2+')'},ar));
  /* الخط الزمني */
  var P0=G.pts[0],E=G.pts[G.pts.length-1],rest=[PX+70,LY+150],seg=[{k:'go',a:rest,b:P0,d:1.1,s:0},{k:'wait',a:P0,d:.7,s:0},{k:'pen',d:T/SPEED}],prev=E;
  G.dots.forEach(function(p,i){seg.push({k:'go',a:prev,b:p,d:.7,s:4});seg.push({k:'dot',a:p,i:i,d:.45,s:4});prev=p;});seg.push({k:'go',a:prev,b:rest,d:1.1,s:-1});
