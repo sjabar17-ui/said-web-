@@ -10,7 +10,7 @@ import os, re, json, time, datetime, shutil, tempfile, threading, functools, sub
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ===== المرجع: عدّل هنا فقط حين يتغيّر التطبيق عمدًا =====
-VERSION, CACHE = '151.320', 'said-v138'    # يُرفعان هنا مع كل إصدار
+VERSION, CACHE = '151.321', 'said-v139'    # يُرفعان هنا مع كل إصدار
 MIN_MODELS, MIN_STEPS = 31, 230            # نماذج «كيف أقدّم الدرس» وخطواتها: لا تنقص
 MIN_SCREENS = 70                           # شاشات index.html: لا تنقص
 REDIRECTS = {('teacher', 'attendance'), ('student', 'weekly')}   # شاشتان يفتح التطبيق مكانهما نافذة عمدًا
@@ -2014,7 +2014,7 @@ def t_letters(E, R):
         c('شاشة الأستاذ بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
         # التلميذ: خطوة واحدة بالترتيب
         pg = screen(ALL); grab(); L = "()=>[document.querySelectorAll('#hwpList .hwjc').length,document.querySelectorAll('#hwpList [data-hj=go]').length,document.querySelectorAll('#hwpList [data-hj=next],#hwpList .hwjall').length]"
-        a = pg.evaluate(L); c('التلميذ يرى خطوة واحدة، هي الجلسة، ولا زر يقفز إلى ما بعدها', key() == 'posture' and a == [1, 1, 0], [key(), a])
+        a = pg.evaluate(L); c('التلميذ يرى خطوة واحدة، هي الجلسة، ولا زر «التالية» قبل إنهائها', key() == 'posture' and a == [1, 1, 0], [key(), a])
         pg.click('[data-hj=go]'); pg.wait_for_timeout(300); T = []
         for i in range(6): T.append(pg.evaluate("()=>[document.querySelector('.hwp').innerText,document.querySelectorAll('.hwp .hwgrip').length]")); grab(); pg.click('.hwp [data-hw=next]'); pg.wait_for_timeout(120)
         g = [x for x in T if x[1]]; c('بطاقة مسكة القلم المرقّمة داخل الجلسة مرة واحدة: 1 الوسطى، 2 الإبهام، 3 السبابة', len(g) == 1 and re.search('1\\s*الْوُسْطَى.*2\\s*الْإِبْهَامُ.*3\\s*السَّبَّابَةُ', g[0][0], re.S), g)
@@ -2025,6 +2025,19 @@ def t_letters(E, R):
         for i in range(len(O)): pg.evaluate("([d,at])=>{localStorage.hwj_7=JSON.stringify({d:d,at:at});}", [{k: 1 for k in O[:i]}, None]); pg.evaluate("goTo('student-home')"); pg.wait_for_timeout(350); pg.evaluate("goTo('hwjourney')"); pg.wait_for_timeout(450); o.append(key()); grab()
         c('الترتيب: الجلسة، ألعاب الخط والأنماط الستة، ثم ا ب ت ث، ثم التحدّي', o == O, o)
         pg.evaluate("d=>localStorage.hwj_7=JSON.stringify({d:d})", {k: 1 for k in O}); pg.evaluate("goTo('student-home')"); pg.wait_for_timeout(400); pg.evaluate("goTo('hwjourney')"); pg.wait_for_timeout(500); grab(); n = pg.locator('#hwpList .hwjall button').count(); c('بعد إنهاء كل الخطوات فقط يختار ما يعيده', n == 13, n); c('... بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
+        # مربعات الأقسام أزرار (151.321)
+        J = lambda d, at: (pg.evaluate("([d,at])=>{localStorage.hwj_7=JSON.stringify({d:d,at:at,s:{lt_b:3}})}", [{k: 1 for k in d}, at]), pg.evaluate("goTo('student-home')"), pg.wait_for_timeout(400), pg.evaluate("goTo('hwjourney')"), pg.wait_for_timeout(500))
+        def tap(i): pg.locator('#hwpList .hwjg').nth(i).click(timeout=3000); pg.wait_for_timeout(120); return key()
+        pg = screen(ALL); b0 = pg.evaluate(DBV); a = [tap(i) for i in (1, 2, 3, 0)]; c('لا شيء منجز: كل مربع ينقل إلى أول خطوة في قسمه', a == ['lines', 'lt_a', 'speed', 'posture'], a)
+        z = pg.evaluate("()=>[...document.querySelectorAll('#hwpList .hwjg')].map(e=>[e.tagName,e.getAttribute('aria-current')||'',Math.round(e.getBoundingClientRect().height)>=44,document.querySelectorAll('#hwpList .hwjg.on').length])"); c('المربعات أزرار حقيقية بحجم الإصبع، والقسم الحالي معلَّم وحده', len(z) == 4 and all(x[0] == 'BUTTON' and x[2] and x[3] == 1 for x in z) and [x[1] for x in z] == ['step', '', '', ''], z)
+        J(['posture', 'lines', 'tr_waves', 'tr_cups', 'lt_a'], 'speed'); a = [tap(i) for i in (1, 2, 3, 0)]; c('قسم منجز بعضه: أول خطوة غير منجزة (الأقواس، ثم الباء)، والقسم المنجز كله: أول خطوة فيه', a == ['tr_arches', 'lt_b', 'speed', 'posture'], a)
+        m = pg.evaluate("JSON.parse(localStorage.hwj_7)"); c('الضغط لا يسجّل خطوة منجزة ولا يضيّع مرحلة الحرف، ولا يكتب في القاعدة', m['d'] == {k: 1 for k in ('posture', 'lines', 'tr_waves', 'tr_cups', 'lt_a')} and m.get('s') == {'lt_b': 3} and pg.evaluate(DBV) == b0, m)
+        tap(2); pg.click('[data-hj=go]'); pg.wait_for_timeout(300); z = pg.evaluate("()=>{const h=document.getElementById('hwl');return h?h.shadowRoot.querySelector('[aria-current=step]').getAttribute('data-s'):''}"); c('ثم «أبدأ» يفتح تلك الخطوة نفسها، من مرحلتها المحفوظة', z == '3', z); pg.click('#hwl #x')
+        o = []
+        for w in (320, 360, 412): pg.set_viewport_size({'width': w, 'height': 780}); pg.wait_for_timeout(150); o.append(pg.evaluate("()=>[...document.querySelectorAll('#hwpList .hwjg')].filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().left<0||e.getBoundingClientRect().right>innerWidth).length"))
+        c('المربعات كاملة بعرض 320 إلى 412', o == [0, 0, 0], o); c('... بلا أخطاء', not pg.errs, pg.errs[:2]); pg.context.close()
+        pg = screen(ALL, seed=OLD, prog={'d': {'posture': 1, 'lines': 1}, 'at': 'posture'}); z = tap(1); c('نجوم التتبّع القديمة تُحسب: مربع الأنماط ينقل إلى الأكواب', z == 'tr_cups', z); pg.context.close()
+        pg = screen({'posture': 1, 'lt_b': 1}); z = pg.locator('#hwpList .hwjg').count(); a = tap(1); c('قسم لم يفتحه الأستاذ لا مربع له، ومربع الحروف ينقل إلى الباء', z == 2 and a == 'lt_b', [z, a]); pg.context.close()
         # ما فتحه الأستاذ وحده يظهر
         pg = screen({'posture': 1, 'lt_t': 1, 'lt_b': 1}, to={'lt_b': {'8': 1}}); t = pg.evaluate("document.querySelector('#hwpList').innerText"); c('حرف موجّه إلى تلميذ آخر لا يظهر، والمجموع خطوتان', '1 مِنْ 2' in t, t[:120]); pg.context.close()
         # البيانات القديمة: النجوم تُحسب، ولا يُكتب فوقها
