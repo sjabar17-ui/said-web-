@@ -1873,7 +1873,8 @@ def t_pupil3d(E, R):
         # الرموز: داخل الملف وسليمة
         I = pg.evaluate("""async A=>{const o={};for(const k of A){const m=getComputedStyle(document.querySelector('#hv_'+k+' .hvi')).backgroundImage.match(/url\\("(data:image[^"]+)"\\)/);if(!m){o[k]=0;continue}const i=new Image();i.src=m[1];await i.decode().catch(()=>{});o[k]=i.naturalWidth}return o}""", ALL)
         c('الرموز المجسمة الخمسة عشر داخل الملف وسليمة، ولا تكرار', all(I[x] == 180 for x in ALL) and pg.evaluate("A=>new Set(A.map(k=>getComputedStyle(document.querySelector('#hv_'+k+' .hvi')).backgroundImage)).size", ALL) == 15, I)
-        C = pg.evaluate("A=>A.map(k=>{const s=getComputedStyle(document.querySelector('#hv_'+k+' b'));return [s.color,s.backgroundColor,k]})", ALL); G = {x[2]: round(lum_gap(x[0], x[1]), 1) for x in C}; c('أسماء الأزرار مقروءة (تباين 4 فأكثر)', min(G.values()) >= 4, G)
+        C = pg.evaluate("A=>A.map(k=>{const s=getComputedStyle(document.querySelector('#hv_'+k+' b'));return [s.color,s.backgroundColor,k]})", ALL); G = {x[2]: round(lum_gap(x[0], x[1]), 1) for x in C}; c('أسماء الأزرار مقروءة (تباين 7 فأكثر)', min(G.values()) >= 7, G)
+        q = pg.evaluate("A=>A.map(k=>getComputedStyle(document.getElementById('hv_'+k)).backgroundImage.match(/rgb\\([^)]+\\)/g)||[])", ALL); c('المربعات قصيرة (الثلث تقريبًا) وفاتحة، وزر «ابدأ» بارز', all(B[x][3] <= 108 for x in ('textbook', 'lessons', 'music', 'revise', 'learned')) and 78 <= B['today'][3] <= 95 and all(len(x) >= 2 and all(lum_gap(y, 'rgb(0,0,0)') > 10 for y in x) for x in q), [{x: B[x][3] for x in B}, q[:2]])
         tt = pg.evaluate("()=>[document.getElementById('topTitle').textContent,(e=>e?[e.naturalWidth,e.getBoundingClientRect().width]:0)(document.getElementById('topLogo'))]"); c('الرمز في أعلى التطبيق مكان 🎓', tt[0] == 'الأستاذ سعيد' and tt[1] and tt[1][0] > 60 and tt[1][1] > 30, tt)
         # إعادة الرسم لا تعيد الشكل القديم، ولا تكرر العناوين
         pg.evaluate("()=>{studentHomeV2();studentHomeV2()}"); pg.wait_for_timeout(2300); k2 = pg.evaluate(KEYS); c('إعادة رسم الصفحة: الترتيب نفسه بلا تكرار', k2 == W, k2)
@@ -1900,6 +1901,11 @@ def t_pupil3d(E, R):
             st.append(s); pg.evaluate("document.getElementById('stNx').click()")
         c('الجولة: كل خطوة تشير إلى زرها وهو ظاهر، وتنتهي', [x[1] for x in st] == ['hv_today', 'hv_weekly', 'hv_vclip', 'hv_revise', 'hv_opMine', 'hv_feedback', 'hv_learned', 'hv_stTourTile'] and all(x[2] for x in st) and pg.evaluate("localStorage.getItem('st_tour_7')") == '1', st)
         c('لا أخطاء عند النشر', not pg.errs, pg.errs[:3]); pg.context.close()
+        if th == 'light':      # هاتف بطيء: التمرير يطول، ويجب أن يصل المؤشر إلى زره
+            pg = E.app(who='s7', theme=th, now=now, seed=SD); pg.wait_for_timeout(2500); pg.context.new_cdp_session(pg).send('Emulation.setCPUThrottlingRate', {'rate': 6}); pg.evaluate("stTour()"); st = []
+            for i in range(4):
+                pg.wait_for_timeout(3600); st.append(pg.evaluate("()=>{const a=document.querySelector('#stTour .hole').getBoundingClientRect();return Math.round(Math.min(...[...document.querySelectorAll('.hvt')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return Math.abs(r.x-6-a.x)+Math.abs(r.y-6-a.y)+Math.abs(r.height+12-a.height)})))}")); pg.evaluate("document.getElementById('stNx').click()")
+            c('الجولة على هاتف بطيء (6 مرات): المؤشر على الزر', max(st) <= 4, st); pg.context.close()
         # الأستاذ والولي
         for who, ti in (('t', '👨\u200d🏫 لوحة الأستاذ'), ('p7', '👨\u200d👩\u200d👦 ولي أمر رقم 7')):
             pg = E.app(who=who, theme=th, now=now); s = pg.evaluate("()=>[document.getElementById('topTitle').textContent,(e=>e?e.getClientRects().length:0)(document.getElementById('topLogo')),document.querySelectorAll('.p3h,.p3w,.p3-l').length,[...document.querySelectorAll('.hvt b')].map(e=>e.textContent).join()]"); c('%s: العنوان كما كان، ولا شيء من الشكل الجديد' % ('الأستاذ' if who == 't' else 'الولي'), s[0] == ti and s[1] == 0 and s[2] == 0 and not re.search('[\u064b-\u0652]', s[3]), s); pg.context.close()
