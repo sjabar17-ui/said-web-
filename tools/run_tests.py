@@ -1845,6 +1845,7 @@ def t_pupil3d(E, R):
     L = ['textbook', 'lessons', 'interactive', 'reading', 'music']; T = ['revise', 'weekly', 'wexp', 'brain']; M = ['learned', 'feedback', 'opMine', 'studentNotebook', 'companion']; ALL = ['today'] + L + T + M
     KEYS = "()=>[...document.querySelectorAll('#todayBox_student .hv2>*')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('p3h')?'#'+e.textContent:e.id.replace('hv_',''))"
     now = '2026-12-15T17:30:00Z'
+    ICONS = """async A=>{const o={};for(const k of A){const m=getComputedStyle(document.querySelector('#hv_'+k+' .hvi')).backgroundImage.match(/url\\("(data:image[^"]+)"\\)/);if(!m){o[k]=[0,k,[0,0,0]];continue}const i=new Image();i.src=m[1];await i.decode().catch(()=>{});const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.drawImage(i,0,0);o[k]=[i.naturalWidth,m[1].length+m[1].slice(-60),[...x.getImageData(90,75,1,1).data]]}return o}"""
     BOX = "()=>{const o={};document.querySelectorAll('#todayBox_student .hvt').forEach(e=>{const r=e.getBoundingClientRect();if(r.width)o[e.id.replace('hv_','')]=[Math.round(r.x),Math.round(r.y+scrollY),Math.round(r.width),Math.round(r.height)]});return o}"
     # الرمز
     ic = {n: Image.open(os.path.join(E.root, n)).convert('RGBA') for n in ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png')}; mk = ic['icon-maskable-512.png']
@@ -1889,6 +1890,7 @@ def t_pupil3d(E, R):
         SD = {'settings': {'clip': {'ok': True}, 'hw': {'on': {'posture': True}}, 'proj': {'on': {'p2': {'m': 'solo'}}}}, 'certs': {'7': {'arabic': {'t': 1, 'd': '2026-12-10'}}}, 'feedback': {'7': {'f1': {'text': 'أحسنت', 'time': 1, 'type': 'pos'}}}}
         pg = E.app(who='s7', theme=th, now=now, seed=SD); pg.wait_for_timeout(3500); k = pg.evaluate(KEYS); i = lambda x: k.index(x) if x in k else -1; h = [i('#أَتَعَلَّمُ'), i('#أَتَدَرَّبُ'), i('#خَاصٌّ بِي')]
         c('ما يظهر عند النشر لا يضيع: شاهد وتعلّم، مشروعي، رحلة الخط، شهاداتي، كلٌّ في مجموعته', 0 < h[0] < i('vclip') < h[1] < min(i('projects'), i('hwjourney')) and max(i('projects'), i('hwjourney')) < h[2] < i('ctfmine') and len(k) == len(set(k)), k)
+        X = ['vclip', 'projects', 'hwjourney', 'ctfmine']; I = pg.evaluate(ICONS, ALL + X); c('ورموزها الأربعة مجسمة داخل الملف، والتسعة عشر مختلفة، والتلفاز لشاهد وتعلّم', all(I[x][0] == 180 for x in ALL + X) and len({v[1] for v in I.values()}) == 19 and I['vclip'][2][2] > 200 and I['vclip'][2][0] < 120 and I['ctfmine'][2][0] > 200 and I['ctfmine'][2][2] < 120, {x: [I[x][0], I[x][2]] for x in X})
         z = pg.evaluate("()=>[...document.querySelectorAll('#todayBox_student .hvb')].filter(e=>e.getBoundingClientRect().width).map(e=>[e.parentNode.id,e.textContent])"); bn = pg.evaluate("()=>['hwbn','pjbn'].map(i=>{const e=document.getElementById(i);return e?Math.round(e.getBoundingClientRect().width):0})"); c('الشارات على أزرارها، ولافتتا الخط والمشروع باقيتان', ['hv_feedback', '1'] in z and any(x[0] == 'hv_hwjourney' for x in z) and min(bn) > 100, [z, bn]); 
         # الجولة: كل خطوة تشير إلى زرها
         pg.evaluate("stTour()"); st = []
